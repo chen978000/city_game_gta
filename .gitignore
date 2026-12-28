@@ -1,0 +1,29 @@
+dist/
+node_modules/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.key
+.env
+.env.*
+*.log
+*.mp4
+*.wav
+
+# Local tools and generated media
+*.exe
+*.dll
+*.nupkg
+*.pdb
+*.webm
+*.mkv
+*.zip
+*.pem
+*.pfx
+.DS_Store
+
+# 本地工具与凭据（与 H5-Mobile/.gitignore 对齐）
+.233-agent/
+.workbuddy/
+233.local.json

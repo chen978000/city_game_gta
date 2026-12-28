@@ -1,0 +1,69 @@
+// Save only bounded scalar progress and purchased inventory. No meshes, ghosts or temporary cars.
+let currentCareer=null,queuedSave=false,saveClock=0,lastSave='',saveError=false;
+function saveWarning(){
+ if(!saveError){saveError=true;toast('本机存档不可用，请检查浏览器存储空间',4)}
+}
+function cityStats(g){
+ const data={};
+ for(const k of ['level','xp','power','rate','mag','holster','haste','crit','drain','maxHP','maxWard','ward','magnet','novaLevel'])data[k]=g[k];
+ return data
+}
+function persistCareer(){
+ const g=guard,api=window.citySaves;
+ if(!api||!g||g!==currentCareer||me||inArena||!g.profileOwner||g.badSave)return;
+ try{
+   const normal=g.rushMode&&reserve?.g||g;
+   const weapons=Object.fromEntries(Object.entries(g.unlocked).filter(([k])=>Object.hasOwn(soloGuns,k)&&!g.leases?.[k]));
+   const json=JSON.stringify({version:1,cash:Mahjong.money(g),ledger:g.mainLedger,garage:g.cityGarage,homes:g.cityHomes,
+    weapons,kit:g.kit,...(normal.cityStats||cityStats(normal)),
+    achievements:StreetTrophy.snapshot(),preferences:{sensitivity,soundOn,fold:$('quickCity').classList.contains('folded'),look:localLook,boost:soloBoostChoice}});
+   if(lastSave!==json){api.write(g.profileOwner,json);lastSave=json;saveError=false}
+ }catch{saveWarning()}
+}
+function leaveCareer(){persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
+function saveSoon(){
+ if(queuedSave)return;
+ queuedSave=true;queueMicrotask(()=>{queuedSave=false;persistCareer()})
+}
+function attachCareer(g){
+ const api=window.citySaves;
+ if(!api||g===currentCareer)return;
+ currentCareer=g;lastSave='';saveClock=0;
+ if(g.profileOwner)return;
+ g.profileOwner=api.owner();
+ try{
+   const data=api.read(g.profileOwner);
+   if(!data){$('quickCity').classList.remove('folded');quickStamp='';return}
+   if(data.version!==1||!Number.isSafeInteger(data.cash)||data.cash<0||!data.ledger||!Array.isArray(data.homes))throw Error();
+   g.teaChips=data.cash;g.mainLedger=data.ledger;g.cityGarage=data.garage||{};g.cityHomes=data.homes;
+   const normal=g.rushMode&&reserve?.g||g;
+   for(const k of Object.keys(cityStats(normal))){
+     if(Number.isFinite(data[k]))(normal.cityStats||normal)[k]=data[k]
+   }
+   normal.hp=normal.maxHP;
+   if(data.kit?.items&&data.kit.wear)g.kit=normal.kit=data.kit;
+   for(const [k,n] of Object.entries(data.weapons||{})){
+     if(Object.hasOwn(soloGuns,k)&&Number.isInteger(n)&&n>0)g.unlocked[k]=k==='nova'?1:clamp(n,arsenal[k].lo,arsenal[k].hi)
+   }
+   Object.assign(normal,{mainLedger:g.mainLedger,cityGarage:g.cityGarage,cityHomes:g.cityHomes,teaChips:g.teaChips,profileOwner:g.profileOwner,unlocked:g.unlocked});
+   const p=data.preferences||{};
+   if(Number.isFinite(p.sensitivity))sensitivity=clamp(p.sensitivity,.4,2.1);
+   if(typeof p.soundOn==='boolean')soundOn=p.soundOn;
+   if(p.look&&WardrobeB.valid(p.look))localLook=p.look;
+   if(typeof p.boost==='boolean')soloBoostChoice=p.boost;
+   $('quickCity').classList.toggle('folded',!!p.fold);quickStamp='';
+   StreetTrophy.restore(data.achievements||[]);Pack.refresh(g)
+ }catch{g.badSave=true;saveWarning()}
+}
+function careerTick(g,dt){
+ if(g!==currentCareer)attachCareer(g);
+ storyTravel(g,dt);
+ if((saveClock-=dt)>0)return;
+ saveClock=4;
+ if(window.citySaves&&g.profileOwner!==window.citySaves.owner()){
+   persistCareer();showHome();return
+ }
+ persistCareer()
+}
+window.addEventListener('pagehide',persistCareer);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persistCareer()});

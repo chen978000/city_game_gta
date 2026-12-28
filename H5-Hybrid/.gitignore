@@ -1,0 +1,24 @@
+/dist/
+node_modules/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.key
+.env
+.env.*
+*.log
+*.mp4
+*.wav
+
+# Local tools and generated media
+*.exe
+*.dll
+*.nupkg
+*.pdb
+*.webm
+*.mkv
+*.zip
+*.pem
+*.pfx
+.DS_Store

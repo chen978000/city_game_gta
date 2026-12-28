@@ -1,0 +1,34 @@
+{
+  "name": "GTA行动：丧尸+1",
+  "icon": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/07d021227dd24c82ac1a0450db5db5a4wzb.png",
+  "snapshots": [
+    "https://sakura-build-v2.233leyuan.com/developer/ai/resource/2f19aa8de3f1481b86e7e7fe9e4adb3crbz.png",
+    "https://sakura-build-v2.233leyuan.com/developer/ai/resource/f753d5366f6845b08fafecf9e8e9fd4fyqd.png",
+    "https://sakura-build-v2.233leyuan.com/developer/ai/resource/7034e5833bd042f8bd07d0dbdcb28193mqv.png",
+    "https://sakura-build-v2.233leyuan.com/developer/ai/resource/f85d747ac71343f0afca92d612f717f7zde.png",
+    "https://sakura-build-v2.233leyuan.com/developer/ai/resource/72af765cd78b449db423a5e81b494dc7ist.png"
+  ],
+  "cover2": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/b015d03780c8446b9d9cce1df06551c0gfx.png",
+  "description": "《GTA行动：丧尸+1》是一款横屏 3D 开放街区动作游戏。你可以在街区里自由走动、探索城市，也可以随时在菜单里进入「丧尸版」，端起武器迎接一波接一波的尸潮。\n\n【丧尸版 · 四章尸潮】\n· 街区沦陷（16 只）→ 狂奔尸群（24 只）→ 酸雨吐息（30 只）→ 暴君降临（3000 血 Boss），难度逐章攀升。\n· 连击加伤：连续击杀叠高伤害倍率，清完一波获得 PP。\n· 安全屋强化：回合之间进入安全屋，用 PP 升级体魄、狂暴、铁壁、战术补给（各 5 级）。\n· 零件改装：丧尸掉落电池、火药、激光管、刀刃，可改装出电弧霰弹枪、爆裂机枪、激光手枪、穿甲鱼叉四类组合武器。\n· 战场补给：空投补给箱、震退与装填，帮你在尸潮中站稳脚跟。\n\n【操作方式】\n· 手机：左侧虚拟摇杆移动，拖动屏幕瞄准，右下角按住连射，装填 / 震退 / 暂停按钮随时可用。\n· 电脑：WASD 移动，鼠标瞄准与射击，R 装填，Q 震退，Esc 暂停。\n\n【其他】\n· 支持简体中文 / English 切换。\n· 离线单机，无需联网即可游玩。",
+  "updateDescription": "性能优化：手机端新增 448 米分区按需加载与驶离归档，只保留附近高精度街景，远景由天际线无缝接管；常驻建筑实例减少约 70%，降低内存占用与加载峰值，减少长时间游玩、跨区与传送时的卡顿和闪退风险。玩法与画面不变。",
+  "brief": "开放街区自由探索，四章尸潮越打越猛，连击加伤、改装武器迎战暴君！",
+  "video": {
+    "video": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/fc4ec31869444d748ba64288ca820b6etuu.mp4",
+    "cover": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/b7b1efa3c0564a008f04cff7315ed098lke.png"
+  },
+  "ageAppropriateInfo": null,
+  "revenueTypes": [2],
+  "bundleUrl": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/5b6267a8a66f4d9ca6766874b2a60c7ejlt.zip",
+  "isLandscape": true,
+  "properties": [
+    {
+      "type": 1
+    }
+  ],
+  "bundleEntry": "index.html",
+  "buildEntry": "index.html",
+  "bundleSize": 9468425,
+  "buildSize": 9468425,
+  "bundleMd5": "58cec2876a43c0cbd56a535a0334004f",
+  "packageType": 1024
+}

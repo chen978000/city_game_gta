@@ -1,0 +1,27 @@
+#sheet .storyEntry{display:block;width:100%;background:#ffc62c;color:#251f17;font-weight:900;border:0;border-radius:12px;min-height:40px;margin:6px 0}
+#sheet.pause.storyOpen:not([hidden]){padding:0;z-index:2147480!important}
+#sheet .storyBoard{position:fixed;inset:0;box-sizing:border-box;display:grid;grid-template-columns:1.7fr 1fr;grid-template-rows:auto auto minmax(0,1fr);gap:2vh 1.5vw;padding:3vh 3vw;background:linear-gradient(130deg,#1c1928f7,#18191ee8 60%,#33291af2);color:#fff;text-align:left;font-size:clamp(13px,2vw,22px);pointer-events:auto}
+.storyBoard header,.storyBoard nav{grid-column:1/-1;display:flex;align-items:center;gap:1.4vw}
+.storyBoard header{font-weight:900;font-size:1.4em}
+#sheet .storyBoard button{display:block;background:#ffffff0e;color:white;border:1px solid #ffffff25;box-shadow:none;border-radius:12px;text-align:left;padding:.5em 1em;font-size:inherit;line-height:1.25;min-height:38px;height:auto;font-weight:800;white-space:normal}
+#sheet .storyBoard header button{font-size:.72em}
+.storyBoard header b{margin-left:auto;font-size:.7em;color:#ffd354}
+#sheet .storyBoard .gold{color:#211c13;background:#ffc326;text-align:center}
+.storyBoard main,.storyBoard aside{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#sheet .storyBoard main button{width:100%;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.storyBoard main b{grid-area:1/2/3/3}
+.storyBoard small{display:block;color:#bec1cc;font-size:.82em;margin-top:.26em;font-weight:500}
+.storyBoard main b,.storyBoard aside b{color:#6fe5af}
+#sheet .storyBoard .chosen{border-color:#ffd151;background:#ffca2014;color:#ffd151}
+.storyBoard .future{opacity:.55}
+.storyBoard aside{padding:1em;border-radius:16px;border:1px solid #ffffff25;background:#ffffff09;line-height:1.45}
+.storyBoard aside button[data-start]{position:sticky;bottom:0;box-shadow:0 -5px 14px #13151c55}
+.storyBoard aside strong{font-size:1.18em}
+.storyBoard p{margin:.8em 0;color:#efebe2}
+.storyBoard aside button{width:100%;margin-top:.8em}
+@media(max-height:400px){#sheet .storyBoard{padding:2vh 2vw;gap:1vh 1vw;font-size:14px}#sheet .storyBoard aside{padding:.65em}.storyBoard aside p{margin:.4em 0}}
+
+#sheet .storyBoard nav{overflow-x:auto;touch-action:pan-x;gap:.55em}
+#sheet .storyBoard nav button{flex:1 0 auto;white-space:nowrap;font-size:.92em}
+
+#chapterReward{position:fixed;z-index:2147481;pointer-events:none;top:20%;left:50%;translate:-50% 0;background:#271f11f5;border:1px solid #fbd477;color:#ffdb72;font-weight:900;border-radius:16px;padding:.7em 1.25em;white-space:nowrap;font-size:clamp(12px,2vw,19px)}

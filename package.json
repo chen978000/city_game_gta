@@ -1,0 +1,15 @@
+{
+  "name": "shouhu-ruanjianyuan",
+  "version": "3.6.2",
+  "private": true,
+  "description": "守护软件园 H5 游戏（天府 GTA 风格）——供 233 乐园工具链识别项目类型",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:h5": "node tools/build-h5.mjs",
+    "test:mobile": "node tools/test-mobile.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1"
+  }
+}
