@@ -11,3 +11,7 @@ If files are missing, reinstall from the project root:
 
 curl -fsSL https://wstatic-01-ali.233leyuan.com/common/skills/creator/releases/0.2.38/install.sh | bash
 <!-- END 233 -->
+
+## 移动网页开发
+
+遵循[仓库协作规则](../AGENTS.md)，开工前查看[当前任务和验收标准](../docs/tasks/README.md)。以本目录的 `src/`、`tools/` 和 `VERSION` 为准。仅验证移动 H5 或对应平台包，跳过电脑离线版，不打开 `Play.html`，不运行 `test:offline`。保留全屏触控区域和原有玩法。

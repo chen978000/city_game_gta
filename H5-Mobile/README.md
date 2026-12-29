@@ -1,17 +1,17 @@
 # 天府 GTA · Tianfu GTA
  
-## H5 移动版 V3.8.0
+## H5 移动版
 
-使用 Node.js 22 安装依赖并生成普通 H5 站点。
+当前源码版本见 [VERSION](VERSION)。开发前请先看[任务看板](../docs/tasks/README.md)和[开发计划](../开发计划.md)。使用 Node.js 22.13+，在 `H5-Mobile/` 下安装依赖，将普通 H5 站点构建到独立目录。
 
 ```sh
-npm install
-node tools/build-h5.mjs web
+npm install --no-package-lock
+node tools/build-h5.mjs dist/preview
 ```
 
-将 `web/` 部署到静态 HTTP 服务。单人进度保存在当前站点的浏览器存储中。功能与版本计划见 [单人版功能与玩法清单](单人版功能与玩法清单.md)。
+用静态 HTTP 服务托管 `dist/preview/`，或运行 `node tools/test-restart.mjs dist/preview` 做移动视口加载恢复测试。单人进度保存在当前站点的浏览器存储中。功能详见[单人版功能与玩法清单](单人版功能与玩法清单.md)。
 
-构建 233 版需要在项目根目录自行提供未纳入 Git 的 `233.local.json`，包含平台分配的 `gameId`（数字）、`appKey`、`cpId` 和 `gamePackageName`。运行 `npm run build:platform` 生成 `web-233/`。请勿提交账号配置、授权文件或平台构建产物。
+构建 233 版需要在本目录自行提供未纳入 Git 的 `233.local.json`，包含平台分配的 `gameId`（数字）、`appKey`、`cpId` 和 `gamePackageName`。运行 `npm run build:platform` 会写入 `web-233/`。该目录已有文件被 Git 跟踪，平台构建请使用独立工作区。请勿提交账号配置、授权文件或平台构建产物。
 
 **成都开放街区 · 自由探索 · 城市竞速 · 物理破坏 · 单人与联机**
 
