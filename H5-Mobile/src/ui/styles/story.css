@@ -25,3 +25,22 @@
 #sheet .storyBoard nav button{flex:1 0 auto;white-space:nowrap;font-size:.92em}
 
 #chapterReward{position:fixed;z-index:2147481;pointer-events:none;top:20%;left:50%;translate:-50% 0;background:#271f11f5;border:1px solid #fbd477;color:#ffdb72;font-weight:900;border-radius:16px;padding:.7em 1.25em;white-space:nowrap;font-size:clamp(12px,2vw,19px)}
+#sheet .storyBoard header button{position:relative;white-space:nowrap}
+.storyBoard .tabDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4b4b;margin-left:5px;vertical-align:super;box-shadow:0 0 5px #ff4b4baa}
+.storyBoard nav.dailyMeta{justify-content:space-between;flex-wrap:wrap;font-size:.82em;color:#d6d9e4;padding:.2em 0}
+.storyBoard nav.dailyMeta span{white-space:nowrap}
+#sheet .storyBoard nav.dailyMeta button{flex:0 0 auto;margin-left:auto}
+#sheet .storyBoard header{overflow-x:auto;touch-action:pan-x}
+#sheet .storyBoard button:disabled{opacity:.52;cursor:default}
+.storyBoard .emptyNote{padding:1.5em;text-align:center;color:#bec1cc}
+#sheet .storyBoard .chestMain{display:flex;align-items:center;justify-content:center;padding:1em}
+.storyBoard .chestResult,.storyBoard .chestAnim{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.65em;max-width:440px;width:100%;padding:1.4em 1.2em;border-radius:18px;border:1px solid #ffffff28;background:#ffffff0b}
+.storyBoard .chestBadge{display:inline-block;padding:.3em .9em;border-radius:999px;border:2px solid #ffca3a;color:#ffca3a;font-weight:900;letter-spacing:.08em}
+.storyBoard .chestResult h3,.storyBoard .chestAnim h3{margin:0;font-size:1.25em}
+.storyBoard .chestCoins{margin:0;color:#ffda6a;font-weight:900;font-size:1.15em}
+.storyBoard .chestBonus{margin:0;color:#72efba;font-weight:800}
+#sheet .storyBoard .chestResult button,#sheet .storyBoard .chestAnim button{min-width:190px;text-align:center}
+@keyframes chestPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.82}}
+.storyBoard .chestPulse{animation:chestPulse .65s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.storyBoard .chestPulse{animation:none}}
+

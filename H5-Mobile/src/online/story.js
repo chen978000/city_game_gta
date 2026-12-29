@@ -56,13 +56,18 @@ function storyTravel(g,dt){
    const type=streetChapters[g.mainLedger.city?.i||0]?.[1];
    const d=hypot(x-lx,z-lz);
    if(type==='site'&&blip(c,courtStart)<12)storyEvent('site');
-   if(d>.001&&d<min(18,dt*(vehicle?180:16)+.6)&&type===(vehicle?'drive':'walk')&&!player.skate&&!player.swim)storyEvent(type,d)
+   if(d>.001&&d<min(18,dt*(vehicle?180:16)+.6)&&!player.skate&&!player.swim){
+    const mv=vehicle?'drive':'walk';
+    dailyEvent(mv,d);
+    if(type===mv)storyEvent(mv,d)
+   }
  }
  lastG=g;lx=x;lz=z
 }
-function storyEvent(kind,qty=1){
+function storyEvent(kind,qty=1,dedupeKey=''){
  const g=guard;
  if(me||inArena||!g||g.awaitStart||g.ended)return;
+ if(kind!=='walk'&&kind!=='drive')dailyEvent(kind,qty,dedupeKey);
  const s=storyState(g),list=g.zombie?siegeChapters:streetChapters;
  if((kind==='drive'||kind==='walk')&&list[s.i]?.[1]===kind&&s.n+qty<list[s.i][2]){s.n+=qty;return}
  const history=s.history??={};
@@ -86,13 +91,14 @@ function storyEvent(kind,qty=1){
  }
  if(reward){
    if(!g.zombie&&s.i>=10)s.title='街区新人';
+   syncTitles(g);
    const banner=$('chapterReward');
    banner.textContent='★ 主线完成　+'+reward+' 金币 · '+(list[s.i]?.[0]||'全部完成');
    banner.hidden=false;
    if(banner.animate)banner.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:220});
    clearTimeout(rewardTimer);rewardTimer=setTimeout(()=>banner.hidden=true,3000);
    saveSoon()
- }else if(kind!=='walk'&&kind!=='drive')saveSoon()
+ }else if(kind!=='walk'&&kind!=='drive'){syncTitles(g);saveSoon()}
 }
 function goChapter(type){
  const g=guard;
@@ -131,16 +137,14 @@ function storyMenu(index,filter=false){
    return '<button data-ch="'+j*10+'" class="'+(part===j?'chosen':'')+'">第 '+(j+1)+' 部 · '+name+'　'+clamp(s.i-j*10,0,rows.length)+'/'+rows.length+'<small>共 '+rows.reduce((v,a)=>v+a[3],0).toLocaleString()+' 金币</small></button>'
  }).join('');
  const rows=list.map(([name,,,cash],i)=>filter&&s.i!==i||!filter&&floor(i/10)!==part?'':'<button class="'+(i===at?'chosen ':'')+(i>s.i?'future':'')+'" data-ch="'+i+'"><strong>'+(i<s.i?'✓ ':i===s.i?'⚑ ':'◇ ')+'第 '+(i%10+1)+' 章 · '+name+'</strong><b>＋'+cash+'</b><small>'+status(i)+'</small></button>').join('');
- openSheet('pause','<section class="storyBoard"><header><button data-back>‹</button>任务<button data-all class="'+(!filter?'gold':'')+'">★ 主线</button><button data-liveonly '+(s.i===list.length?'disabled':'')+' class="'+(filter?'gold':'')+'">进行中</button><b>金币　'+u.cash.toLocaleString()+'</b></header><nav>'+tabs+'</nav><main>'+rows+'</main><aside><strong>第 '+(at%10+1)+' 章 · '+title+'</strong><small>'+status(at)+'</small><p>'+detail+'</p><b>奖励　＋'+amount+' 金币</b><small>完成自动入账 · '+(s.title||'本机存档')+'</small><button class="gold" data-start>'+(locked||done?s.i===list.length?'返回游戏':'查看当前任务':z?'继续战斗':'前往'+objectives[type][0])+'</button></aside></section>');
+ openSheet('pause','<section class="storyBoard">'+growthHeader(filter?'live':'story',u,g)+'<nav>'+tabs+'</nav><main>'+rows+'</main><aside><strong>第 '+(at%10+1)+' 章 · '+title+'</strong><small>'+status(at)+'</small><p>'+detail+'</p><b>奖励　＋'+amount+' 金币</b><small>完成自动入账 · '+(activeTitleText(g)||'本机存档')+'</small><button class="gold" data-start>'+(locked||done?s.i===list.length?'返回游戏':'查看当前任务':z?'继续战斗':'前往'+objectives[type][0])+'</button></aside></section>');
  $('sheet').classList.add('storyOpen');
  const root=$('sheet').querySelector('.storyBoard');
  root.querySelector('nav .chosen')?.scrollIntoView({inline:'nearest',block:'nearest'});
  root.querySelector('main .chosen')?.scrollIntoView({block:'nearest'});
  root.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
-   if(b.hasAttribute('data-back'))return z?zombieOpenMenu('main'):openMenu();
-   if(b.hasAttribute('data-all'))return storyMenu();
-   if(b.hasAttribute('data-liveonly'))return storyMenu(s.i,true);
+   if(handleGrowthNav(b))return;
    if(b.dataset.ch!==undefined)return storyMenu(+b.dataset.ch);
    if(!b.hasAttribute('data-start'))return;
    if((done||locked)&&s.i<list.length)return storyMenu();

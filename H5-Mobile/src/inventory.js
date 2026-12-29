@@ -13,6 +13,7 @@ function clearPack(){
  OrbTeam.reset();
  Secrets.clear();
  parkedRigs.length=deliveries.length=playerSites.length=0;
+ clearDispatchDemos();
  reserve=null;placeLatch=false;
  if($('belt')){$('healFloat').hidden=true;$('belt').dataset.sig='';$('belt').innerHTML='';$('learn').hidden=$('switchGuide').hidden=true}
  if(typeof clearActivities==='function')clearActivities()

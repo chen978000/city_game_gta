@@ -186,7 +186,7 @@ $('sheet').addEventListener('click',e=>{
  else if(action.startsWith('page-'))openMenu(action.slice(5),action==='page-main'?'page-'+pausePage:'');
  else if(action==='unlocked'&&guard?.lockRetry){usingHud=false;resumeUnlocked()}
  else if(action.startsWith('diff')){difficulty=i;homeScreen()}
- else if(action.startsWith('ride'))deploy(i);
+ else if(action.startsWith('ride'))deploy(i,false,button);
  else if(action.startsWith('desk'))officeChoice(i);
  else if(action.startsWith('course'))runRace(i);
  else if(action==='race-menu')startRace();

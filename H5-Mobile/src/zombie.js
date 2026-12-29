@@ -6,7 +6,7 @@
 // craftable combo weapons, a safe-house upgrade/crafting bench between waves,
 // air-drop supplies, death retry and victory.
 
-const Z_BASE={hp:150,ward:40};
+const Z_BASE={hp:100,ward:10};
 const Z_PARTS=[
  {key:'battery',name:'电池',color:0xffd84a},
  {key:'powder',name:'火药',color:0xff8a4a},
@@ -22,7 +22,7 @@ const Z_MODS=[
 const Z_UPS=[
  {key:'body',name:'体魄',desc:'生命上限 +30，并回复 30 生命',cost:90},
  {key:'rage',name:'狂暴',desc:'全武器伤害 +12%',cost:110},
- {key:'wall',name:'铁壁',desc:'护盾上限 +16，并充满护盾',cost:80},
+ {key:'wall',name:'铁壁',desc:'护盾上限 +8，并充满护盾',cost:80},
  {key:'supply',name:'战术补给',desc:'补给箱来得更快，换弹更利索',cost:70}
 ];
 const Z_WAVES=[
@@ -136,7 +136,7 @@ function zombieBegin(g){
    alive:new Map(),phase:'prep',spawnT:1.6,spawned:0,shots:0,supplyT:11,msg:'',msgT:0,boss:null,bossPending:0,clearT:0,winT:0};
  g.zombie=true;g.phase='zombie';g.ended='';g.awaitStart=false;g.lockRetry=false;g.free=false;g.rushMode=false;g.touring=false;
  g.wave=4;g.loop=1;g.time=0;g.playTime=0;g.kills=0;g.waveKills=0;g.tag=0;g.hurt=0;g.bloom=0;g.buff=0;g.pulse=0;g.reload=0;g.flash=0;g.alarmTime=0;g.pickFor=0;
- g.setting={title:'丧尸版',harm:.72,tough:1,pace:1,hp:0,ward:0};
+ g.setting={title:'丧尸版',harm:1.15,tough:1,pace:1,hp:0,ward:0};
  g.maxHP=Z_BASE.hp;g.hp=Z_BASE.hp;g.maxWard=Z_BASE.ward;g.ward=Z_BASE.ward;
  g.level=1;g.xp=0;g.power=1;g.crit=.075;g.mag=1;g.haste=0;g.drain=0;g.magnet=12;g.coolFactor=1;g.rate=1;g.holster=1;
  g.boss=null;g.bossPos=null;g.rest=0;
@@ -628,7 +628,7 @@ function zombieAction(action,button){
    z.pp-=cost;z.up[u.key]=lv+1;
    if(u.key==='body'){g.maxHP+=30;g.hp=min(g.maxHP,g.hp+30)}
    else if(u.key==='rage'){g.power+=.12;g.gear=gearStats(g.path,g.level)}
-   else if(u.key==='wall'){g.maxWard+=16;g.ward=g.maxWard}
+   else if(u.key==='wall'){g.maxWard+=8;g.ward=g.maxWard}
    else if(u.key==='supply'){g.magnet+=2;g.holster*=.92}
    sfx('chime');zrenderHouse();return true
  }

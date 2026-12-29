@@ -638,7 +638,7 @@
        if(fresh){
          document.body.classList.add('onStreet');
          $('summon').lastChild.textContent='车库';
-         Object.assign(guard,{awaitStart:false,lockRetry:false,touring:true,nextIn:null,slot:0,trial:0,hp:me.hp,maxHP:80,ward:0,maxWard:75,firstAid:0,rushMode:false,safe:3});
+         Object.assign(guard,{awaitStart:false,lockRetry:false,touring:true,nextIn:null,slot:0,trial:0,hp:me.hp,maxHP:100,ward:0,maxWard:30,firstAid:0,rushMode:false,safe:3});
          guard.stock.fill(0);guard.rides.fill(false);
          equip('pulse');warp({...me,shift});checkLanding=true;all('join');
          if(inArena){StreetStart.game();checkLanding=false;guard.maxHP=100;pauseParent='';hudPause=false;resumeGame();syncUI()}

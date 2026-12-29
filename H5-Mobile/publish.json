@@ -1,0 +1,37 @@
+{
+  "packageType": 1024,
+  "name": "GTA行动：丧尸+1",
+  "icon": "https://develop-center.233leyuan.com/online/developer/game/details/b4841bcfd33c40a1922de1445d8ecf95_1009243166.png",
+  "snapshots": [
+    "https://sakura-build-v2.233leyuan.com/developer/ai/resource/2f19aa8de3f1481b86e7e7fe9e4adb3crbz.png",
+    "https://sakura-build-v2.233leyuan.com/developer/ai/resource/f753d5366f6845b08fafecf9e8e9fd4fyqd.png",
+    "https://develop-center.233leyuan.com/online/developer/game/details/b8eac2456b664fcb93e10377a649d8cc_1009243169.png",
+    "https://develop-center.233leyuan.com/online/developer/game/details/80e28c73c8e24a12ac6baef00620fd58_1009243170.png",
+    "https://develop-center.233leyuan.com/online/developer/game/details/451b4a8fbc2e4ac9a2612749c26f80fd_1009243171.png"
+  ],
+  "cover2": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/b015d03780c8446b9d9cce1df06551c0gfx.png",
+  "description": "《GTA行动：丧尸+1》是一款横屏 3D 开放街区动作游戏。你可以在街区里自由走动、探索城市，也可以随时在菜单里进入「丧尸版」，端起武器迎接一波接一波的尸潮。\n\n【丧尸版 · 四章尸潮】\n· 街区沦陷（16 只）→ 狂奔尸群（24 只）→ 酸雨吐息（30 只）→ 暴君降临（3000 血 Boss），难度逐章攀升。\n· 连击加伤：连续击杀叠高伤害倍率，清完一波获得 PP。\n· 安全屋强化：回合之间进入安全屋，用 PP 升级体魄、狂暴、铁壁、战术补给（各 5 级）。\n· 零件改装：丧尸掉落电池、火药、激光管、刀刃，可改装出电弧霰弹枪、爆裂机枪、激光手枪、穿甲鱼叉四类组合武器。\n· 战场补给：空投补给箱、震退与装填，帮你在尸潮中站稳脚跟。\n\n【操作方式】\n· 手机：左侧虚拟摇杆移动，拖动屏幕瞄准，右下角按住连射，装填 / 震退 / 暂停按钮随时可用。\n· 电脑：WASD 移动，鼠标瞄准与射击，R 装填，Q 震退，Esc 暂停。\n\n【其他】\n· 支持简体中文 / English 切换。\n· 支持单人游玩。地图搜路、黑板写字等文字功能需要联网加载检测组件。",
+  "updateDescription": "升级至 V3.8.1：新增每日五项任务（北京时间零点重置）与全勤箱（500 金币）、7 枚独立称号（自动保留旧档「街区新人」并支持切换佩戴）、旧档可一键补领的成就奖励（普通 150 / 隐藏 300 金币），任务面板新增「每日 / 成就 / 称号」页签与可领奖励红点提示；同时包含 V3.8.0 蓉城崛起五部主线与本机存档延续成长。",
+  "brief": "开放街区自由探索，四章尸潮越打越猛，连击加伤、改装武器迎战暴君！",
+  "video": {
+    "video": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/fc4ec31869444d748ba64288ca820b6etuu.mp4",
+    "cover": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/b7b1efa3c0564a008f04cff7315ed098lke.png",
+    "resourceHeight": null,
+    "resourceWidth": null
+  },
+  "properties": [
+    {
+      "type": 1
+    }
+  ],
+  "isLandscape": true,
+  "revenueTypes": [
+    2
+  ],
+  "bundleUrl": "https://sakura-build-v2.233leyuan.com/developer/ai/resource/b84fc46f31174c64af8fb5b3a0924c8chpr.zip",
+  "bundleEntry": "index.html",
+  "buildEntry": "index.html",
+  "bundleSize": 9492797,
+  "buildSize": 9492797,
+  "bundleMd5": "59eeb81fcb730f6b34930a1592f1555e"
+}

@@ -165,9 +165,9 @@
  }
  function labels(){
    document.documentElement.lang=english?'en':'zh-CN';
-   document.title=english?'Tianfu GTA':'天府 GTA';
+   document.title=english?'GTA Action: Zombie +1':'GTA行动：丧尸+1';
    document.querySelector('.loadMark b').textContent=document.title;
-   document.querySelector('.loadMark em').hidden=english;
+   const em=document.querySelector('.loadMark em');if(em)em.hidden=english;
    track.setAttribute('aria-label',english?'Game loading progress':'游戏加载进度');
    document.getElementById('landscapeTitle').textContent=english?'Please use landscape':'请用横屏';
    rotationHint();

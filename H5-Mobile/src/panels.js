@@ -112,21 +112,47 @@ function homeScreen(){
  '<div class="issueFoot">D 区出发　 /　 初始 '+nova.cap+' 发重炮　 ·　 拾取首领箱解锁无限版</div>'+
  '<div class="monsterTag"><i></i> 终局之战 <strong>烬羽 · 天龙</strong></div>')
 }
+let fleetTrialTimer=0;
 function openFleet(){
  if(Online.active)return MotorNet.open('garage');
- const g=guard||libre;
- let html='<div class="window fleetBox"><div class="eyebrow">FLEET　 /　 天府支援站</div><h2>调度载具</h2><p>'+(g.free?'水陆空全部开放。汽车下海自动展开浮筒。':'击败异兽掉落载具信标，拾取后可随时调度。受损载具会自动维修。')+'</p><div class="garage">';
+ const g=guard||libre,ads=window.parkRewards,adReady=!!ads?.ready;
+ clearInterval(fleetTrialTimer);
+ let html='<div class="window fleetBox"><div class="eyebrow">FLEET　 /　 天府支援站</div><h2>调度载具</h2><p>仅可调度已拥有载具，其他载具需观看广告试用 3 分钟。受损载具会自动维修。</p><div class="garage">';
+ let hasTrial=false;
  function offer(i,van=false){
-  const active=vehicle?.support===i&&!vehicle.wyrm,locked=!g.rides[i],rest=g.ready[i]>0,disabled=active||locked||rest;
   const index=van?5:i,def=van?{name:carNames[35],hint:'五挡后驱，和越野车共用调度时间'}:rigs[i];
-  const state=active?i===0&&van!==(vehicle.style===35)?'调度中':'驾驶中':locked?(g.kills>=g.shipAt[i]?'拾取信标':g.kills+' / '+g.shipAt[i]+' 击退'):rest?ceil(g.ready[i])+'s':'调度 →';
+  const owned=dispatchOwned(g,index),trial=owned?0:dispatchTrialUntil(index);
+  if(trial)hasTrial=true;
+  const active=vehicle?.support===i&&!vehicle.wyrm,rest=g.ready[i]>0;
+  const canTry=!owned&&!trial&&adReady&&!ads.busy;
+  const disabled=active||rest&& (owned||trial>0)||(!owned&&!trial&&!canTry);
+  const state=active?(i===0&&van!==(vehicle.style===35)?'调度中':owned?'驾驶中':'试用中'):
+    owned?(rest?ceil(g.ready[i])+'s':'调度 →'):
+    trial?(rest?ceil(g.ready[i])+'s':'试用调度 · <span data-trial-cd="'+index+'">'+ceil((trial-Date.now())/1000)+'</span>s'):
+    adReady?(ads.busy?'视频播放中…':'看广告试用 3分钟'):'未拥有';
+  const hint=owned?def.hint:trial?'试用中 · '+def.hint:adReady?'未拥有 · 观看激励视频可试用 3 分钟':'未拥有 · 仅支持已拥有载具或广告试用';
   const grade=van?ItemGrade.vehicle(35):ItemGrade.ride(i===0?4:i+14);
-  html+='<button class="ride" data-grade="'+grade+'" data-go="ride'+index+'" '+(disabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+def.hint+'</p></div><span>'+state+'</span></button>'
+  html+='<button class="ride" data-grade="'+grade+'" data-go="ride'+index+'" '+(disabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'
  }
  for(let i=0;i<4;i++)offer(i);
- if(guard&&!guard.free)html+=Firefriend.card(g);
+ if(guard&&!guard.free){
+   if(!dispatchOwned(g,4)&&dispatchTrialUntil(4))hasTrial=true;
+   html+=Firefriend.card(g)
+ }
  offer(0,true);
- openSheet('fleet',html+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 再次召唤可找回坐骑</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>')
+ openSheet('fleet',html+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 试用按现实时间计时，到期自动收回</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>');
+ if(hasTrial){
+   fleetTrialTimer=setInterval(()=>{
+     if(gate!=='fleet'||$('sheet').hidden){clearInterval(fleetTrialTimer);return}
+     let expired=false;
+     for(const el of $('sheet').querySelectorAll('[data-trial-cd]')){
+       const idx=Number(el.dataset.trialCd),end=dispatchTrialUntil(idx);
+       if(!end){expired=true;break}
+       el.textContent=ceil((end-Date.now())/1000)
+     }
+     if(expired){clearInterval(fleetTrialTimer);openFleet()}
+   },1000)
+ }
 }
 function resultScreen(){
  const g=guard,won=g.ended==='won';if(won){[392,492,587,784,986].forEach((a,i)=>tone(a,a,.62,.115,'triangle',i*.091))}else tone(228,49,.93,.122);

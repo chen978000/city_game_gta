@@ -81,7 +81,7 @@ function rideReady(){
  }
  syncUI()
 }
-function returnRig(broken=false){
+function returnRig(broken=false,expired=false){
  const c=vehicle,g=guard||libre;if(!c||!g)return;
  const from=c.support;let afloat=false;
  if(from>=0&&rigs[from]&&g.tipLeft>0&&g.lastSupport?.startsWith((c.style===35?carNames[35]:rigs[from].name)+' · '))g.tipLeft=0;
@@ -89,8 +89,9 @@ function returnRig(broken=false){
  else{
    vehicle=null;afloat=RigRide.leave(c,broken);
  }
- if(!c.wyrm&&!c.jinjiang&&from>=0&&guard&&!g.free)g.ready[from]=max(g.ready[from],broken?rigs[from].cd:6);
+ if(!expired&&!c.wyrm&&!c.jinjiang&&from>=0&&guard&&!g.free)g.ready[from]=max(g.ready[from],broken?rigs[from].cd:6);
  restorePerspective(null);rush=0;g.safe=2;resumeWeapon(g);lookFree=0;shaking=.08;
+ if(expired){viewCamera(.04);syncUI();return}
  if(c.wyrm){c.fireEnd=-1;c.airMix=0;toast(broken?'烬羽暂时离开 · 可重新召唤':parkedRigs.includes(c)?'已落地 · 靠近可再次骑乘':'天龙已收回 · 随时可以重新召唤');viewCamera(.04);syncUI();return}
  if(broken){if(c.rig&&!c.jinjiang&&typeof GarageWear!=='undefined')GarageWear.wreck(c);ring(V(c.x,c.y+1,c.z),5,0xfcb235,.46);sfx('impact');toast('载具损坏 · 已安全撤离')}
  else if(afloat)toast(parkedRigs.includes(c)?'已下水 · 游近可再登乘':c.park?'已下水 · 载具已收回':touchUI?'已下水 · 点调度可再呼叫':'已下水 · G 可再调度');
@@ -101,15 +102,76 @@ function returnRig(broken=false){
 // A recalled Solo delivery stays independent from stored keys and Online
 // ownership. Its four-wheel support slot shares the original car cooldown.
 const dispatchedVans=new WeakMap();
-function deploy(i){
+const dispatchDemos=new Set();
+let nextDispatchDemoCheck=0;
+const dispatchKeys=[4,'rig-1','rig-2','rig-3','dragon',35];
+function dispatchKey(index){return dispatchKeys[index]??null}
+function dispatchOwned(g,index){
+ if(!g)return false;
+ if(index===0)return !!g.cityGarage?.[4];
+ if(index===5)return !!g.cityGarage?.[35];
+ if(index===4)return !!g.emberPact;
+ if(index>=1&&index<=3)return !!g.cityGarage?.['rig-'+index]||(!g.free&&!!g.rides?.[index]);
+ return false
+}
+function dispatchTrialUntil(index){
+ const key=dispatchKey(index);
+ if(key===null)return 0;
+ const end=window.parkRewards?.until('vehicle',key)||0;
+ return end>Date.now()?end:0
+}
+function trackDispatchDemo(c){
+ if(c?.demoUntil&&c.demoKey!==undefined&&c.demoKey!==null)dispatchDemos.add(c)
+}
+function clearDispatchDemos(){dispatchDemos.clear()}
+function collectDispatchDemo(c){
+ dispatchDemos.delete(c);
+ if(vehicle===c)returnRig(false,true);
+ const ci=cars.indexOf(c);if(ci>=0)cars.splice(ci,1);
+ const pi=parkedRigs.indexOf(c);if(pi>=0)parkedRigs.splice(pi,1);
+ if(nearCar===c)nearCar=null;
+ if(guard?.newRide===c)guard.newRide=null;
+ const g=guard||libre;
+ if(g&&dispatchedVans.get(g)===c)dispatchedVans.delete(g);
+ toast('载具试用已结束')
+}
+function reclaimDispatchDemos(){
+ if(!dispatchDemos.size)return;
+ for(const c of [...dispatchDemos]){
+   const live=window.parkRewards?.until('vehicle',c.demoKey)||0;
+   if(c.dead||c.demoUntil!==live)collectDispatchDemo(c)
+ }
+}
+function dispatchAdTrial(index,btn,redraw){
+ const g=guard||libre,key=dispatchKey(index),ads=window.parkRewards;
+ if(!g||key===null||dispatchOwned(g,index)||!ads?.ready||ads.busy)return;
+ if(dispatchTrialUntil(index)){deploy(index);return}
+ if(btn){btn.disabled=true;const sp=btn.querySelector('span');if(sp)sp.textContent='视频播放中…'}
+ ads.play('vehicle',key,(ok,msg)=>{
+   if(Online.active)return;
+   if(ok&&dispatchTrialUntil(index)&&gate==='fleet'){deploy(index);toast(msg);return}
+   if(typeof redraw==='function')redraw();
+   toast(msg)
+ })
+}
+function deploy(i,freeStart=false,btn=null){
  if(Online.active)return Online.home();
- if(i===4)return Firefriend.summon();
- const van=i===5;if(van)i=0;
- if(i>3||i<0)return;
-
- const g=guard||libre;if(gate!=='fleet'||!g||!g.rides[i]||g.ready[i]>0||vehicle?.support===i&&!vehicle.wyrm)return;
+ const index=i,g=guard||libre;
+ if(!freeStart&&gate!=='fleet')return;
+ if(!g||index<0||index>5)return;
+ const owned=freeStart||dispatchOwned(g,index);
+ const trialEnd=owned?0:dispatchTrialUntil(index);
+ if(!owned&&!trialEnd){
+   if(btn&&window.parkRewards?.ready&&!window.parkRewards.busy)return dispatchAdTrial(index,btn,()=>{if(gate==='fleet')openFleet()});
+   toast('未拥有该载具'+(window.parkRewards?.ready?' · 请观看广告试用 3 分钟':''));
+   return
+ }
+ if(index===4)return Firefriend.summon(trialEnd);
+ const van=index===5;if(van)i=0;
+ if(g.ready[i]>0||vehicle?.support===i&&!vehicle.wyrm)return;
  if(vehicle)returnRig();
  let a=player.a,x=player.x,z=player.z,def=van?drivingProfiles[35]:rigs[i],reach;
+ const demoKey=dispatchKey(index);
  // A dispatched craft may wait on a roof. Recalling that type only retires
  // its previous temporary craft, never a vehicle placed with a key.
  if(i>=2)for(let j=parkedRigs.length-1;j>=0;j--){
@@ -134,10 +196,11 @@ function deploy(i){
    }else if(!overWater(x,z))[x,z]=clearSpot(x,z,1.67);
    const c=addCar(x,z,a,van?def.color:Motor.spec[4].color,van?35:4,false,false);
    if(deck!==undefined)c.y=deck;
+   if(trialEnd){c.demoUntil=trialEnd;c.demoKey=demoKey;c.invOrigin='trial';trackDispatchDemo(c)}
    player.x=x;player.z=z;player.y=c.y;
    if(van){standUp(true);dispatchedVans.set(g,c);enterRoadVehicle(c,false,true,false)}
    else board(c);
-   vehicle.support=0;if(g.rushMode)vehicle.invOrigin='cheat';
+   vehicle.support=0;if(g.rushMode&&!trialEnd)vehicle.invOrigin='cheat';
  }else{
    let h=currentAt(x,z).h;
    if(i===1&&(!CDTerrain.sea(x,z)||!overWater(x,z)||obAt(x,h+.03,z,1.17,1.64))){
@@ -149,18 +212,20 @@ function deploy(i){
    const ferry=g.free&&i>1&&z>=seaStart&&g.ringIndex<12&&overWater(x,z);
    const y=i===1?h:ferry?h+5.8:min(505,max(11,terrainDeck(x,z)+10,player.y+7));
    vehicle={type:'rig',support:i,rig:true,x,y,z,a,sp:0,turn:0,roll:0,pitch:0,vx:0,vy:0,vz:0,slip:0,door:0,bot:false,drive:0,step:0,trip:0,shot:1.3,dmg:0,light:0,locked:0};
-   if(g.rushMode)vehicle.invOrigin='cheat';
+   if(trialEnd){vehicle.demoUntil=trialEnd;vehicle.demoKey=demoKey;vehicle.invOrigin='trial';trackDispatchDemo(vehicle)}
+   else if(g.rushMode)vehicle.invOrigin='cheat';
    driveCam=a;lookFree=1.6;player.a=a;player.fly=player.swim=false;player.p=i===1?-.136:-.456;
    if(i>1)while(obAt(x,vehicle.y,z,1.51,1.55)&&vehicle.y<505)vehicle.y+=.82;
  }
  if(vehicle.rig)RigRide.mount(vehicle,true);
  vehicle.hull=vehicle.hullMax=def.hull;g.safe=2.5;restorePerspective(vehicle);resumeWeapon(g);viewCamera(.12);
- g.trips[i]++;if(race)race=null;closeSheet(true);until=0;const guide=touchUI?i>=2?'↑ / 降 控制高度':'上推摇杆加速，推满全速':i>=2?'空格上升 / C 下降':'WASD 驾驶';
- g.lastSupport=def.name+' · '+(i===0?(touchUI?'点右上角按钮切换视角':'按 X 切换车内和车外视角'):guide);g.tipLeft=4.2;
+ if(!trialEnd)g.trips[i]++;if(race)race=null;closeSheet(true);until=0;const guide=touchUI?i>=2?'↑ / 降 控制高度':'上推摇杆加速，推满全速':i>=2?'空格上升 / C 下降':'WASD 驾驶';
+ g.lastSupport=def.name+(trialEnd?'（试用 · 剩余 '+ceil((trialEnd-Date.now())/1000)+'s）':'')+' · '+(i===0?(touchUI?'点右上角按钮切换视角':'按 X 切换车内和车外视角'):guide);g.tipLeft=4.2;
  if(!guard)toast(g.lastSupport+(touchUI?'':' · E 离开'),3);sfx('engine');ring(V(vehicle.x,vehicle.y+.4,vehicle.z),5.8,0x47ddff,.53);
  if(i===1){g.hintBoat=0;toast(CDRoads.water?.(x,z)?(reach||SouthLakes.at(x,z)?.name||'城市河道')+' · 快艇已下水':z>=seaStart?'快艇已在外港下水':isRiver(x,z)?JinYueLakes.basins.some(b=>b.p.some(p=>abs(x-p[0])<13&&abs(z-p[1])<=p[2]*.5+8))?'锦城湖 · 环湖巡游':'锦江航道 · 沿河巡游':'洪水航行 · 沿积水前进')}
 }
 function fleetTick(t){
+ if(dispatchDemos.size&&performance.now()>=nextDispatchDemoCheck){nextDispatchDemoCheck=performance.now()+250;reclaimDispatchDemos()}
  JinjiangBoats.tick(t);
  RigRide.settle(t);
  const g=guard||libre;

@@ -1,7 +1,7 @@
 // Synthesised vehicle mix. Levels are sampled from the same road, tyre contact,
 // speed, rev band and weight data that drive the instruments.
 const DriveTone=(()=>{
- let tyres,skid,air,pass,driveCurve,roadCurve,identity=null,stage=0,loaded=0,airAt=-1,brakeAt=0,bumpsAt=0,ctx=null,mountedAt=0,revCode=0;
+ let tyres,skid,air,pass,driveCurve,roadCurve,identity=null,stage=0,loaded=0,airAt=-1,brakeAt=0,bumpsAt=0,popAt=0,prevGas=0,ctx=null,mountedAt=0,revCode=0;
  const set=(p,n,t,d=.084)=>p.setTargetAtTime(n,t,d);
  function setup(){
    ctx=ac;
@@ -52,6 +52,17 @@ const DriveTone=(()=>{
     rosso:[8,2,1.007,1.052,1850],shuttle:[3,1.872,.569,.36,917],
     limo:[9,1.497,1,.569,633],ekart:[12,4.168,1.02,.61,1431]
  };
+ // Acoustic family per vehicle voice: shapes exhaust rasp, low-end rumble,
+ // diesel cadence, EV inverter whine, lift-off pops and passing Doppler band.
+ const voiceClass={
+    formula:'hyper',v12:'hyper',rosso:'hyper',w16:'hyper',boxer:'sport',
+    v8:'muscle',patrol:'muscle',six:'sport',trail:'suv',
+    truck:'diesel',bus:'diesel',fire:'diesel',rescue:'diesel',tracks:'diesel',hydraulic:'diesel',van:'diesel',
+    sportbike:'moto',twin:'cruiser',moped:'moped',kart:'kart',club:'kart',
+    electric:'ev',dual:'ev_perf',quad:'ev_perf',shuttle:'ev_soft',ekart:'ev_kart',hybrid:'ev_soft',
+    silk:'lux',twelve:'lux',limo:'lux'
+ };
+ function kindOf(c){return voiceClass[c?.def?.voice]||(c?.def?.ev?'ev':c?.def?.motorbike?'moto':'sedan')}
  function characterize(c,t,cab,wet,idle=0){
     const rig=c?.support>0,id=c?.style??-1,m=c?hypot(c.sp||0,c.slip||0):0;
     const heavy=id>=8&&id<=11||id===14,cycle=id===15,ev=!!c?.def?.ev||id===16,drive=c?.dynamics;
@@ -94,16 +105,29 @@ const DriveTone=(()=>{
       const variation=ev?.12:id===21?1.82:c.def.kart?2.14:heavy?1:.63;
       const shift=drive?.shift>0,cut=shift?.54:rev>.99?.88+.1*cos(t*112):1;
       const on=ev?clamp(v*4+.78*gas):1;
+      const cls=kindOf(c);
+      const pulse=cls==='diesel'?1+.14*sin(t*(16+rev*22)):
+                  cls==='cruiser'?1+.24*sin(t*(14+rev*24)):
+                  cls==='muscle'?1+.11*sin(t*(21+rev*34)):
+                  cls==='moped'?1+.16*sin(t*(26+rev*38)):1;
+      const scream=cls==='hyper'?1+max(0,rev-.55)*.62:
+                   cls==='moto'?1+max(0,rev-.5)*.48:
+                   cls==='sport'?1+max(0,rev-.62)*.34:1;
+      const subBoost=cls==='muscle'||cls==='diesel'?1.35:cls==='hyper'?1.18:cls==='lux'?.85:cls==='ev_perf'?1.28:1;
+      const freqShift=cls==='hyper'?1.16:cls==='moto'?1.22:cls==='diesel'?.82:cls==='muscle'?.9:cls==='ev_kart'?1.35:cls==='ev_perf'?1.12:1;
+      const filterMult=cls==='hyper'?1.42:cls==='sport'||cls==='moto'?1.24:cls==='muscle'?1.14:cls==='lux'?.72:cls==='diesel'?.86:cls==='ev_soft'?.78:1;
       out.curve=curve;
-      out.f=max(20,(ev?94:0)+osc*order+variation*flex);
-      out.hz=max(22,(ev?56:0)+osc*sub+variation*.35*sin(26*t));
-      out.motor=revGain*gain*cut*on;
-      out.hum=on*gain*(ev?.052:heavy?.192:c.def.open?.078:.123)*(.64+load*.54);
-      out.cutoff=max(out.f*1.28,116+filter*(.28+load*.91)*(cab?.829:1));
+      out.f=max(20,(ev?94:0)+osc*order*freqShift+variation*flex);
+      out.hz=max(22,(ev?56:0)+osc*sub*(cls==='muscle'||cls==='diesel'?.94:1)+variation*.35*sin(26*t));
+      out.motor=revGain*gain*cut*on*pulse*scream*(cls==='lux'?.82:1);
+      out.hum=on*gain*(ev?(cls==='ev_perf'?.082:.052):heavy?.22:c.def.open?.088:.135)*subBoost*(.62+load*.58);
+      out.cutoff=max(out.f*1.32,120+filter*filterMult*(.28+load*.96)*(cab?.84:1));
+      if(cls==='hyper'&&rev>.78)out.cutoff=min(7600,out.cutoff*(1+(rev-.78)*.95));
       if(shift)out.hum*=.63;
       if(drive?.lock)out.skidHz*=.83;
       if(drive?.spin)out.skidHz*=1.14;
       if(c.wheels?.some(w=>w.kind==='kerb')){out.roadHz=236+v*175;out.tyres*=1.51}
+      out.cls=cls;out.gas=gas
     }
     // Resonator, sport and high-flow options. Preserve engine firing
     // order; vary attenuation, overtones, pulse and response to throttle.
@@ -134,7 +158,8 @@ const DriveTone=(()=>{
       const d=hypot(dx,dz)+.58,vel=(dx*(car.sp*sin(car.a)-(c?c.sp*sin(c.a):0))+dz*(-car.sp*cos(car.a)+(c?c.sp*cos(c.a):0)))/d;
       const v=(1-clamp(d/31))**2*(.34+.66*clamp(abs(vel)/18))*(car.def.mass>=1.6?1:.72);
       if(v<=loud)continue;
-      loud=v;band=car.style===22?1436:car.def.kart?946:car.def.ev?699:car.def.mass>2?318:488;pan=clamp((dx*ax+dz*az)/d,-.92,.92);shift=clamp(-vel/29,-1,1)
+      const kc=kindOf(car);
+      loud=v;band=kc==='hyper'?1620:kc==='moto'||kc==='kart'?1320:kc==='muscle'?410:kc==='diesel'?290:kc==='ev'||kc==='ev_perf'?760:kc==='ev_soft'?620:car.def.mass>2?318:488;pan=clamp((dx*ax+dz*az)/d,-.92,.92);shift=clamp(-vel/29,-1,1)
    }
    set(pass.gain,loud*(c?.091:.222),t,.137);set(pass.rate,1+.133*shift,t,.063);set(pass.filter.frequency,band+155*shift+230*loud,t,.113);
    if(pass.p)set(pass.p,pan,t,.102)
@@ -156,21 +181,41 @@ const DriveTone=(()=>{
    if(!ac||!master||!motor)return;
    if(ctx!==ac)setup();
    const was=identity,simNow=sim;
-   if(was!==c||airAt>t){identity=c;stage=-1;mountedAt=t;bumpsAt=brakeAt=t;loaded=0}
+   if(was!==c||airAt>t){identity=c;stage=-1;mountedAt=t;bumpsAt=brakeAt=popAt=t;loaded=0;prevGas=0}
    const p=characterize(c,t,modeCam===1,wet,clamp(1-(t-mountedAt)/.42));
    if(p.curve!==revCode){revCode=p.curve;motor.s.setPeriodicWave(driveCurve[revCode])}
    const shift=p.motor&&p.gear>0&&stage>0&&stage!==p.gear&&c&&!c.rig&&!c.def?.ev&&c.def?.gears>1&&t-airAt>.128;
+   const cls=p.cls||kindOf(c);
    if(shift){
       airAt=t;
       if(stage<p.gear){
-         const fast=c.def.spring>=36;
-         hiss(fast?1813:1187,424,fast?.077:.151,.118*p.load);tone(147,72,fast?.093:.137,.067*p.load,'sine')
-      }else tone(p.f*.8,p.f*1.17,.116,.04,'triangle')
+         const fast=c.def.spring>=36||cls==='hyper'||cls==='moto';
+         hiss(fast?1890:1187,424,fast?.085:.151,.125*p.load);tone(fast?196:147,72,fast?.093:.137,.074*p.load,'sine');
+         if(cls==='hyper'||cls==='muscle'||cls==='sport'||(c.mods?.exhaust>=2))hiss(680,190,.068,.125*p.load)
+      }else{
+         tone(p.f*.8,p.f*1.19,.116,.048,'triangle');
+         if((cls==='hyper'||cls==='muscle'||cls==='sport'||cls==='moto')&&p.rev>.42&&t>popAt){
+           hiss(cls==='hyper'?960:520,210,.075,.11);tone(cls==='hyper'?220:130,68,.065,.065,'triangle');popAt=t+.14
+         }
+      }
    }
+   // Exhaust crackle & burble on sudden throttle lift-off for performance combustion cars
+   const curGas=p.gas??(c?.engineLoad||0);
+   if(c&&!c.rig&&!c.def?.ev&&p.motor&&prevGas>.55&&curGas<.2&&p.rev>.46&&t>popAt&&(cls==='hyper'||cls==='muscle'||cls==='sport'||cls==='moto'||c.mods?.exhaust>=2)){
+      const high=cls==='hyper'||cls==='moto';
+      const pops=high?2:1;
+      for(let i=0;i<pops;i++){
+        const d=i*.085;
+        hiss(high?880:460,180,.06,.105,d);
+        tone(high?210:115,62,.055,.058,'triangle',d)
+      }
+      popAt=t+.34
+   }
+   prevGas=curGas;
    stage=p.gear;
    if(c&&!c.rig){
-      if([8,9,10,11,14].includes(p.id)&&loaded>4&&p.speed<4&&t>brakeAt){
-         hiss(1993,1221,.73,.136,.012,true);brakeAt=t+1.48
+      if([8,9,10,11,14,39].includes(p.id)&&loaded>4&&p.speed<4&&t>brakeAt){
+         hiss(1993,1221,.73,.142,.012,true);brakeAt=t+1.48
       }
       if(p.id===15&&p.speed>1.84&&t>brakeAt&&rattles(c)){
          hiss(2537,1347,.104,.067,0,true);tone(495,376,.061,.022,'triangle');brakeAt=t+max(.105,1.42/p.speed)
@@ -200,7 +245,20 @@ const DriveTone=(()=>{
    if(c?.style===15){
       tone(1479,1475,.51,.168);tone(2226,2230,.368,.078);tone(1867,1864,.61,.156,'sine',.147);return
    }
-   const low=c?.def?.mass>2,root=low?207:c?.style===5?386:339;
+   const cls=kindOf(c);
+   if(cls==='diesel'){
+      tone(174,171,.62,.24,'sawtooth');tone(218,215,.60,.19,'triangle',.02);return
+   }
+   if(cls==='hyper'||cls==='kart'){
+      tone(468,464,.30,.15,'triangle');tone(592,588,.28,.11,'square',.015);return
+   }
+   if(cls==='ev'||cls==='ev_soft'||cls==='ev_perf'||cls==='ev_kart'){
+      tone(420,420,.32,.14,'sine');tone(528,528,.30,.09,'triangle',.02);return
+   }
+   if(c?.def?.voice==='patrol'){
+      tone(392,390,.22,.16,'triangle');tone(494,492,.26,.14,'triangle',.16);return
+   }
+   const low=c?.def?.mass>2,root=low?207:cls==='muscle'?288:339;
    tone(root,root*.981,.46,low?.25:.165,'triangle');tone(root*1.254,root*1.249,.398,.124,'square',.019);
    tone(root*2,root*2.003,.39,.053,'sine')
  }

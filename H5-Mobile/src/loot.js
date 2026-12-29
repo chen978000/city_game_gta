@@ -186,6 +186,7 @@ function claimCrown(g,p){
  g.alarmDetail=g.wonCycle?(touchUI?'3 分钟后进入无尽，点上方可提前开始':'3 分钟后进入无尽，按 J 可提前开始'):
     g.crowns===1?msg:(touchUI?'下一轮倒计时已开始，可点上方提前开战':'下一轮倒计时已开始，可按 J 提前开战');
  g.alarmTime=3.68;
+ Online.queueChest?.('challenge',g.done>=4?'epic':'rare');
  syncUI();sfx('chime');
  return msg
 }

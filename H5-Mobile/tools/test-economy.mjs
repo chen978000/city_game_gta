@@ -111,7 +111,7 @@ try{
  await page.tap('#zPauseBtn');await page.tap('[data-go="story"]');
  await page.tap('[data-back]');await page.tap('[data-go="zshop"]');
  await page.tap('[data-sku=nova]');assert.equal(await page.locator('[data-buy]').isDisabled(),false);
- await page.evaluate(()=>window.economy().Online.spendSolo(-58000,'test'));
+ await page.evaluate(()=>window.economy().Online.spendSolo(-320000,'test'));
  await page.evaluate(()=>window.economy().FieldNet.open('kit',false,'guns'));
  await page.tap('[data-sku=nova]');await page.tap('[data-buy]');await page.tap('[data-buy]');
  assert.equal((await state())[3],true);

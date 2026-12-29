@@ -1,15 +1,20 @@
 {
-  "name": "shouhu-ruanjianyuan",
-  "version": "3.6.2",
+  "name": "tianfu-gta",
+  "version": "3.8.2",
   "private": true,
-  "description": "守护软件园 H5 游戏（天府 GTA 风格）——供 233 乐园工具链识别项目类型",
+  "type": "module",
+  "description": "天府 GTA (Tianfu GTA) — Chengdu open-world sandbox game imported from GitHub",
   "scripts": {
-    "build": "node build.mjs",
-    "build:h5": "node tools/build-h5.mjs",
-    "test:mobile": "node tools/test-mobile.mjs"
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node H5-Mobile/tools/build-h5.mjs H5-Mobile/web",
+    "build:h5": "node H5-Mobile/tools/build-h5.mjs H5-Mobile/web",
+    "lint": "node --check server.mjs && node --check H5-Mobile/tools/build-h5.mjs"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "devDependencies": {
-    "esbuild": "0.28.2",
-    "playwright": "1.62.1"
+    "esbuild": "0.28.2"
   }
 }

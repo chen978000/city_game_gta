@@ -13,7 +13,7 @@ Object.assign(badges,{
  cruiser:'<path d="M7 29 19 25 30 13h21l11 12 15 4v11H7ZM34 5h15v6H34Z"/><path class="cut" d="M31 19h18l5 7H26Zm6 15h6"/><circle cx="22" cy="41" r="7"/><circle cx="62" cy="41" r="7"/>'
 });
 const OutfitData=/*@gear-catalog*/{};
-const soloGuns={...OutfitData.guns,pulse:[20,260,20,15,200],nova:[0,0,0,0,58000]};
+const soloGuns={...OutfitData.guns,pulse:[20,260,20,15,200],nova:[0,0,0,0,320000]};
 /* @include ui/weapon-trials.js */
 const OutfitTone=Object.fromEntries(Object.entries(OutfitData.catalog).map(([k,v])=>[k,parseInt(v.color.slice(1),16)]));
 const Pack=(()=>{

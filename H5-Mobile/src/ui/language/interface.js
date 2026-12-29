@@ -203,7 +203,7 @@ D 区 / 龙泉山 / 外港|Zone D / Longquan Mountain / Harbor
 重开本局|Restart
 返回主菜单|Main menu
 同一设备、同一署名的相同建议只收一次。匿名按设备去重。每台设备 10 分钟最多 10 条。|Duplicate ideas are ignored. Limit 10 submissions per device every 10 minutes.
-当前为离线版。请在游戏网页版提交，草稿仅保留在本页。|Offline version. Submit on the website. This draft stays on this page.
+请前往233乐园游戏论坛提交。|Please submit on the 233 Leyuan game forum.
 想在这座城里玩什么？|What would you like to do in this city?
 必填|Required
 署名|Name

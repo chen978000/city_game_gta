@@ -3,11 +3,14 @@ const Firefriend=(()=>{
  const name='烬羽 · 天龙',ruby=0xff7845;
  const ready=(g=guard)=>!!(g&&(g.emberPact||g.rushMode));
  function card(g){
-    const has=ready(g),active=vehicle?.wyrm;
-    const can=has&&!active;
-    return '<button class="ride skyPact" data-go="ride4" '+(can?'':'disabled')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+
-      (has?(padActive?'召唤到身边 · Y 骑乘 · 按住 RT 喷火':touchUI?'召唤后靠近骑乘 · 按住攻击喷火':'召唤到身边 · 靠近骑乘 · 按住左键喷火'):'爽打模式开启作弊后可召唤')+
-      '</p></div><span>'+(active?'骑乘中':has?'召唤 →':'未解锁')+'</span></button>'
+    const owned=dispatchOwned(g,4),trial=owned?0:dispatchTrialUntil(4),ads=window.parkRewards;
+    const active=vehicle?.wyrm,adReady=!!ads?.ready;
+    const can=!active&&(owned||trial>0||adReady&&!ads.busy);
+    const hint=owned?(padActive?'召唤到身边 · Y 骑乘 · 按住 RT 喷火':touchUI?'召唤后靠近骑乘 · 按住攻击喷火':'召唤到身边 · 靠近骑乘 · 按住左键喷火'):
+      trial?'试用中 · '+(padActive?'召唤后按 Y 骑乘':'召唤后靠近骑乘 · 按住攻击喷火'):
+      adReady?'未拥有 · 观看激励视频可试用 3 分钟':'未拥有 · 仅支持已拥有载具或广告试用';
+    const label=active?(owned?'骑乘中':'试用中'):owned?'召唤 →':trial?'试用召唤 · <span data-trial-cd="4">'+ceil((trial-Date.now())/1000)+'</span>s':adReady?(ads.busy?'视频播放中…':'看广告试用 3分钟'):'未拥有';
+    return '<button class="ride skyPact" data-go="ride4" '+(can?'':'disabled')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>'
  }
  function bestSpot(){
     let best=null,cost=Infinity;
@@ -47,9 +50,10 @@ const Firefriend=(()=>{
     }
     return best
  }
- function summon(){
+ function summon(trialEnd=0){
    const g=guard;
-   if(!ready(g)||!['fleet','pack',''].includes(gate)||vehicle?.wyrm||director)return;
+   const verifiedTrial=trialEnd>Date.now()&&trialEnd===(window.parkRewards?.until('vehicle','dragon')||0)?trialEnd:0;
+   if((!ready(g)&&!verifiedTrial)||!['fleet','pack',''].includes(gate)||vehicle?.wyrm||director)return;
    if(vehicle)returnRig();
    standUp(true);
    const drop=bestSpot();
@@ -59,7 +63,8 @@ const Firefriend=(()=>{
    const c={x,y:y+.64,z,a:a+PI-.27,rig:true,type:'rig',support:2,park:true,wyrm:true,hull:232,hullMax:232,
      sp:0,turn:0,roll:0,pitch:0,vx:0,vy:0,vz:0,slip:0,door:0,bot:false,drive:0,step:0,trip:0,shot:0,dmg:0,light:0,locked:0,
      drawIn:sim,airMix:0,initial:drop.launch,fireEnd:-1,roar:-1,side:0,heat:0,burst:0,flap:-1,pts:0,encounter:0,
-     invOrigin:g.rushMode?'cheat':'pact',body:{mount:true,ridden:false,height:DragonArt.groundSize,phase:1}};
+     invOrigin:verifiedTrial?'trial':g.rushMode?'cheat':'pact',body:{mount:true,ridden:false,height:DragonArt.groundSize,phase:1}};
+   if(verifiedTrial){c.demoUntil=verifiedTrial;c.demoKey='dragon';trackDispatchDemo(c)}
    RigRide.mount(c);parkedRigs.push(c);g.newRide=c;g.rideHold=9;
    player.a=a;player.p=.278;driveCam=a;g.tipLeft=0;
    g.safe=max(g.safe,3.2);g.emberCalls=(g.emberCalls||0)+1;

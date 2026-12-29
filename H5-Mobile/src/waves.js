@@ -1,7 +1,7 @@
 const levels=[
- {title:'初探',harm:.62,tough:.82,pace:.85,hp:135,ward:32},
- {title:'标准',harm:.87,tough:.97,pace:.95,hp:100,ward:20},
- {title:'危城',harm:1.45,tough:1.37,pace:1.16,hp:90,ward:15}
+ {title:'初探',harm:.95,tough:.82,pace:.85,hp:100,ward:8},
+ {title:'标准',harm:1.35,tough:.97,pace:.95,hp:100,ward:5},
+ {title:'危城',harm:1.85,tough:1.37,pace:1.16,hp:100,ward:0}
 ];
 const chapters=[
  ['巷口异动','斑点蛛只会近身扑咬，边退边按住左键',5,0,0,0,0,0,0,1.94,4],
@@ -47,7 +47,7 @@ function setupRun(free,which,browse,carry,prebuilt){
    initQuest(g);startFists(g);syncUI();viewCamera(.04);if(!browse)closeSheet(true)
  }else{
    Object.assign(player,{x:0,y:seaDatum+.32,z:seaStart+7,p:-.135,a:PI});
-   initQuest(g);startFists(g);gate='fleet';deploy(which);if(mouseMode&&!touchUI&&!armed)playMouse()
+   initQuest(g);startFists(g);gate='fleet';deploy(which,true);if(mouseMode&&!touchUI&&!armed)playMouse()
  }
  syncUI();if(!prebuilt)display(.016);prev=performance.now()
 }

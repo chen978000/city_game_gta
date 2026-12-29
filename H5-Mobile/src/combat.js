@@ -47,7 +47,7 @@ function battleEffects(t){
    if(g.reload===0){g.clip=Online.active?FieldNet.load(g):g.gear.cap;tone(552,899,.103,.078,'sine')}
  }
  for(const k of ['buff','flash','tripCD','safe','pulse','hurt','tag','xpFlash','alarmTime','pickFor','bloom','tipLeft','medic','chain'])g[k]=max(0,(g[k]||0)-t);
- if(!Online.active&&g.lastHit+7.9<g.time)g.ward=min(g.maxWard,g.ward+t*2.62)
+ if(!Online.active&&g.lastHit+10<g.time)g.ward=min(g.maxWard,g.ward+t*.8)
 }
 function drawShots(){
  for(let l of rays){
@@ -60,11 +60,11 @@ function hurtHero(value,x,z,kind){
  if(Online.active&&!vehicle)return;
  const g=guard;if(!g||g.free||g.rushMode||g.safe>0||g.finish>0||g.hp<=0)return;
  const c=vehicle||player;
- const damage=max(1,round(value*g.setting.harm*(g.loop===0&&g.wave<3?(g.wave===1?.57:.8):1)));
- g.lastHit=g.time;g.safe=.49;g.hurt=.58;g.hurtAngle=atan2(x-c.x,-(z-c.z));g.received+=damage;g.from=kind;
+ const damage=max(1,round(value*g.setting.harm));
+ g.lastHit=g.time;g.safe=.36;g.hurt=.58;g.hurtAngle=atan2(x-c.x,-(z-c.z));g.received+=damage;g.from=kind;
  shaking=max(shaking,.072);sfx('bonk',.64);
  if(vehicle){damageHull(vehicle,damage);return}
- const absorbed=min(damage,g.ward);g.ward-=absorbed;
+ const absorbed=min(round(damage*.5),g.ward);g.ward-=absorbed;
  g.hp=max(0,round(g.hp-(damage-absorbed)));
  if(g.hp<=0)g.ended='lost'
 }

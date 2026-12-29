@@ -1,7 +1,8 @@
 #quickCity{position:fixed;z-index:115;left:clamp(98px,16vw,205px);top:9px;text-align:center;pointer-events:none;color:white;font-weight:800}
 #quickCity div,#quickCity section:not([hidden]){display:flex;gap:5px}
 #quickCity button{pointer-events:auto;background:none;padding:0;font-size:12px;color:white;text-shadow:0 1px 3px #000,0 1px 2px #000;border:0;box-shadow:none;font-weight:850}
-#hud #quickCity div button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.2;width:clamp(39px,5.8vw,62px);white-space:nowrap}
+#hud #quickCity div button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.2;width:clamp(39px,5.8vw,62px);white-space:nowrap}
+#quickCity .taskDot{position:absolute;top:1px;right:calc(50% - clamp(16px,2.3vw,23px) - 2px);width:9px;height:9px;border-radius:50%;background:#ff4b4b;border:1.5px solid #fff;box-shadow:0 0 6px #ff4b4baa;pointer-events:none}
 #quickCity svg{display:block;margin:0 auto 3px;padding:6px;width:clamp(32px,4.6vw,46px);height:clamp(32px,4.6vw,46px);box-sizing:border-box;background:#12101be6;border:2px solid #fffd;border-radius:9px;fill:none;stroke:#ffca28;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #quickCity :is([data-fast=fold],[data-fast=menu],[data-fast=phone]) svg{stroke:white}
 #quickCity section{margin:5px 0 0 6%;background:#16141de6;border-radius:6px;align-items:center;overflow:hidden;width:max-content}

@@ -48,7 +48,7 @@ function soloCall(op,{i}){
  }
  if(op!=='finish'||!v||v.i!==i||now<v.until)return false;
  if(!spendSolo(-5,'电话销售 · '+companyCalls[i][0])){notice('钱包已满');return false}
- storyEvent('sell');q.called|=1<<slot;q.last=i;q.paused.delete(i);q.call=null;
+ storyEvent('sell',1,'sell-'+q.round+'-'+i+'-'+q.called);q.called|=1<<slot;q.last=i;q.paused.delete(i);q.call=null;
  salesPaid({i,text:'电话销售 +5 元'});return true
 }
 // D4, third floor. The roster knows which desks or chairs actually survived.
@@ -131,8 +131,9 @@ function soloStop(w){
 }
 function soloPaid(w,kind,label,fee){
  if(!spendSolo(-fee,label)){notice('钱包已满');return}
- storyEvent(kind);
- receipts.push({solo:true,id:'job-'+(++workSequence),title:label,kind,amount:fee,elapsed:round(netNow()-w.accepted)});
+ const id='job-'+(++workSequence);
+ storyEvent(kind,1,id);
+ receipts.push({solo:true,id,title:label,kind,amount:fee,elapsed:round(netNow()-w.accepted)});
  soloStop(w)
 }
 function soloWorkReset(){

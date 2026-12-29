@@ -186,11 +186,36 @@
  }
  function storeCars(){
    if(Online.active||!Solo.prepare())return [];
+   const ads=window.parkRewards;
    return [...catalog.values()].filter(s=>s.price).map(s=>({
-     id:String(s.style),name:titleOf(s),price:s.price,owned:!!garage[s.style],grade:carGrade(s),
-     art:artwork(s),tag:['全部','两轮','轿车','多用途','跑车','飞行'][band(s)],
-     desc:power(s)+' · '+s.seats+' 座 · '+(garage[s.style]?'车库已收录':'购入含首次送车')
+     id:String(s.style),name:titleOf(s),price:s.price,owned:!!garage[s.style],
+     trial:!garage[s.style]?ads?.until('vehicle',s.style)||0:0,
+     grade:carGrade(s),art:artwork(s),tag:['全部','两轮','轿车','多用途','跑车','飞行'][band(s)],
+     desc:power(s)+' · '+s.seats+' 座 · '+(garage[s.style]?'车库已收录':'购入含首次送车，支持限时试用')
    }))
+ }
+ function claimDemo(style){
+   if(Online.active||!Solo.prepare())return false;
+   if(garage[style]||!window.parkRewards?.until('vehicle',style))return false;
+   const pt=pickup(style);
+   if(blocked()||!pt){Online.notice('请下车并移至开阔处');return false}
+   Solo.demo(style,pt);
+   return true
+ }
+ function tryDemo(style,b,redraw){
+   if(Online.active||!Solo.prepare())return;
+   const s=catalog.get(style),ads=window.parkRewards;
+   if(!s?.price||garage[style]||!ads?.ready||ads.busy)return;
+   const pt=pickup(style);
+   if(blocked()||!pt){const msg='请下车并移至开阔处';if(redraw)redraw(msg);Online.notice(msg);return}
+   if(ads.until('vehicle',style))return claimDemo(style);
+   b.disabled=true;b.textContent='视频播放中…';
+   ads.play('vehicle',style,(ok,msg)=>{
+     if(Online.active)return;
+     if(ok){const spot=pickup(style);if(spot)Solo.demo(style,spot)}
+     if(b.isConnected&&redraw)redraw(msg,ok);
+     Online.notice(msg)
+   })
  }
  function showShop(){
    const choices=['全部','两轮','轿车','多用途','跑车'];if(Online.active)choices.push('飞行');
@@ -200,8 +225,9 @@
    for(const spec of catalog.values()){
      if(!spec.price||garage[spec.style]||picker&&band(spec)!==picker)continue;
      count++;
+     const ads=window.parkRewards,inTrial=!Online.active&&ads?.until('vehicle',spec.style);
      html+='<button data-mn="inspect" data-ref="'+spec.style+'" class="mn-choice" data-grade="'+carGrade(spec)+'" style="--item-tint:'+ItemGrade.hud(carGrade(spec))+'">'+artwork(spec)+
-       '<span>'+carName(spec)+'<small>'+power(spec)+' · '+spec.seats+' 座</small><b>'+quote(spec.price)+'</b></span></button>'
+       '<span>'+carName(spec)+'<small>'+power(spec)+' · '+spec.seats+' 座</small><b>'+(inTrial?'试用中 · ':'')+quote(spec.price)+'</b></span></button>'
    }
    if(!count)html+=card('这一栏没有待购车型');
    page('我的载具',html,(cmd,id)=>{

@@ -27,7 +27,10 @@ const StreetTrophy=(()=>{
      a.value=min(a.maxVal,value);a.ord=ord;a.minute=minute;count=max(count,ord)
    }
  }
- return {key,open,event,tick,reset,snapshot,restore}
+ function list(){
+   return cards.map(a=>({id:a.id,title:a.title,desc:a.desc,value:a.value,maxVal:a.maxVal,unit:a.unit,won:!!a.ord,g:a.g}))
+ }
+ return {key,open,event,tick,reset,snapshot,restore,list}
 })();
 function cityFeat(kind,value=1){StreetTrophy.event(kind,value)}
 // STREET TROPHY END
