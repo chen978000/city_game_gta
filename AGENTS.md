@@ -18,7 +18,8 @@ curl -fsSL https://wstatic-01-ali.233leyuan.com/common/skills/creator/releases/0
 
 ## 网页端协作
 
-- 统一仓库为 [chen978000/city_game_gta](https://github.com/chen978000/city_game_gta)，集成分支为 `main`。网页端在 `H5-Mobile/` 开发，游戏源码和构建工具分别在其 `src/` 和 `tools/` 下。根目录有同名旧文件，网页任务不要同步修改两套源码。
-- 项目和产品经理维护[开发计划](开发计划.md)与[任务看板](docs/tasks/README.md)，负责排优先级、分工、验收与协调合并。两位开发 AI 分别按 A、B 任务单实现和自测。先读看板，按任务号确认范围和基线。
-- 每人使用独立工作区和任务分支。开工、交付前核对 `git status -sb` 与 `origin/main`，保留他人改动。只提交任务涉及的文件，通过 PR 交付，不强推或直接在共享工作区切分支。
+- [统一仓库](https://github.com/chen978000/city_game_gta)目前只用 `main`。网页端在 `H5-Mobile/` 开发，游戏源码和构建工具分别在其 `src/` 和 `tools/` 下。根目录有同名旧文件，网页任务不要同步修改两套源码。
+- 用户负责分发任务。项目和产品经理只维护[开发计划](开发计划.md)、执行检验并记录[验收结果](docs/tasks/README.md)。计划中的候选功能不代表已派发。开发者按用户分配的范围实现和自测。
+- 开工和交付前用 `git status -sb`、`git fetch origin` 核对主线。工作区干净且仅落后时用 `git pull --ff-only origin main`。遇到他人改动或历史分叉时先核对差异，保留双方工作。只提交本次涉及的文件，不强推。
 - 网页测试从源码构建到独立的 `H5-Mobile/dist/` 子目录。不要提交生成的网页包、本地平台配置、凭据或测试存档。上传、提审按用户授权分别执行。
+- 每个网页端功能和修复都按[移动端性能检查](docs/mobile-performance.md)对比改动前后的帧率、卡顿和内存。保留全屏操作和原有玩法。手机循环加载已基本解决，日常做回归检查，复现后再恢复专项排查。提交时分开写模拟结果、真机结果和未测项。

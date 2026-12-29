@@ -2,7 +2,7 @@
  
 ## H5 移动版
 
-当前源码版本见 [VERSION](VERSION)。开发前请先看[任务看板](../docs/tasks/README.md)和[开发计划](../开发计划.md)。使用 Node.js 22.13+，在 `H5-Mobile/` 下安装依赖，将普通 H5 站点构建到独立目录。
+当前源码版本见 [VERSION](VERSION)。网页端只用 `main`，任务由用户分发。参见[开发计划](../开发计划.md)、[验收清单](../docs/tasks/README.md)和[帧率与内存检查](../docs/mobile-performance.md)。使用 Node.js 22.13+，在 `H5-Mobile/` 下安装依赖，将普通 H5 站点构建到独立目录。
 
 ```sh
 npm install --no-package-lock
