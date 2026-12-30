@@ -2,11 +2,12 @@ body:has(#sheet.malt:not([hidden])) :is(#hud,#marks,#battle,#onLayer,#onToasts,#
 #sheet.malt{display:block;overflow:hidden;padding:0;cursor:auto;background:none;backdrop-filter:none;touch-action:none;user-select:none}
 #sheet.malt[hidden],#maltPlay [hidden]{display:none!important}
 #maltPlay{
- --pad:clamp(12px,2.8dvh,26px);--ink:#0c312e;--paper:#fff5ce;
+ --pad:clamp(12px,2.8vh,26px);--ink:#0c312e;--paper:#fff5ce;
  position:absolute;inset:0;isolation:isolate;color:var(--paper);
  background:linear-gradient(180deg,#151911b8,transparent 22%,transparent 70%,#171609b8);
  font:650 clamp(14px,min(1.56vw,2.27dvh),20px)/1.26 "Microsoft YaHei UI","PingFang SC",sans-serif
 }
+@supports (height:100dvh){#maltPlay{--pad:clamp(12px,2.8dvh,26px)}}
 #maltPlay,#maltPlay *{box-sizing:border-box;touch-action:none}
 #maltPlay header,#maltPlay footer{
  position:absolute;left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));

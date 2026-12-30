@@ -103,14 +103,14 @@ function resumeUnlocked(){
  freeCursor=usingHud=false;unlockedChoice=denied=armed=true;syncLook()
 }
 function homeScreen(){
- openSheet('home','<div class="brandHome"><svg><use href="#i-wave"/></svg><span class="altName">TIANFU GTA </span><small translate="no">成都</small></div>'+
- '<div class="homeActions"><button class="cityHome" data-go="tour"><svg><use href="#i-play"/></svg>看演示 <small>42 s</small></button><button class="cityHome" data-go="atlas"><svg><use href="#i-pin"/></svg>天府导览 <small>'+districts.length+' 站</small></button></div><div class="homeBody"><div class="issue"><i></i>成都 · 天府软件园　 /　 SEASON 01</div>'+
- '<h1 translate="no" class="homeTitle">'+(window.parkLanguage.en?'Wreck <span>Chengdu</span>':'守护<span>软件园</span>')+'</h1><p>'+(touchUI?'推荐在电脑上用 Chrome 游玩。<br>触屏请横置设备，点「挑战」迎战兽潮。':'从软件园 D4 出发，沿天府大道一路狂飙。<br>按 J 迎战五轮兽潮，或者把整座城市拆了重建。')+'</p>'+
+ openSheet('home','<div class="brandHome"><svg><use href="#i-wave"/></svg><span>GTA行动：丧尸+1</span><small>开放世界</small></div>'+
+ '<div class="homeActions"><button class="cityHome" data-go="tour"><svg><use href="#i-play"/></svg>玩法演示</button><button class="cityHome" data-go="atlas"><svg><use href="#i-pin"/></svg>城市导览</button></div><div class="homeBody"><div class="issue"><i></i>自由都市 · 无限可能　/　SEASON 01</div>'+
+ '<h1 translate="no" class="homeTitle">'+(window.parkLanguage.en?'GTA Action: <span>Zombie+1</span>':'GTA行动：<span>丧尸+1</span>')+'</h1><p>打工赚钱、飙车竞速、吃火锅、买房建家。<br>开飞机、骑巨龙、激战丧尸，这座城市由你做主！</p>'+
  '<div class="chooseDifficulty">'+levels.map((a,i)=>'<button data-go="diff'+i+'" class="'+(difficulty===i?'picked':'')+'" aria-pressed="'+(difficulty===i)+'">'+a.title+'</button>').join('')+'</div>'+
- '<button class="launch" data-go="start"><svg><use href="#i-play"/></svg>进入街区 <small>ENTER</small></button>'+
- '<div class="otherModes"><button data-go="sea">'+glyph('boat')+'海上漫游</button><button data-go="boost"><svg><use href="#i-cube"/></svg>火力全开</button><button data-go="zombie" class="zombieHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v2l2 1v4l-2 1v4H7v-4l-2-1v-4l2-1V8a5 5 0 0 1 5-5Zm-2.2 7v2.2h1.8V10zm2.6 0v2.2H14V10zM10 16l.8 3 1.2-2 1.2 2 .8-3Z" fill="currentColor" stroke="none"/></svg>丧尸围城</button></div></div>'+
- '<div class="issueFoot">D 区出发　 /　 初始 '+nova.cap+' 发重炮　 ·　 拾取首领箱解锁无限版</div>'+
- '<div class="monsterTag"><i></i> 终局之战 <strong>烬羽 · 天龙</strong></div>')
+ '<button class="launch" data-go="start"><svg><use href="#i-play"/></svg>开始游戏 <small>ENTER</small></button>'+
+ '<div class="otherModes"><button data-go="sea">'+glyph('boat')+'海洋探险</button><button data-go="boost"><svg><use href="#i-cube"/></svg>火力全开</button><button data-go="zombie" class="zombieHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v2l2 1v4l-2 1v4H7v-4l-2-1v-4l2-1V8a5 5 0 0 1 5-5Zm-2.2 7v2.2h1.8V10zm2.6 0v2.2H14V10zM10 16l.8 3 1.2-2 1.2 2 .8-3Z" fill="currentColor" stroke="none"/></svg>丧尸围城</button></div></div>'+
+ '<div class="issueFoot">自由探索　/　百变载具　·　城市生活　·　末日生存</div>'+
+ '<div class="monsterTag"><i></i> 终极挑战 <strong>烬羽 · 天龙</strong></div>')
 }
 let fleetTrialTimer=0;
 function openFleet(){

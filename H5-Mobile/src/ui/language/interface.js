@@ -38,21 +38,33 @@ lex(`
 建议用 PC 游玩，手机也可以横屏继续。|We recommend playing on PC. On mobile, try landscape mode.
 你管我|My call
 好的|OK
+玩法演示|Gameplay demo
 看演示|Watch demo
+城市导览|City guide
 天府导览|Tianfu guide
 站|Stop
+开放世界|Open World
+自由都市 · 无限可能|Free City · Infinite Possibilities
 成都 · 天府软件园|成都 · 天府软件园
 守护|Protect
+打工赚钱、飙车竞速、吃火锅、买房建家。|Work, race, eat hotpot, buy a home and build.
+开飞机、骑巨龙、激战丧尸，这座城市由你做主！|Fly planes, ride dragons, fight zombies — your city, your rules!
 推荐在电脑上用 Chrome 游玩。|For best results, use Chrome on desktop.
 触屏请横置设备，点「挑战」迎战兽潮。|Rotate your phone and tap Challenge to take on a wave.
 从软件园 D4 出发，沿天府大道一路狂飙。|Leave 软件园 D4 and race along 天府大道.
 按 J 迎战五轮兽潮，或者把整座城市拆了重建。|Press J for five waves of monsters, or tear down the city and rebuild it.
 进入街区|Enter city
+海洋探险|Ocean adventure
 海上漫游|Free sail
 火力全开|Sandbox
+自由探索|Free roam
+百变载具|Vehicles
+城市生活|City life
+末日生存|Survival
 D 区出发|Start in Zone D
 初始|Start with
 发重炮　 ·　 拾取首领箱解锁无限版|heavy rounds · Open a boss crate to unlock unlimited ammo
+终极挑战|Ultimate challenge
 终局之战|Final showdown
 烬羽 · 天龙|Emberwing · Sky Dragon
 天府支援站|Tianfu Support

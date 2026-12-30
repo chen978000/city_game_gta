@@ -191,7 +191,7 @@ function claimCrown(g,p){
  return msg
 }
 const items={
- xp:['经验晶体',0x62ffbe,'◆'],med:['医疗包',0xf54c61,'✚'],ward:['护盾',0x68bfff,'⬡'],burst:['强化弹',0xffbd32,'↑'],
+ xp:['经验晶体',0x62ffbe,'◆'],med:['医疗包',0xf54c61,'✚'],firstAid:['急救包',0xff6d7a,'✚'],ward:['护盾',0x68bfff,'⬡'],burst:['强化弹',0xffbd32,'↑'],
  gear:['装备晶核',0xba8bff,'✦'],crown:['首领宝箱',0xffca3a,'♛'],plan:['扩容箱',0xdf80ff,'★'],support:['载具信标',0x5ae8ff,'✦']
 };
 function dropAt(o,k,val=0){
@@ -208,12 +208,13 @@ function dropAt(o,k,val=0){
  let x=o.x+rr(-.87,.87),z=o.z+rr(-.87,.87);
  if(k==='support'||k==='crown'){x=o.x;z=o.z}
  const p={k,x,z,y:max(groundAt(x,z)+.58,o.y+.73),val,age:0,id:++g.dropID,moving:false};
+ if(o&&(o.top!=null||o.captain||o.dragon||o.kind||o.zombie||o.bounty))p.monsterDrop=true;
  if(k==='gear'){p.rank=arsenal[val].lo;p.prize=true}
  cargo.push(p);return p
 }
 function issueGear(n,family,grade,rare=false){
  const q=routeDrop(guard,family,grade,rare),p=dropAt(n,'gear',q.path);
- p.rank=q.rank;p.prize=true;p.family=family;
+ p.rank=q.rank;p.prize=true;p.monsterDrop=true;p.family=family;
  return p
 }
 function dropsFor(n){
@@ -305,7 +306,7 @@ function collect(p){
       g.pickPriority=priority;g.pickup=msg;g.pickFor=k==='crown'?3.74:2.42
    }
    g.bloom=.23;
-   floatLabel(p,prize?msg:items[k][0],k==='xp'?hexColor(items[k][1]):ItemGrade.hud(ItemGrade.cargo(p)),prize?1.38:.96);
+   floatLabel(p,prize?msg:(items[k]?.[0]||msg||'战利品'),k==='xp'?hexColor(items[k][1]):ItemGrade.hud(ItemGrade.cargo(p)),prize?1.38:.96);
    if(prize)syncUI()
  }
  g.found[k]=(g.found[k]||0)+1;

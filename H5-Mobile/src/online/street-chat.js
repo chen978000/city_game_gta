@@ -124,7 +124,8 @@ const streetChat=(()=>{
    for(const tab of form.querySelectorAll('[data-chat-tab]'))tab.onclick=()=>choices(tab.dataset.chatTab==='faces');
    // Keep the caret and on-screen keyboard when a quick phrase is tapped.
    form.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
-   mask.addEventListener('click',e=>{if(e.target===mask||e.target.closest('button[data-close]'))close()});
+   BackdropDismiss.bind(mask,e=>e.target===mask,()=>close());
+   mask.addEventListener('click',e=>{if(e.target.closest('button[data-close]'))close()});
    for(const name of ['pointerdown','pointerup','touchstart','touchend','wheel','mousedown','mouseup'])
      mask.addEventListener(name,e=>e.stopPropagation());
    submit.onclick=post;

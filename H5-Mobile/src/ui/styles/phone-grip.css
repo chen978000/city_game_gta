@@ -1,12 +1,17 @@
 /* Move the raised phone only. The parked status strip stays next to the HUD. */
 #sheet.phone{
- --ph-x:min(calc(100vw - var(--ph-w) - max(16px,env(safe-area-inset-right))),calc(61vw - var(--ph-w)*.5))
+ --ph-x:max(max(12px,env(safe-area-inset-left,0px)),min(calc(100vw - var(--ph-w) - max(16px,env(safe-area-inset-right,0px))),calc(61vw - var(--ph-w)*.5)))
 }
 @media(orientation:portrait){
- #sheet.phone{--ph-w:min(85vw,calc(var(--ph-h)*.503),374px);--ph-x:calc((100vw - var(--ph-w))*.32)}
+ #sheet.phone{
+  --ph-w:min(calc(100vw - max(24px,env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px))),85vw,calc(var(--ph-h)*.503),374px);
+  --ph-x:max(max(12px,env(safe-area-inset-left,0px)),calc((100vw - var(--ph-w))*.32))
+ }
 }
 @media(max-height:570px) and (orientation:landscape){
- #sheet.phone{--ph-x:min(calc(90vw - var(--ph-w)),calc(57vw - var(--ph-w)*.5))}
+ #sheet.phone{
+  --ph-x:max(max(12px,env(safe-area-inset-left,0px)),min(calc(90vw - var(--ph-w) - env(safe-area-inset-right,0px)),calc(57vw - var(--ph-w)*.5)))
+ }
 }
 #sheet.phone .ios-dismiss{z-index:3}
 /* The player is interacting with the handset. Leave health, navigation

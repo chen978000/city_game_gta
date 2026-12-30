@@ -24,9 +24,11 @@ const gameBody=platform?game[1].replace(flag,'const platformTextChecks=true;'):g
 const js = '/*!\n' + read('vendor/three.LICENSE') + '*/\n' + compile(gameBody);
 const start = read('vendor/h5-compat.min.js') + ';' + compile(read('tools/h5-boot-state.js')) + ';' + compile(boot[1]);
 // Older WebViews require longhand inset and a fallback for dynamic viewport units.
+// Never duplicate CSS custom properties (--*) in the same block: older Chromium
+// accepts the second declaration at parse time and fails var() as IACVT.
 function phoneCSS(_, css) {
-  const scalable = css.replace(/([\w-]+\s*:[^{};]*?\d[dsl]vh\b[^{};]*)/g,
-    rule => rule.replace(/(\d)[dsl]vh\b/g, '$1vh') + ';' + rule);
+  const scalable = css.replace(/(^|[;{])\s*([a-zA-Z][\w-]*\s*:[^{};]*?\d[dsl]vh\b[^{};]*)/g,
+    (_, lead, rule) => lead + rule.replace(/(\d)[dsl]vh\b/g, '$1vh') + ';' + rule);
   return '<style>' + transformSync(scalable, { loader: 'css', target, charset: 'utf8',
     minifyWhitespace: true }).code + '</style>';
 }

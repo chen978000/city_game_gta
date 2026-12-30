@@ -407,9 +407,21 @@ const Pack=(()=>{
     });
     if($('wearShop'))$('wearShop').onclick=()=>FieldNet.open('kit',false,'wear')
  }
- $('sheet').addEventListener('pointerdown',e=>{
-   if(gate==='pack'&&!e.target.closest('#gearMenu'))hideMenu()
+ let menuDismissedOnDown=false;
+ const packHit=e=>(e.target?.nodeType===1?e.target:e.target?.parentElement)?.closest?.('.packWindow,#gearMenu,#belt,#wearOpen,.packExtra,#panel,dialog,#nearChat');
+ document.addEventListener('pointerdown',e=>{
+   if(gate!=='pack'||$('sheet').hidden){menuDismissedOnDown=false;return}
+   if($('gearMenu')&&!(e.target?.nodeType===1?e.target:e.target?.parentElement)?.closest?.('#gearMenu')){menuDismissedOnDown=true;hideMenu();return}
+   menuDismissedOnDown=false
  },true);
+ BackdropDismiss.bind(document,e=>{
+   if(gate!=='pack'||$('sheet').hidden||!$('sheet').hasAttribute('data-live'))return false;
+   if(menuDismissedOnDown||$('gearMenu')||drag||recentDrag)return false;
+   return !packHit(e)
+ },e=>{
+   menuDismissedOnDown=false;
+   if(gate==='pack'&&!$('sheet').hidden){e.preventDefault();e.stopPropagation();closeSheet()}
+ });
  function open(tab=0){
     const g=guard;if(!g||g.ended||gate&&!['pack','pause','fleet','clothes'].includes(gate))return;
     resetDrag();recentDrag=false;swap=-1;

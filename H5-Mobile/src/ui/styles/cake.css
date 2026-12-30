@@ -2,14 +2,15 @@
 body:has(#sheet.cake:not([hidden])) :is(#hud,#marks,#battle,#onLayer,#onToasts,#grain,#padGuide,#padWheel,#flipExtra,#cityVoices){visibility:hidden}
 #sheet.cake{display:block;overflow:hidden;padding:0;cursor:auto;user-select:none}
 #cakeStage{
- --pad:clamp(12px,min(3vw,3dvh),42px);
+ --pad:clamp(12px,min(3vw,3vh),42px);
  --top:max(env(safe-area-inset-top),var(--pad));--bottom:max(env(safe-area-inset-bottom),var(--pad));
  --left:max(env(safe-area-inset-left),var(--pad));--right:max(env(safe-area-inset-right),var(--pad));
- --type:clamp(14px,min(1.33vw,2.38dvh),23px);--ink:#352b29;--clay:#aa4423;
+ --type:clamp(14px,min(1.33vw,2.38vh),23px);--ink:#352b29;--clay:#aa4423;
  position:absolute;inset:0;color:#fffcf1;touch-action:none;
  font:600 var(--type)/1.42 "Microsoft YaHei UI","PingFang SC",sans-serif;
  background:linear-gradient(#09182630,transparent 24%,transparent 66%,#0a1d2666)
 }
+@supports (height:100dvh){#cakeStage{--pad:clamp(12px,min(3vw,3dvh),42px);--type:clamp(14px,min(1.33vw,2.38dvh),23px)}}
 #cakeStage button{color:white;background:#163439f2;border:1px solid #d7f0ea70;
  border-radius:.7em;min-height:44px;font:inherit;cursor:pointer;touch-action:manipulation;padding:.56em .96em;
  box-shadow:0 3px 0 #0b151bcc,0 5px 14px #2e180c29}

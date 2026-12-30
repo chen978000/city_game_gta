@@ -460,6 +460,20 @@
     #onContent svg.mn-car.mn-full{width:76%;max-width:198px;margin:auto}
     .mn-issue{font-size:12px;color:#ffcb99;background:#ffc36b15;border-radius:9px;padding:9px}
     .mn-issue:empty{display:none}
+    @media(max-height:570px){
+     .mn-app{gap:6px}
+     .mn-app .mn-card{gap:5px;padding:9px 10px;margin-bottom:0}
+     .mn-banner{padding:5px 10px 7px;font-size:15px}
+     #onContent svg.mn-car.mn-full{width:60%;max-width:144px;max-height:74px}
+     .mn-app .mn-btn{min-height:36px;padding:7px 8px}
+     .mn-item{font-size:12px}
+    }
+    @media(max-height:430px){
+     .mn-app{gap:5px}
+     .mn-app .mn-card{gap:3px;padding:7px 9px}
+     .mn-banner{padding:4px 8px 5px;font-size:14px;border-radius:12px}
+     #onContent svg.mn-car.mn-full{width:54%;max-width:124px;max-height:56px}
+    }
     .onStreet:has(#mn-dash:not([hidden])) #promptBar{visibility:hidden}
     #mn-dash:not([hidden]){display:flex;align-items:center;gap:8px;position:fixed;left:55%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#071728da;box-shadow:0 4px 18px #06132347;backdrop-filter:blur(7px);border:1px solid #87b2ce47;border-radius:16px;z-index:34;color:#f1f7ff;max-width:min(41vw,500px);padding:7px 11px;pointer-events:none;font-size:13px;font-weight:600;text-shadow:0 1px 2px #10161e}
     #mn-dash .mn-btn{min-height:30px;padding:6px 12px;pointer-events:auto;white-space:nowrap;font-size:12px;color:#d8fff5;border:1px solid #83efce4f;border-radius:9px;background:#26726888}

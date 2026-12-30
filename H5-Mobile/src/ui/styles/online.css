@@ -99,7 +99,7 @@
 :root:lang(en) #sheet .modeList .modeEntry{font-size:clamp(16px,min(4.5vw,3.4dvh),23px);letter-spacing:0}
 :root:lang(en) .modeSelect h2{font-size:clamp(16px,4vw,23px);letter-spacing:0}
 @media(max-height:460px){
- #sheet.pause .pausePanel:has(.modeSelect){--pEdge:clamp(9px,3.3dvh,15px)}
+ #sheet.pause .pausePanel:has(.modeSelect){--pEdge:clamp(9px,3.3vh,15px)}
  .modeHeading{display:flex;align-items:baseline;gap:10px}
  .modeHeading span{font-size:12px;letter-spacing:.02em}
  #sheet .modeSelect{row-gap:clamp(6px,2.5dvh,11px)}
@@ -109,6 +109,9 @@
  #sheet .modeList{gap:6px}
  #sheet .modeList .modeEntry{min-height:clamp(37px,14.8dvh,55px);padding-block:2px;font-size:clamp(17px,5.4dvh,22px)}
  #sheet .modeSelect [data-go=page-settings]{min-height:34px;padding:6px;font-size:14px}
+}
+@supports (height:100dvh){
+ @media(max-height:460px){#sheet.pause .pausePanel:has(.modeSelect){--pEdge:clamp(9px,3.3dvh,15px)}}
 }
 .onBrand i{padding:2px 6px;color:#082d2a;background:#88f7c9;border-radius:4px;font:bold 12px/1.35 var(--num);letter-spacing:.02em}
 #sheet:is(.auth,.phone){padding:12px;overflow:hidden;align-items:center;justify-content:center;backdrop-filter:none;background:linear-gradient(80deg,#06131f20,#0919249a);cursor:default}

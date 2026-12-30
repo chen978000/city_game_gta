@@ -1,8 +1,14 @@
 /* Portrait phone and the status strip occupy the same parking slot. */
 :root{
- --ph-h:min(max(82dvh,532px),calc(100dvh - 45px),758px,185vw);--ph-w:calc(var(--ph-h)*.494);
- --ph-x:min(calc(100vw - var(--ph-w) - max(14px,env(safe-area-inset-right))),calc(79vw - var(--ph-w)*.5));
- --ph-b:max(39px,calc(50dvh - var(--ph-h)*.5))
+ --ph-h:min(max(82vh,532px),calc(100vh - 45px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),758px,185vw);--ph-w:calc(var(--ph-h)*.494);
+ --ph-x:max(max(12px,env(safe-area-inset-left,0px)),min(calc(100vw - var(--ph-w) - max(14px,env(safe-area-inset-right,0px))),calc(79vw - var(--ph-w)*.5)));
+ --ph-b:max(calc(39px + env(safe-area-inset-bottom,0px)),calc(50vh - var(--ph-h)*.5))
+}
+@supports (height:100dvh){
+ :root{
+  --ph-h:min(max(82dvh,532px),calc(100dvh - 45px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),758px,185vw);
+  --ph-b:max(calc(39px + env(safe-area-inset-bottom,0px)),calc(50dvh - var(--ph-h)*.5))
+ }
 }
 body.onStreet:not(.arMode) #cityTime{display:none!important}
 body:is(.onStreet,.soloStreet):has(#sheet.phone:not([hidden])) :is(#onToasts,#onLink){visibility:hidden!important}
@@ -30,9 +36,11 @@ body>.onExitShell{position:fixed;pointer-events:none;z-index:141;border:0;backgr
    screen. A different menu must always cover the outgoing page. */
 body:has(#sheet:not([hidden]))>.onExitShell{opacity:0}
 #sheet.phone .ios-dismiss{
- position:fixed;left:calc(var(--ph-x) + var(--ph-w)/2);bottom:calc(var(--ph-b) - 35px);transform:translateX(-50%);
+ position:fixed;left:clamp(calc(8px + env(safe-area-inset-left,0px)),calc(var(--ph-x) + var(--ph-w)*.5),calc(100vw - 8px - env(safe-area-inset-right,0px)));
+ bottom:max(calc(4px + env(safe-area-inset-bottom,0px)),calc(var(--ph-b) - 35px));transform:translateX(-50%);
+ max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
  padding:5px 12px;background:#09111fcc;color:#fff;border:1px solid #fff2;font-size:12px;
- white-space:nowrap;border-radius:20px;font-weight:650;pointer-events:none;text-shadow:0 1px 3px #0006
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:20px;font-weight:650;pointer-events:none;text-shadow:0 1px 3px #0006
 }
 #sheet.phone:has(.raceSignup) .ios-dismiss,.onPhone.raceSignup .ds-island,#sheet.phone .raceSignup .ios-homebar{display:none}
 body:is(.onStreet,.soloStreet) #onLayer button#onMobile{
@@ -80,7 +88,9 @@ body:is(.onStreet,.soloStreet):not(.arMode) #battle:not(.handheld){--beltBase:72
 #sheet.phone .onPhone:not(.raceSignup) :is(#onHome,#onHang){
  width:10.5cqw;height:10.5cqw;min-height:0;padding:0;border-radius:50%;font:600 6cqw/1 var(--num);color:#f0fbff;background:#ffffff14
 }
-#sheet.phone .onPhone:not(.raceSignup) #onContent{padding:1.5cqw 4.1cqw 4cqw;min-width:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
+#sheet.phone .onPhone:not(.raceSignup) #onContent{flex:1 1 auto;min-height:0;padding:1.5cqw 4.1cqw 4cqw;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#sheet.phone .onPhone:not(.raceSignup) #onContent *{touch-action:pan-y}
+#sheet.phone .onPhone:not(.raceSignup) #onContent input[type="range"]{touch-action:pan-x}
 #sheet.phone .onPhone:not(.raceSignup) footer{font-size:clamp(10px,3.8cqw,13px);gap:4px;line-height:1.4;padding:4px 6cqw 0;background:transparent;min-height:0}
 #sheet.phone .onPhone:not(.raceSignup) .ios-homebar,.onExitShell .ios-homebar{
  width:48%;height:6cqw;min-height:14px;flex:none;padding:0;display:grid;place-items:center;margin:0 auto;border:0;background:none
@@ -210,8 +220,8 @@ body:not(.padMode) .ios-pages::after{content:attr(data-hint);position:absolute;r
 }
 /* Short phone, three rows. The status strip holds the balance. */
 @media(max-height:570px){
- :root{--ph-h:min(calc(100dvh - 38px),426px,125vw);--ph-w:calc(var(--ph-h)*.75);--ph-b:max(32px,calc(50dvh - var(--ph-h)*.5));--ph-x:calc(100vw - var(--ph-w) - 12px);--phone-rows:3}
- #sheet.phone .ios-dismiss{font-size:10px;bottom:3px}
+ :root{--ph-h:min(calc(100vh - 38px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),426px,125vw);--ph-w:calc(var(--ph-h)*.75);--ph-b:max(calc(32px + env(safe-area-inset-bottom,0px)),calc(50vh - var(--ph-h)*.5));--ph-x:max(max(12px,env(safe-area-inset-left,0px)),calc(100vw - var(--ph-w) - max(12px,env(safe-area-inset-right,0px))));--phone-rows:3}
+ #sheet.phone .ios-dismiss{font-size:10px;bottom:max(calc(3px + env(safe-area-inset-bottom,0px)),calc(var(--ph-b) - 29px))}
  #sheet .ios-card{display:none}
  .ios-extra{margin:3cqw auto}
  .ios-pages{height:24px}
@@ -220,6 +230,11 @@ body:not(.padMode) .ios-pages::after{content:attr(data-hint);position:absolute;r
  #iosDrawer{justify-content:flex-start;gap:3cqw}
  #iosDrawer h3{font-size:6cqw}
  body:is(.onStreet,.soloStreet) #onLayer button#onMobile{--ph-w:146px;--ph-x:calc(100vw - var(--ph-w) - 12px)}
+}
+@supports (height:100dvh){
+ @media(max-height:570px){
+  :root{--ph-h:min(calc(100dvh - 38px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),426px,125vw);--ph-b:max(calc(32px + env(safe-area-inset-bottom,0px)),calc(50dvh - var(--ph-h)*.5))}
+ }
 }
 /* On narrow screens the ten slots need the full width. */
 @media(max-width:700px),(max-width:920px) and (orientation:portrait){

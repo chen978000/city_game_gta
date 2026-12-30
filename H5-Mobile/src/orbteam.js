@@ -130,13 +130,13 @@ const OrbTeam=(()=>{
  function collect(o){
   const i=supply.indexOf(o);if(i>=0)supply.splice(i,1);
   guard.orbFound=true;flash('caught',o,amber);sfx('chime',.52);
-  Pack.gained(guard,'orb-empty');cooldown=.38;
+  Pack.gained(guard,'orb-empty',false,!o.prize);cooldown=.38;
   news(text('精灵球 +10　·　瞄准猫狗、路人、怪物或载具投球收服','Orbs +10　·　Aim at a pet, person, creature or vehicle'))
  }
- function store(item,exchange=false){
+ function store(item,exchange=false,autoFocus=true){
   const k=next();
   if(!exchange&&!Pack.canGain(guard,'partner',false))return false;
-  slots[k]=item;changed();Pack.gained(guard,'orb-'+k);return true
+  slots[k]=item;changed();Pack.gained(guard,'orb-'+k,false,autoFocus);return true
  }
  function fish(kind,color){
   const id=kind==='fish1'?0:1;
@@ -374,7 +374,7 @@ const OrbTeam=(()=>{
    const won=state==='caught',item=slots[index];
    if(roll){roll.end=won?100:0;roll.show=.64}
    if(won&&item){
-     if(Online.active)Pack.gained(guard,'orb-'+index);
+     if(Online.active)Pack.gained(guard,'orb-'+index,false,item.group!=='mob');
      flash('caught',p,item.color||aqua,.74);sfx('chime',.73);ring(p,1.66,aqua,.41);
      news(text('收服了 '+item.name+(item.echo?' · 留影':'')+'　·　朝空地再投一次放出',
         'Caught '+(item.en||item.name)+'　·　Throw again to release'),2.3);
@@ -427,7 +427,7 @@ const OrbTeam=(()=>{
      }
    }
    if(!item)return result('miss',-1,p);
-   count--;store(item,true);result('caught',slots.indexOf(item),p)
+   count--;store(item,true,type!=='enemy'&&type!=='wild');result('caught',slots.indexOf(item),p)
  }
  function out(item,dst){
    flash('out',V(dst.x,dst.y+1,dst.z),item.color||aqua,.78);

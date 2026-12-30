@@ -9,15 +9,15 @@
 #sheet.home{display:block;background:linear-gradient(90deg,#06121deb 0%,#061526c7 23%,#06142a00 63%),linear-gradient(0deg,#0711239c,transparent 23%,transparent 80%,#0b223047);backdrop-filter:none;--margin:clamp(30px,6.3vw,133px);overflow:hidden}
 .inHome #hud,.inHome #battle,.inHome #marks{display:none!important}
 .brandHome,.issueFoot,.homeBody{position:absolute;left:var(--margin)}
-.brandHome{display:flex;align-items:center;gap:8px;top:6.1%;font:italic 900 clamp(20px,2.07vw,38px) Impact,"Arial Black",Arial,sans-serif;letter-spacing:-.2px}
+.brandHome{display:flex;align-items:center;gap:8px;top:6.1%;font:italic 900 clamp(17px,1.72vw,31px)/1.1 "Microsoft YaHei UI","PingFang SC","Microsoft YaHei",Impact,sans-serif;letter-spacing:-.2px}
 .brandHome svg{color:var(--gold);width:1.45em;height:1.45em}
-.brandHome small{font:800 14px "Microsoft YaHei UI",sans-serif;letter-spacing:3px;margin-left:9px;border-left:2px solid #ffffff73;padding-left:16px}
-.homeBody{top:51%;transform:translateY(-50%);width:clamp(325px,31.5vw,558px)}
+.brandHome small{font:800 clamp(12px,.95vw,15px) "Microsoft YaHei UI",sans-serif;font-style:normal;letter-spacing:2px;margin-left:6px;border-left:2px solid #ffffff73;padding-left:14px}
+.homeBody{top:51%;transform:translateY(-50%);width:clamp(340px,36vw,540px)}
 .issue,.eyebrow{font:850 12px "Microsoft YaHei UI",sans-serif;letter-spacing:3px;color:var(--gold);display:flex;align-items:center;gap:9px}
 .issue i,.monsterTag i{width:23px;height:3px;background:var(--gold);transform:skewX(-20deg);box-shadow:7px 5px 0 -1px var(--gold)}
-.homeBody h1{font:1000 clamp(78px,7.65vw,140px)/1.12 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;letter-spacing:-.058em;white-space:nowrap;transform:skewX(-8deg);text-shadow:0 5px #061526a3,0 9px 26px #03122155;margin:16px 0 20px}
+.homeBody h1{font:1000 clamp(36px,3.95vw,64px)/1.12 "Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:-.04em;white-space:nowrap;transform:skewX(-8deg);text-shadow:0 5px #061526a3,0 9px 26px #03122155;margin:16px 0 20px}
 .homeBody h1 span{color:var(--gold)}
-.homeBody p{font-size:clamp(14px,1.16vw,21px);line-height:1.88;font-weight:600;color:#d7e4ef;text-shadow:0 1px 3px #031222;margin:0 0 clamp(20px,4.6vh,54px)}
+.homeBody p{font-size:clamp(14px,1.08vw,19px);line-height:1.82;font-weight:600;color:#d7e4ef;text-shadow:0 1px 3px #031222;margin:0 0 clamp(20px,4.4vh,50px)}
 .chooseDifficulty,.otherModes,.places{display:flex;gap:9px}
 .chooseDifficulty{border:1px solid #ffffff35;background:#071728ad;border-radius:10px;padding:5px;gap:4px}
 .chooseDifficulty button{height:34px;flex:1;font-size:14px;color:#c9d8e2;border-radius:6px}

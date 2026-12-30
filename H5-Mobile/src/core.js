@@ -48,6 +48,7 @@ function textIssue(value,scene='default',required=true){
    return result?.reason==='empty'?'请先填写内容':result?.reason==='sensitive'?'请修改文字后再试':textUnavailable
  }catch{return textUnavailable}
 }
+/* @include ui/backdrop-dismiss.js */
 const StreetStart=(()=>{
  /* @include online/profile.js */
  /* @include ui/launch.js */

@@ -310,7 +310,7 @@ const FieldNet=(()=>{
      asked.set(o.id,time);if(send('take',{id:o.id}))AutoEquip.request(o.id,distance(o))
    }
    for(const o of drops)if(distance(o)<3.45&&abs(o.y-(vehicle||player).y)<4.9&&time-(asked.get(o.id)||-1e4)>1050){
-     asked.set(o.id,time);if(send('take',{id:o.id}))AutoEquip.request(o.id,distance(o))
+     asked.set(o.id,time);if(send('take',{id:o.id}))AutoEquip.request(o.id,distance(o),true)
    }
  }
  const cross=M();

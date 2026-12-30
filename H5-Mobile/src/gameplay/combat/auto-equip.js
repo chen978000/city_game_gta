@@ -14,9 +14,9 @@ const AutoEquip=(()=>{
    if(typeof guard!=='undefined'&&guard)delete guard.pendingGain;
    spent=taken=choice=null;requests.clear()
  }
- function apply(g,id,shopShortcut=false){
+ function apply(g,id,shopShortcut=false,autoFocus=true){
    automatic=true;
-   try{return Pack.gained(g,id,shopShortcut)}finally{automatic=false}
+   try{return Pack.gained(g,id,shopShortcut,autoFocus)}finally{automatic=false}
  }
  function available(){
    return guard&&guard.hp>0&&!guard.ended&&!paused&&!gate&&!director&&!vehicle&&!race?.cup&&
@@ -40,11 +40,11 @@ const AutoEquip=(()=>{
    if(!same&&typeof CityLife!=='undefined')CityLife.signal?.(orb?'orb':'fists');
    return true
  }
- function request(id,distance){
+ function request(id,distance,noSwitch=false){
    // A vehicle can collect a street drop. Remember its receipt without
    // interrupting the driver. Only tick() can equip after dismounting.
    if(!guard||guard.hp<=0||guard.ended||Online.arena||Online.me?.activity)return;
-   requests.set(id,distance);
+   requests.set(id,{distance,noSwitch:!!noSwitch});
    if(requests.size>64)requests.delete(requests.keys().next().value)
  }
  function reconcile(g){
@@ -98,19 +98,20 @@ const AutoEquip=(()=>{
    Pack.useCarried(g,id)
  }
  function pickup(m){
-   const distance=requests.get(m.id);requests.delete(m.id);
+   const req=requests.get(m.id);requests.delete(m.id);
+   const distance=typeof req==='number'?req:req?.distance,noSwitch=!!req?.noSwitch;
    if(distance==null||m.healed||m.kind&&!['gun','ammo','gear'].includes(m.kind))return;
    const g=guard,key=m.key;
    if(m.kind==='gear'&&OutfitData.catalog[key]?.cut)return;
    if(m.kind==='gear'||m.stored){
      const gear=m.kind==='gear',amount=gear?g.kit.items[key]:g.reserveAmmo?.[key];
-     taken={key,distance,id:(gear?'wear-':'reserve-')+key,gear,before:amount||0};
+     taken={key,distance,noSwitch,id:(gear?'wear-':'reserve-')+key,gear,before:amount||0};
      return gear
    }
    // Additional ammunition entering an existing live magazine is not
    // a new item. A dry gun made usable again can be handed back.
    if(m.kind==='ammo'&&!empty(g)&&FieldNet.ammo(key)>0)return;
-   taken={key,distance,id:'path-'+key,gun:true,licensed:!!g.unlocked[key],before:FieldNet.ammo(key)}
+   taken={key,distance,noSwitch,id:'path-'+key,gun:true,licensed:!!g.unlocked[key],before:FieldNet.ammo(key)}
  }
  function inventory(grant){
    const g=guard;
@@ -127,6 +128,14 @@ const AutoEquip=(()=>{
    }else{
      const count=pick.gear?g.kit.items[pick.key]:g.reserveAmmo?.[pick.key];
      if(!(count>pick.before)||!g.packCells.includes(pick.id))return
+   }
+   if(pick.noSwitch){
+     apply(g,pick.id,false,false);
+     if(typeof Online!=='undefined'&&Online.notice){
+       const label=pick.gun?arsenal[pick.key]?.names?.[0]||pick.key:Pack.heldStatus(g,pick.id)[1];
+       Online.notice('拾取 '+label+' · 已放入背包')
+     }
+     return
    }
    if(choice&&choice.distance<=pick.distance){Pack.placeGain?.(g,pick.id);return}
    if(choice)Pack.placeGain?.(g,choice.id);

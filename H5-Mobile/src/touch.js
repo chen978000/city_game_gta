@@ -119,4 +119,7 @@ function panel(view=null){
  $('quality').textContent=budgetTitle();$('perspective').textContent=(vehicle?.rig&&vehicle.support===1?['跟船','船上']:vehicle?['跟车','车内']:['第一人称','第三人称'])[modeCam];
  for(const [k,v] of [['toggleAudio',soundOn],['toggleSlow',slow],['toggleFly',player.fly],['toggleTouch',touchUI]])$(k).textContent=v?'已开启':'已关闭';
 }
+BackdropDismiss.bind($('panel'),e=>paused&&e.target===$('panel'),e=>{
+ e.preventDefault();e.stopPropagation();bootSound();sfx('click');panel()
+});
 

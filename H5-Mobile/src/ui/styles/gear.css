@@ -34,10 +34,16 @@ body.onStreet:has(#sheet.pack:not([hidden])) #onToasts>div{max-width:60vw;overfl
 #sheet[data-live]:not([hidden]){background:transparent;backdrop-filter:none;z-index:130}
 #sheet.pack[data-live]:not([hidden]){pointer-events:none;z-index:150}
 @media(min-width:621px) and (min-height:520px){
- #sheet.pack[data-live]{--trayGap:clamp(73px,12dvh,104px);padding-bottom:var(--trayGap)}
+ #sheet.pack[data-live]{--trayGap:clamp(73px,12vh,104px);padding-bottom:var(--trayGap)}
  #sheet.pack[data-live] .packWindow{
    width:min(94vw,1130px,145dvh);max-height:calc(100dvh - var(--trayGap) - 10px);
-   --pad:clamp(10px,2dvh,24px)
+   --pad:clamp(10px,2vh,24px)
+ }
+}
+@supports (height:100dvh){
+ @media(min-width:621px) and (min-height:520px){
+  #sheet.pack[data-live]{--trayGap:clamp(73px,12dvh,104px)}
+  #sheet.pack[data-live] .packWindow{--pad:clamp(10px,2dvh,24px)}
  }
 }
 #sheet.pack[data-live] :is(.packWindow,#gearMenu){pointer-events:auto}

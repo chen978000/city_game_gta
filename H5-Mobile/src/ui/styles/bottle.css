@@ -3,11 +3,12 @@ body:has(#sheet.bottle:not([hidden])) :is(#hud,#marks,#battle,#onLayer,#onToasts
 .padMode #sheet.bottle #flipStage kbd:not([hidden]){display:inline-grid}
 #sheet.bottle{padding:0;display:block;overflow:hidden}
 #sheet.bottle,#sheet.bottle *{user-select:none;touch-action:none}
-#flipStage{--edge:clamp(10px,min(3.25dvh,3.2vw),42px);--size:clamp(14px,min(2.15dvh,1.43vw),22px);
+#flipStage{--edge:clamp(10px,min(3.25vh,3.2vw),42px);--size:clamp(14px,min(2.15vh,1.43vw),22px);
  position:absolute;inset:0;padding:max(env(safe-area-inset-top),var(--edge)) max(env(safe-area-inset-right),var(--edge)) max(env(safe-area-inset-bottom),var(--edge)) max(env(safe-area-inset-left),var(--edge));
  background:linear-gradient(#06162859,transparent 22%,transparent 74%,#0415227a);
  display:flex;flex-direction:column;align-items:center;gap:clamp(5px,2dvh,22px);
  font:750 var(--size)/1.25 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#fff}
+@supports (height:100dvh){#flipStage{--edge:clamp(10px,min(3.25dvh,3.2vw),42px);--size:clamp(14px,min(2.15dvh,1.43vw),22px)}}
 #flipStage header{display:flex;align-items:flex-start;justify-content:space-between;width:100%;gap:10px}
 #flipStage .bfName{display:flex;align-items:center;gap:.74em;border:1px solid #98e8ef55;border-radius:9px 16px 16px 9px;
  padding:.7em 1.03em .68em .74em;background:linear-gradient(120deg,#102c42f7,#0b2136e8);box-shadow:0 3px 14px #03142040}

@@ -9,9 +9,9 @@
  .cards{gap:9px}.chooseBox{padding:20px}.loadCard{padding:12px}
 }
 @media(max-width:850px),(max-height:580px){
- .homeBody{width:min(331px,48vw)}.homeBody h1{font-size:min(11vw,16vh);margin:9px 0 11px}
+ .homeBody{width:min(380px,54vw)}.homeBody h1{font-size:min(6.4vw,11vh);margin:9px 0 11px}
  .homeBody p{font-size:13px;line-height:1.5;margin-bottom:18px}
- .brandHome{top:4%;font-size:20px}.issueFoot{bottom:4%;font-size:10px}.issue{font-size:10px}
+ .brandHome{top:4%;font-size:16px}.brandHome small{font-size:11px;padding-left:10px;margin-left:4px;letter-spacing:1.5px}.issueFoot{bottom:4%;font-size:10px}.issue{font-size:10px}
  #legendHint,#record,.waveIcon{display:none}
  #heroTray{left:var(--s)}
  #roundName{font-size:13px}#roundLabel{font-size:10px}
@@ -59,9 +59,9 @@
 }
 @media(max-width:540px) and (orientation:portrait){
  #sheet.home{--margin:7vw;background:linear-gradient(0deg,#061525fa 2%,#081a2deb 35%,#09162a00 68%,#14233878)}
- .brandHome{top:4%;font-size:20px}.brandHome small{font-size:12px}
- .homeBody{width:86vw;top:auto;bottom:6.4%;transform:none}
- .homeBody h1{font-size:min(19vw,9.5vh);margin:10px 0}
+ .brandHome{top:4%;font-size:15px}.brandHome small{font-size:11px;padding-left:8px;margin-left:4px;letter-spacing:1px}
+ .homeBody{width:88vw;top:auto;bottom:6.4%;transform:none}
+ .homeBody h1{font-size:min(10.8vw,6.8vh);margin:10px 0}
  .homeBody p{font-size:14px;margin:0 0 19px;line-height:1.51}
  .issueFoot,.monsterTag,.launch small{display:none}
  .launch{height:54px}
@@ -73,7 +73,7 @@
  #battle #rest button{font-size:11px}
  #clock{display:none}#nav #goHome{width:32px;font-size:10px}#nav .sites button{padding:0 9px}
 }
-@media(max-width:540px) and (max-height:710px){.homeBody p,.issue{display:none}.homeBody h1{font-size:15vw}.brandHome{top:18px}}
+@media(max-width:540px) and (max-height:710px){.homeBody p,.issue{display:none}.homeBody h1{font-size:10vw}.brandHome{top:18px}}
 @media(max-height:540px) and (orientation:landscape){
  .handheld #heroTray{bottom:calc(var(--s) + 170px)}
  .handheld #armory{right:calc(var(--s) + 152px)}

@@ -268,6 +268,7 @@ const Mahjong=(()=>{
    document.body.classList.add('playingTiles');
    openSheet('mahjong','<div id="teaRoom"><div id="teaTop"></div><div id="teaSeats"></div><div id="teaNotice"></div><div id="teaBottom"></div><div id="teaModal"></div></div>');
    room=$('teaRoom');
+   BackdropDismiss.bind($('teaModal'),e=>!!dialog&&e.target===$('teaModal'),()=>command('back'));
    room.addEventListener('click',e=>{
      const tile=e.target.closest('[data-tile]');
      if(tile){if(!tile.disabled&&game)pick(+tile.dataset.tile);return}

@@ -367,7 +367,7 @@ if(window.parkStartIssue)return;
 StreetStart.builtCity();
 window.parkPhoneBootDone?.();
 window.parkStep?.('cityReady');
-if(!Online.hosted){StreetStart.game();entryMenu()}
+if(!Online.hosted){StreetStart.game();showHome(true)}
 else if(StreetStart.mode==='resume')startSoloStreet();
 else if(StreetStart.mode==='zombie'){startSoloStreet();startZombieMode()}
 function startSoloStreet(){

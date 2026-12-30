@@ -47,6 +47,7 @@
   document.body.append(dialog);
   if(window.parkLanguage.en)UI.refresh(dialog);
   dialog.querySelector('button').onclick=()=>dialog.close();
+  BackdropDismiss.bind(dialog,e=>BackdropDismiss.isDialogBackdrop(dialog,e),()=>dialog.close());
   dialog.onkeydown=e=>{
    e.stopPropagation();
    if(e.key==='Tab'||e.repeat)e.preventDefault()

@@ -145,13 +145,41 @@ function getMapPin(){return AtlasPlaces.site(pin)}
 function askScreen(action){
  openSheet('ask','<div class="window confirmBox"><div class="eyebrow">本局进度</div><h2>'+(action==='quit'?'返回主菜单？':'重新开始？')+'</h2><p>离开后，本局升级和场景变化会被清除。</p><div class="otherModes"><button class="uiAction" data-go="page-settings">取消</button><button class="uiAlt uiRisk" data-go="'+(action==='quit'?'home':guard.free?'sea':'start')+'">确定离开</button></div></div>')
 }
-$('sheet').addEventListener('click',e=>{
- // The backdrop is an alternate first gesture only. Keep this on click so
- // the initial pointerdown cannot also fire an in-game action.
- if(e.target===e.currentTarget&&e.button===0&&gate==='pause'&&pausePage==='main'&&guard?.awaitStart){
-   if($('joinOnline'))return;
-   bootSound();sfx('click');resumeGame();return
+function dismissSheet(){
+ const sheet=$('sheet');
+ const plan=BackdropDismiss.resolveSheetDismiss({
+  gate,hidden:sheet.hidden,pausePage,awaitStart:!!guard?.awaitStart,
+  hasJoinOnline:!!$('joinOnline'),hasRace:!!race,isZombie:!!guard?.zombie,
+  hasGearMenu:!!$('gearMenu'),hasArScores:!!$('arScores')
+ });
+ if(!plan)return false;
+ bootSound();sfx('click');
+ switch(plan.type){
+  case 'menu':openMenu(plan.target,'page-'+pausePage);return true;
+  case 'menuSettings':openMenu('settings');return true;
+  case 'resumeGame':resumeGame();return true;
+  case 'zombieResume':zombieResume();return true;
+  case 'closeSheet':closeSheet();return true;
+  case 'workdayLeave':Workday.leave();return true;
+  case 'arenaKitToggle':ArenaKit.toggle();return true;
+  case 'exitAtlas':exitAtlas(false);return true;
+  case 'hideGearMenu':Pack.resetDrag?.();$('gearMenu')?.remove();return true;
+  case 'click':{
+   for(const s of plan.selectors||[]){
+    const el=sheet.querySelector(s);
+    if(el&&!el.disabled){el.click();return true}
+   }
+   if(plan.fallback==='closeSheet'){closeSheet();return true}
+   if(plan.fallback==='menuSettings'){openMenu('settings');return true}
+   return false
+  }
  }
+ return false
+}
+BackdropDismiss.bind($('sheet'),e=>e.target===$('sheet')&&!BackdropDismiss.isNonDismissable(gate),e=>{
+ if(dismissSheet()){e.preventDefault();e.stopPropagation()}
+});
+$('sheet').addEventListener('click',e=>{
  const button=e.target.closest('[data-go]');if(!button||button.disabled)return;
  const action=button.dataset.go,i=Number(action.slice(-1));
  if(Online.arena&&Online.active&&!['resume','disconnect','page-main','page-controls','page-settings','cam','quality','renderScale','antiAlias','sound','rain','aids','unlocked'].includes(action))return;

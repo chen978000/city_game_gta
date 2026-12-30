@@ -2,11 +2,12 @@ body:has(#sheet.hotpot:not([hidden])) :is(#hud,#marks,#battle,#onLayer,#onToasts
 #sheet.hotpot{display:block;padding:0;overflow:hidden;cursor:auto;user-select:none;touch-action:none;background:none;backdrop-filter:none}
 #sheet.hotpot[hidden],#potStage [hidden]{display:none!important}
 #potStage{
- --gap:clamp(10px,2.5dvh,24px);--pot-dark:#291a18f2;--pot-gold:#ffcf78;--pot-mint:#79edbc;
+ --gap:clamp(10px,2.5vh,24px);--pot-dark:#291a18f2;--pot-gold:#ffcf78;--pot-mint:#79edbc;
  position:absolute;inset:0;isolation:isolate;color:#fff6df;touch-action:none;
  background:linear-gradient(180deg,#27120bc2,transparent 25%,transparent 69%,#22110cca);
  font:650 clamp(14px,min(1.58vw,2.3dvh),21px)/1.32 "Microsoft YaHei UI","PingFang SC",sans-serif
 }
+@supports (height:100dvh){#potStage{--gap:clamp(10px,2.5dvh,24px)}}
 #potStage *{box-sizing:border-box;touch-action:none}
 #potStage header,#potStage footer{
  position:absolute;display:flex;align-items:center;gap:.5em;left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right))

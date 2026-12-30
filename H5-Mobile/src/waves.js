@@ -1,7 +1,7 @@
 const levels=[
- {title:'初探',harm:.95,tough:.82,pace:.85,hp:100,ward:8},
+ {title:'休闲',harm:.95,tough:.82,pace:.85,hp:100,ward:8},
  {title:'标准',harm:1.35,tough:.97,pace:.95,hp:100,ward:5},
- {title:'危城',harm:1.85,tough:1.37,pace:1.16,hp:100,ward:0}
+ {title:'困难',harm:1.85,tough:1.37,pace:1.16,hp:100,ward:0}
 ];
 const chapters=[
  ['巷口异动','斑点蛛只会近身扑咬，边退边按住左键',5,0,0,0,0,0,0,1.94,4],
@@ -39,7 +39,7 @@ function setupRun(free,which,browse,carry,prebuilt){
  for(let n of crowd){n.life=n.vital=64;n.rescuedDown=0}
  const guide=crowd[0];Object.assign(guide,{...welcomeStart});
  const g=guard;
- document.body.classList.remove('inHome');$('hud').classList.add('combat');$('hud').classList.toggle('cruising',free);
+ document.body.classList.remove('inHome');$('hud').hidden=false;$('hud').classList.add('combat');$('hud').classList.toggle('cruising',free);
  $('battle').hidden=$('marks').hidden=false;
  $('modeButton').textContent=free?'环湾':'街区';
  if(!free){
@@ -116,10 +116,10 @@ function battleTick(t,elapsed=t){
  if(g.rushMode){g.xp=0;g.clip=g.gear.cap;g.reload=0;return}
  while(g.xp>=needXP(g.level))grow(g)
 }
-function showHome(){
+function showHome(prebuilt=false){
  fromAtlas=false;pin=-1;
 
- eraseRun();setHour(14.17,true);gate='home';document.body.classList.add('inHome');$('hud').hidden=true;
+ eraseRun(prebuilt);setHour(14.17,true);gate='home';document.body.classList.add('inHome');$('hud').hidden=true;
  for(const [k,x,y,z,size,a] of [['king',-.24,.11,-24.76,.709,.034],['web',-.95,.03,-5.56,1.3,.02],['web',1.361,.03,-7.46,1.045,-.455],['pup',-2.64,.05,-6.34,1.02,.56],['moth',1.874,3.163,-7.32,1.02,-.278],['moth',-2.45,3.69,-8.7,.711,.42]]){
    monsters.push({kind:k,x:-69.24+x,y,z:z+204.7,a,walk:0,id:monsters.length,size,radius:fauna[k][4]*size,hurt:0,phase:1,spawn:0,wind:0})
  }

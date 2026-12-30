@@ -178,6 +178,7 @@ const Landlord=(()=>{
    quick=practice;
    bootSound();openSheet('landlord','<div id="ddRoom"></div>');
    room=$('ddRoom');document.body.classList.add('playingTiles');round=0;if(!network)deal();
+   BackdropDismiss.bind(room,e=>!!(dialog&&e.target.classList?.contains('ddShade')),()=>command('back'));
    room.addEventListener('click',e=>{
      const btn=e.target.closest('button');
      if(!btn||btn.disabled||!room||gate!=='landlord')return;

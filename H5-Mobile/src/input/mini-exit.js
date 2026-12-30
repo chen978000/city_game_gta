@@ -51,6 +51,8 @@ const MiniExit=(()=>{
    stay=dialog.querySelector('#miniStay');quit=dialog.querySelector('#miniQuit');
    dialog.oncancel=e=>e.preventDefault();
    dialog.onpointerdown=e=>e.stopPropagation();
+   dialog.onpointerup=e=>e.stopPropagation();
+   BackdropDismiss.bind(dialog,e=>BackdropDismiss.isDialogBackdrop(dialog,e),()=>close(false));
    dialog.onclick=e=>{
      e.preventDefault();e.stopPropagation();
      if(e.target===stay||e.target===quit)close(e.target===quit)
