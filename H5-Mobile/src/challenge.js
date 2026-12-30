@@ -69,13 +69,12 @@ function finishChallenge(n){
  if(g.wave===5&&!n.dragon)return Emberwing.wake(g);
  g.done++;g.phase='loot';Online.storyEvent('boss');scheduleChallenge(g);g.killBoss=n.name;g.gem=false;g.tripCD=0;
  g.waveLog.push([g.wave,+g.stage.toFixed(1),g.waveKills,g.level,g.hp,g.received-g.waveLoss]);
- g.alarm=n.name+' 已击退';g.alarmDetail='拾取金箱 · '+bountyGrade[g.done]+' 级装备与载具钥匙';g.alarmTime=2.38;
+ g.alarm=n.name+' 已击退';g.alarmDetail='拾取首领宝箱 · 角色成长与赏金奖励';g.alarmTime=2.38;
  g.rest=g.finish=0;g.safe=3.6;g.ward=g.maxWard;plusLife(g,15);
  hazards.length=0;for(let m of monsters)m.dead=true;
  for(let p of cargo)if(!p.local)p.moving=true;
  const drop=dropAt(n,'crown',g.done);
- drop.y=max(.86,n.y+1.5);g.prizeBox=drop;
- Object.assign(drop,routeDrop(g,n.dragon?'dragon':n.kind,bountyGrade[g.done],true));
+ drop.y=max(.86,n.y+1.5);drop.monsterDrop=true;g.prizeBox=drop;
  if(typeof earnedLoot==='function')earnedLoot(n);
  if(g.aid>=0){
    const d=districts[g.aid],c=vehicle||player;

@@ -40,6 +40,7 @@ function messages(events=false){
  const el=phone(events?'同城活动':'信息','<div class="ios-inbox">'+
   '<div class="ios-inboxhead"><b>'+(events?'周末有空吗？':'收件箱')+'</b><span>'+(events?'地图速达':unreadCount()+' 条未读')+'</span></div>'+
   (siegeLetter?.row()||'')+(group&&group!=='read'?groupInvitation():'')+(events?'':'<div id="feedbackMail"></div>')+
+  (events&&typeof Striker!=='undefined'?strikerRow():'')+
   (events?'<button type="button" class="ios-thread" data-saturday><span class="ios-avatar" style="background:#bc4935">六</span><span>'+
    (globalThis.parkLanguage?.en?'<strong>Take Saturday Back</strong><time>City</time><small>Truck chase · Twin Towers · Street games</small>':
    '<strong>把星期六抢回来</strong><time>同城</time><small>追调休车 · 双塔开奖 · 街头偶遇</small>')+'</span></button>':'')+
@@ -55,11 +56,37 @@ function messages(events=false){
  el.onclick=e=>{
    if(e.target.closest('#smsCompose'))return phoneFeedback.open(()=>messages(),'write');
    if(e.target.closest('#feedbackOlder'))return phoneFeedback.inbox(true);
+   if(e.target.closest('[data-striker]'))return openStrikerPhone(()=>messages(true));
    if(e.target.closest('[data-saturday]'))return Saturday.open(()=>messages(true));
    if(e.target.closest('.sms-catalog'))return messages(true);
    const id=e.target.closest('[data-thread]')?.dataset.thread;
    if(id)thread(id,events)
  }
+}
+function strikerRow(){
+ const r=Striker.record();
+ const heading=r.news?'四轮前锋 · 锦江快讯':'四轮前锋 · 三次开球';
+ const sub=r.news?r.news.headline:'菁蓉运动场缺个前锋，开车撞进再试倒车 · 免费参加';
+ return '<button type="button" class="ios-thread" data-striker>'+
+  '<span class="ios-avatar" style="background:linear-gradient(140deg,#2fa374,#145642)">球</span>'+
+  '<span><strong>'+esc(heading)+'</strong><time>菁蓉运动场</time><small>'+esc(sub)+'</small></span></button>'
+}
+function openStrikerPhone(back){
+ if(typeof Striker==='undefined')return;
+ const {record:r,pitch:p,near}=Striker.summary();
+ const body=r.news?
+  '<div class="ios-bubble"><strong>锦江快讯 · 菁蓉运动场</strong><br>'+esc(r.news.headline)+'</div>':
+  '<div class="ios-bubble">菁蓉运动场今天缺个前锋。开普通小汽车或自己的车，三次开球，车头进完试试倒车破门！免费参加，不计广告。</div>';
+ const stats='<div class="onCard onRow"><b>个人最佳</b><strong>'+r.bestGoals+' / 3 球 · 倒车 '+r.bestRev+' 球</strong></div>'+
+  '<div class="onCard onRow"><b>最远进球</b><strong>'+r.bestDist+' 米（共 '+r.plays+' 局）</strong></div>';
+ const btns=(near?'<button type="button" class="onBtn primary" id="stPlayNow">直接开始三球挑战</button>':'')+
+  '<button type="button" class="onBtn'+(near?'':' primary')+'" id="stLocate">导航前往菁蓉运动场</button>';
+ phone('四轮前锋 · 锦江快讯','<div class="ios-letter">'+body+stats+btns+'</div>',back);
+ $('stPlayNow')?.addEventListener('click',()=>{close();Striker.start(false)});
+ $('stLocate')?.addEventListener('click',()=>{
+  if(!p)return toast('当前模式暂无菁蓉运动场',2.2);
+  locate(p,'菁蓉运动场 · 四轮前锋')
+ })
 }
 function thread(id,events){
  if(id==='group'&&cityMail.group)return groupInvitation(true);

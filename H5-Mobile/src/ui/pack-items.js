@@ -111,7 +111,7 @@ function focusGain(g,id){
  else AutoEquip.hold(g,id);
  return selected(g)===id
 }
-function gained(g,id,shopShortcut=false){
+function gained(g,id,shopShortcut=false,autoFocus=true){
  if(!g?.packCells||Online.arena)return false;
  delete g.specialStamp;
  refresh(g);
@@ -126,6 +126,12 @@ function gained(g,id,shopShortcut=false){
  if(id===skateKey){
    if(gate==='pack')redraw(g);
    return hasSkate(g)
+ }
+ if(!autoFocus){
+   g.packOrder++;g.packNews=gate!=='pack';
+   saveBelt(g);
+   if(gate==='pack')redraw(g);
+   return false
  }
  if(!placeGain(g,id))return false;
  g.newTool=1.32;g.packOrder++;g.packNews=true;

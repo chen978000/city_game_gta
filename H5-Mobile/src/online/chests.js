@@ -1,5 +1,5 @@
-// V3.8.2 Free Loot Chests, Durable Pre-Saved Opening Flow, Voluntary Coin-Double Hook,
-// and Revive Late-Callback Guard. Uses bounded scalar state; no unapproved ad codes.
+// V3.8.3 Free Loot Chests, Atomic Durable Settlement, Legacy Snapshot Reconciliation,
+// Voluntary Coin-Double Hook, and Revive Late-Callback Guard. Uses bounded scalar state.
 const CHEST_TIERS={
  common:{name:'普通箱',color:'#7ad0ff',weight:60,minCoins:300,maxCoins:450},
  rare:{name:'精良箱',color:'#c490ff',weight:30,minCoins:500,maxCoins:750},
@@ -49,6 +49,56 @@ function restoreChests(raw){
   }
  }
  return {seq,unopened,active,recent}
+}
+function clearChestTimer(){
+ if(chestTimer){clearTimeout(chestTimer);chestTimer=null}
+}
+function isChestInstantReveal(rec){
+ const lowMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const lowDevice=typeof lowQuality!=='undefined'&&lowQuality;
+ return !!(rec?.revealed||lowMotion||lowDevice)
+}
+function hasSettledChest(g,id){
+ if(!g||!id)return false;
+ const c=g.chests;
+ if(!c||typeof c!=='object')return false;
+ if(c.active&&c.active.id===id&&(c.active.coinsApplied||c.active.bonusApplied||c.active.revealed))return true;
+ return Array.isArray(c.recent)&&c.recent.some(x=>x&&x.id===id)
+}
+function snapshotRewardState(g){
+ const c=ensureChests(g),u=soloUser();
+ const normal=g.rushMode&&typeof reserve!=='undefined'&&reserve?.g||g;
+ return {
+  hasTeaChips:Object.hasOwn(g,'teaChips'),teaChips:g.teaChips,
+  maxHP:g.maxHP,hp:g.hp,maxWard:g.maxWard,ward:g.ward,
+  nMaxHP:normal.maxHP,nHp:normal.hp,nMaxWard:normal.maxWard,nWard:normal.ward,
+  unlocked:g.unlocked?{...g.unlocked}:null,
+  gear:g.gear,clip:g.clip,reload:g.reload,buff:g.buff,
+  dailyChestClaimed:g.daily?g.daily.chestClaimed:undefined,
+  chests:{
+   seq:c.seq,
+   unopened:c.unopened.map(x=>({...x})),
+   active:c.active?{...c.active}:null,
+   recent:c.recent.map(x=>({...x}))
+  },
+  book:u&&Array.isArray(u.book)?u.book.slice():null
+ }
+}
+function restoreRewardState(g,snap){
+ const normal=g.rushMode&&typeof reserve!=='undefined'&&reserve?.g||g;
+ if(snap.hasTeaChips)g.teaChips=snap.teaChips;else delete g.teaChips;
+ g.maxHP=snap.maxHP;g.hp=snap.hp;g.maxWard=snap.maxWard;g.ward=snap.ward;
+ if(normal!==g){normal.maxHP=snap.nMaxHP;normal.hp=snap.nHp;normal.maxWard=snap.nMaxWard;normal.ward=snap.nWard}
+ if(snap.unlocked&&g.unlocked){
+  for(const k of Object.keys(g.unlocked))if(!Object.hasOwn(snap.unlocked,k))delete g.unlocked[k];
+  Object.assign(g.unlocked,snap.unlocked)
+ }
+ g.gear=snap.gear;g.clip=snap.clip;g.reload=snap.reload;g.buff=snap.buff;
+ if(g.daily&&snap.dailyChestClaimed!==undefined)g.daily.chestClaimed=snap.dailyChestClaimed;
+ g.chests=snap.chests;
+ if(normal!==g)normal.chests=g.chests;
+ const u=soloUser();
+ if(u&&snap.book)u.book=snap.book
 }
 function hasChestAlert(g=guard){
  if(!g||g.zombie)return false;
@@ -132,12 +182,29 @@ function archiveActiveChest(g){
  });
  if(c.recent.length>12)c.recent.length=12
 }
-function prepareAndApplyChest(source,minTier='common',forcedId=''){
+function prepareAndApplyChest(source,minTier='common',forcedId='',beforePersist=null){
  const g=guard;
  if(me||inArena||!g||g.zombie)return null;
  const c=ensureChests(g);
  // Resume existing unrevealed settlement rather than re-rolling!
- if(c.active&&!c.active.revealed)return c.active;
+ if(c.active&&!c.active.revealed){
+  if(forcedId&&c.active.id===forcedId&&typeof beforePersist==='function'){
+   const snap=snapshotRewardState(g);
+   beforePersist();
+   if(!persistCareer()){restoreRewardState(g,snap);toast('存档写入失败，请检查存储空间后重试',4);return null}
+  }
+  return c.active
+ }
+ // Never re-roll or pay twice if this chest ID is already settled in active or recent records
+ if(forcedId&&hasSettledChest(g,forcedId)){
+  if(typeof beforePersist==='function'){
+   const snap=snapshotRewardState(g);
+   beforePersist();
+   if(!persistCareer()){restoreRewardState(g,snap);toast('存档写入失败，请检查存储空间后重试',4)}
+  }
+  return null
+ }
+ const snap=snapshotRewardState(g);
  const id=forcedId||(source+'-'+(++c.seq)+'-'+Date.now().toString(36));
  const tier=rollChestTier(minTier);
  const coins=rollChestCoins(tier,source);
@@ -146,14 +213,29 @@ function prepareAndApplyChest(source,minTier='common',forcedId=''){
   id,source,tier,coins,
   bonusType:bonus.bonusType,path:bonus.path||'',rank:bonus.rank||0,extraCoins:bonus.extraCoins||0,
   bonusText:bonus.bonusText,
-  coinsApplied:false,bonusApplied:false,doubled:false,revealed:false,
+  coinsApplied:false,bonusApplied:false,doubled:false,revealed:isChestInstantReveal(null),
   openedAt:Date.now(),owner:g.profileOwner||''
  };
- // Save settlement FIRST before applying animation or leaving modal
- c.active=rec;
- applyChestSettlement(g,rec);
- archiveActiveChest(g);
- persistCareer();
+ // Apply reward, mark claimed/dequeued, archive, and write in ONE atomic persistCareer() call
+ const prevBatch=typeof savingBatch!=='undefined'&&savingBatch;
+ if(typeof savingBatch!=='undefined')savingBatch=true;
+ try{
+  c.active=rec;
+  if(!applyChestSettlement(g,rec)){
+   restoreRewardState(g,snap);
+   toast('宝箱结算失败，奖励未变更，请稍后重试',4);
+   return null
+  }
+  archiveActiveChest(g);
+  if(typeof beforePersist==='function')beforePersist();
+  if(!persistCareer()){
+   restoreRewardState(g,snap);
+   toast('存档写入失败，奖励尚未保存，请检查存储空间后重试',4);
+   return null
+  }
+ }finally{
+  if(typeof savingBatch!=='undefined')savingBatch=prevBatch
+ }
  return rec
 }
 function openQueuedChest(id){
@@ -163,8 +245,18 @@ function openQueuedChest(id){
  if(c.active&&!c.active.revealed)return openChestModal(c.active);
  const idx=c.unopened.findIndex(x=>x.id===id);
  if(idx<0)return null;
- const [item]=c.unopened.splice(idx,1);
- const rec=prepareAndApplyChest(item.source,item.minTier,item.id);
+ const item=c.unopened[idx];
+ if(hasSettledChest(g,item.id)){
+  const snap=snapshotRewardState(g);
+  c.unopened.splice(idx,1);
+  if(!persistCareer()){restoreRewardState(g,snap);toast('存档写入失败，请检查存储空间后重试',4)}
+  return null
+ }
+ const rec=prepareAndApplyChest(item.source,item.minTier,item.id,()=>{
+  const i=c.unopened.findIndex(x=>x.id===item.id);
+  if(i>=0)c.unopened.splice(i,1)
+ });
+ if(!rec)return null;
  return openChestModal(rec)
 }
 function openAttendanceChest(){
@@ -172,13 +264,18 @@ function openAttendanceChest(){
  if(me||inArena||!g||g.zombie)return null;
  const d=ensureDaily(g);
  const c=ensureChests(g);
+ const attId='att-'+d.day;
+ // Reconcile any legacy intermediate snapshot where settlement existed without chestClaimed
+ if(typeof reconcileDailyChestClaim==='function'&&reconcileDailyChestClaim(g)){
+  if(!persistCareer()){toast('存档写入失败，请检查存储空间后重试',4)}
+  if(c.active&&c.active.id===attId&&!c.active.revealed)return openChestModal(c.active);
+  return null
+ }
  if(c.active&&!c.active.revealed)return openChestModal(c.active);
  if(d.chestClaimed||dailyDoneCount(g)<dailySpec.length)return null;
- // Mark claimed & roll settlement durably in the same synchronous persist
- const rec=prepareAndApplyChest('attendance','rare','att-'+d.day);
+ // Mark claimed & roll settlement durably in the same single persistCareer() write
+ const rec=prepareAndApplyChest('attendance','rare',attId,()=>{d.chestClaimed=true});
  if(!rec)return null;
- d.chestClaimed=true;
- persistCareer();
  return openChestModal(rec)
 }
 function canDoubleChest(rec){
@@ -203,10 +300,22 @@ function claimChestDouble(chestId,done){
   }
   const target=guard.chests.active;
   if(!ok||target.doubled){done?.(false,'未获得追加奖励，基础收益已保留');return}
-  if(!spendSolo(-ctx.amount,'宝箱金币翻倍补差'))return done?.(false,'钱包已满');
-  target.doubled=true;
-  archiveActiveChest(guard);
-  persistCareer();
+  const snap=snapshotRewardState(guard);
+  const prevBatch=typeof savingBatch!=='undefined'&&savingBatch;
+  if(typeof savingBatch!=='undefined')savingBatch=true;
+  try{
+   if(!spendSolo(-ctx.amount,'宝箱金币翻倍补差')){done?.(false,'钱包已满');return}
+   target.doubled=true;
+   archiveActiveChest(guard);
+   if(!persistCareer()){
+    restoreRewardState(guard,snap);
+    toast('存档写入失败，追加奖励未保存，请稍后重试',4);
+    done?.(false,'存档写入失败，追加奖励未保存，请稍后重试');
+    return
+   }
+  }finally{
+   if(typeof savingBatch!=='undefined')savingBatch=prevBatch
+  }
   flashGrowth('★ 翻倍成功　追加 +'+ctx.amount+' 金币');
   done?.(true)
  };
@@ -214,16 +323,20 @@ function claimChestDouble(chestId,done){
  return true
 }
 function finishChestReveal(rec){
- if(!rec)return;
- if(!rec.revealed){rec.revealed=true;persistCareer()}
+ if(!rec)return false;
+ if(rec.revealed)return true;
+ rec.revealed=true;
+ if(!persistCareer()){
+  rec.revealed=false;
+  return false
+ }
+ return true
 }
 function openChestModal(rec=guard?.chests?.active){
  const g=guard,u=soloUser();
  if(!u||!rec||me||inArena)return null;
- clearTimeout(chestTimer);
- const lowMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const lowDevice=typeof lowQuality!=='undefined'&&lowQuality;
- const instant=rec.revealed||lowMotion||lowDevice;
+ clearChestTimer();
+ const instant=isChestInstantReveal(rec);
  if(instant)finishChestReveal(rec);
  const tier=CHEST_TIERS[rec.tier]||CHEST_TIERS.common;
  const srcLabel=CHEST_SOURCES[rec.source]||'宝箱';
@@ -250,8 +363,8 @@ function openChestModal(rec=guard?.chests?.active){
   root.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(handleGrowthNav(b))return;
-   if(b.hasAttribute('data-skip-chest')){clearTimeout(chestTimer);finishChestReveal(rec);return render(true)}
-   if(b.hasAttribute('data-close-chest')){clearTimeout(chestTimer);finishChestReveal(rec);return openChestsSheet()}
+   if(b.hasAttribute('data-skip-chest')){clearChestTimer();finishChestReveal(rec);return render(true)}
+   if(b.hasAttribute('data-close-chest')){clearChestTimer();finishChestReveal(rec);return openChestsSheet()}
    if(b.hasAttribute('data-double')){
     b.disabled=true;
     claimChestDouble(rec.id,()=>openChestModal(guard.chests?.active))
@@ -261,6 +374,7 @@ function openChestModal(rec=guard?.chests?.active){
  render(instant);
  if(!instant){
   chestTimer=setTimeout(()=>{
+   chestTimer=null;
    finishChestReveal(rec);
    if(gate==='pause'&&$('sheet')?.querySelector('.chestAnim'))render(true)
   },750)

@@ -20,7 +20,7 @@ const CrownWalk=(()=>{
    if(button.hidden===show)button.hidden=!show;
    if(!show)return;
    const c=vehicle||player,dx=p.x-c.x,dz=p.z-c.z,a=atan2(dx,-dz)-(vehicle?driveCam:player.a);
-   const label=(target?'寻路中 · 点击取消':retry?'重新寻路领取':'♛ 领取首领武器箱')+'　'+'↑↗→↘↓↙←↖'[(round(a*4/PI)+8)&7]+' '+ceil(hypot(dx,dz))+' m';
+   const label=(target?'寻路中 · 点击取消':retry?'重新寻路领取':'♛ 领取首领宝箱')+'　'+'↑↗→↘↓↙←↖'[(round(a*4/PI)+8)&7]+' '+ceil(hypot(dx,dz))+' m';
    if(button.textContent!==label)button.textContent=label
  }
  function plan(){

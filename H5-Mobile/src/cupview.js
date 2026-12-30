@@ -6,7 +6,7 @@ body.cup-driving #hud>:not(#mobile):not(#releaseNote),
 body.cup-driving :is(#battle,#marks,#atlasQuick,#mapTarget,#postcard),
 body.cup-driving #hud #mobile>:not(#stick):not(#leap){display:none!important}
 body.cup-driving #hud.touch #mobile{bottom:0!important;left:0;right:0;position:absolute}
-body.cup-driving #hud.touch #mobile #stick{left:max(15px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(84px,25vh,118px);height:clamp(84px,25vh,118px);background:#08132283;box-shadow:inset 0 0 0 2px #ffffff8c,0 2px 8px #0516254d}
+body.cup-driving #hud.touch #mobile #stick{left:max(15px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(142px,36vh,188px);height:clamp(142px,36vh,188px);background:#08132283;box-shadow:inset 0 0 0 2px #ffffff8c,0 2px 8px #0516254d}
 body.cup-driving #hud.touch #mobile #leap{right:calc(max(14px,env(safe-area-inset-right)) + 85px);bottom:max(17px,env(safe-area-inset-bottom));width:56px;height:56px;color:#fff;font-size:14px;background:#101d2edd;box-shadow:inset 0 0 0 2px #ffffff84}
 #cupView{
  --acid:#edff50;--sky:#70f8f5;--night:#081423;--glass:linear-gradient(115deg,#0a1729f2,#0d1c32d6);
@@ -101,7 +101,7 @@ body.cup-driving #hud.touch #mobile #leap{bottom:calc(max(15px,env(safe-area-ins
  #cupView.cp-hand #cupBrake{right:calc(var(--r) + 68px);height:50px;width:51px;font-size:12px}
  #cupView.cp-hand #cupGas{width:62px;height:88px;font-size:14px}
  body.cup-driving #hud.touch #mobile #leap{right:calc(max(10px,env(safe-area-inset-right)) + 71px);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 56px);width:45px;height:42px;font-size:12px}
- body.cup-driving #hud.touch #mobile #stick{left:max(10px,env(safe-area-inset-left));width:86px;height:86px}
+ body.cup-driving #hud.touch #mobile #stick{left:max(10px,env(safe-area-inset-left));width:144px;height:144px}
 }
 @media(max-width:350px){
  #cupView .cp-lap,#cupView .cp-rank{padding:0 14px}

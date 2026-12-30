@@ -97,6 +97,9 @@ lex(`
 医疗包|Medkit
 装备晶核|Gear core
 首领武器箱|Boss crate
+首领宝箱|Boss crate
+首领宝箱与补给已掉落|Boss crate and supplies dropped
+角色成长与赏金奖励|Character growth and bounty
 扩容箱|Capacity crate
 载具信标|Vehicle beacon
 恢复|Heal
@@ -408,6 +411,7 @@ lex(`
 未解锁|Locked
 钥匙已用完|No keys left
 探索街区或击退怪物可补充|Explore or defeat monsters to restock
+探索街区可补充|Explore the block to restock
 精灵球|Capture orb
 瞄准路人投出精灵球，就能尝试收服|Aim at a passerby and throw an orb to try to recruit them.
 伙伴栏已满，先放出一位伙伴|Your team is full. Release a companion first.

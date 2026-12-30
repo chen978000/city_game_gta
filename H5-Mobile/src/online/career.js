@@ -1,5 +1,5 @@
 // Save only bounded scalar progress and purchased inventory. No meshes, ghosts or temporary cars.
-let currentCareer=null,queuedSave=false,saveClock=0,lastSave='',saveError=false;
+let currentCareer=null,queuedSave=false,saveClock=0,lastSave='',saveError=false,savingBatch=false;
 function saveWarning(){
  if(!saveError){saveError=true;toast('本机存档不可用，请检查浏览器存储空间',4)}
 }
@@ -10,20 +10,22 @@ function cityStats(g){
 }
 function persistCareer(){
  const g=guard,api=window.citySaves;
- if(!api||!g||g!==currentCareer||me||inArena||!g.profileOwner||g.badSave)return;
+ if(!api||!g||g!==currentCareer||me||inArena||!g.profileOwner||g.badSave)return false;
  try{
    const normal=g.rushMode&&reserve?.g||g;
    const weapons=Object.fromEntries(Object.entries(g.unlocked).filter(([k])=>Object.hasOwn(soloGuns,k)&&!g.leases?.[k]));
    const json=JSON.stringify({version:1,cash:Mahjong.money(g),ledger:g.mainLedger,garage:g.cityGarage,homes:g.cityHomes,
     weapons,kit:g.kit,...(normal.cityStats||cityStats(normal)),
     daily:ensureDaily(g),titles:ensureTitles(g),trophyClaimed:ensureTrophyClaims(g),chests:ensureChests(g),
+    ...(typeof Striker!=='undefined'?{striker:Striker.record(g)}:{}),
     achievements:StreetTrophy.snapshot(),preferences:{sensitivity,soundOn,fold:$('quickCity').classList.contains('folded'),look:localLook,boost:soloBoostChoice}});
    if(lastSave!==json){api.write(g.profileOwner,json);lastSave=json;saveError=false}
- }catch{saveWarning()}
+   return !saveError
+ }catch{saveWarning();return false}
 }
 function leaveCareer(){persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
 function saveSoon(){
- if(queuedSave)return;
+ if(queuedSave||savingBatch)return;
  queuedSave=true;queueMicrotask(()=>{queuedSave=false;persistCareer()})
 }
 function attachCareer(g){
@@ -45,6 +47,7 @@ function attachCareer(g){
    g.trophyClaimed=Array.isArray(data.trophyClaimed)?data.trophyClaimed.filter(x=>typeof x==='string'):[];
    ensureTrophyClaims(g);
    g.chests=restoreChests(data.chests);
+   if(typeof Striker!=='undefined')g.striker=Striker.restore(data.striker);
    const normal=g.rushMode&&reserve?.g||g;
    for(const k of Object.keys(cityStats(normal))){
      if(Number.isFinite(data[k]))(normal.cityStats||normal)[k]=data[k]
@@ -54,14 +57,16 @@ function attachCareer(g){
    for(const [k,n] of Object.entries(data.weapons||{})){
      if(Object.hasOwn(soloGuns,k)&&Number.isInteger(n)&&n>0)g.unlocked[k]=k==='nova'?1:clamp(n,arsenal[k].lo,arsenal[k].hi)
    }
-   Object.assign(normal,{mainLedger:g.mainLedger,cityGarage:g.cityGarage,cityHomes:g.cityHomes,teaChips:g.teaChips,profileOwner:g.profileOwner,unlocked:g.unlocked,daily:g.daily,titles:g.titles,trophyClaimed:g.trophyClaimed,chests:g.chests});
+   Object.assign(normal,{mainLedger:g.mainLedger,cityGarage:g.cityGarage,cityHomes:g.cityHomes,teaChips:g.teaChips,profileOwner:g.profileOwner,unlocked:g.unlocked,daily:g.daily,titles:g.titles,trophyClaimed:g.trophyClaimed,chests:g.chests,...(g.striker?{striker:g.striker}:{})});
+   const healed=typeof reconcileDailyChestClaim==='function'&&reconcileDailyChestClaim(g);
    const p=data.preferences||{};
    if(Number.isFinite(p.sensitivity))sensitivity=clamp(p.sensitivity,.4,2.1);
    if(typeof p.soundOn==='boolean')soundOn=p.soundOn;
    if(p.look&&WardrobeB.valid(p.look))localLook=p.look;
    if(typeof p.boost==='boolean')soloBoostChoice=p.boost;
    $('quickCity').classList.toggle('folded',!!p.fold);quickStamp='';
-   StreetTrophy.restore(data.achievements||[]);syncTitles(g);Pack.refresh(g)
+   StreetTrophy.restore(data.achievements||[]);syncTitles(g);Pack.refresh(g);
+   if(healed)saveSoon()
  }catch{g.badSave=true;saveWarning()}
 }
 function careerTick(g,dt){

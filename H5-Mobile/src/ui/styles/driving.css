@@ -50,7 +50,7 @@
  #battle.handheld{--beltSize:clamp(24px,calc((100vw - 312px)/10),49px);--beltBase:max(var(--s),8px);--beltMid:49%}
  #battle.handheld #rest{display:flex;flex-direction:row;align-items:center;top:calc(var(--s) + clamp(62px,7.38vw,81px));gap:5px}
  #battle.handheld #rest button{white-space:nowrap}
- #battle.handheld #heroTray{left:var(--s);bottom:calc(var(--s) + 144px)}
+ #battle.handheld #heroTray{left:var(--s);bottom:calc(var(--s) + 198px)}
  #battle.handheld #armory{right:var(--s);bottom:calc(var(--s) + 178px);gap:4px}
  #battle.handheld #speedBox:not(:empty){top:calc(var(--s) + 57px);bottom:auto;left:auto;right:calc(var(--s) + 118px);transform:none;background:#101e30d9;border-radius:6px;padding:5px 7px;font-size:15px}
  #battle.handheld #equipment{min-width:122px!important;padding:7px 9px}
@@ -62,19 +62,19 @@
  #hud.combat.touch #mobile{bottom:0;position:absolute;left:0;right:0}
 }
 @media(max-height:489px) and (orientation:landscape){
- #battle.handheld #heroTray{bottom:calc(var(--s) + 110px)}
- #battle.handheld #armory{bottom:calc(var(--s) + 165px)}
+ #battle.handheld #heroTray{bottom:calc(var(--s) + 154px)}
+ #battle.handheld #armory{bottom:calc(var(--s) + 174px)}
  #battle.handheld #speedBox:not(:empty){right:calc(var(--s) + 80px);font-size:13px}
  #battle.handheld #driveNow,#battle.handheld #nextWave,#battle.handheld #rideCall{padding:5px 8px;font-size:10px}
- #hud.combat.touch #mobile #stick{height:88px;width:88px}
- #hud.combat.touch #mobile #stick i{height:43px;width:43px}
+ #hud.combat.touch #mobile #stick{height:146px;width:146px;bottom:var(--s);left:var(--s)}
+ #hud.combat.touch #mobile #stick i{height:62px;width:62px}
  #hud.combat.touch #mobile #fireTouch{height:63px;width:63px}
  #hud.combat.touch #mobile #mobTalk{right:calc(var(--s) + 70px)}
  #hud.combat.touch #mobile #descend{right:calc(var(--s) + 70px);bottom:calc(var(--s) + 111px)}
 }
 @media(max-height:359px) and (orientation:landscape){
  #battle.handheld #waveBadge #roundLabel,#battle.handheld #equipment #kitName{display:none}
- #battle.handheld #heroTray{gap:3px;bottom:calc(var(--s) + 103px)}
+ #battle.handheld #heroTray{gap:3px;bottom:calc(var(--s) + 138px)}
  #battle.handheld #armory{gap:3px;bottom:calc(var(--s) + 161px)}
  #battle.handheld #pilot,#battle.handheld #frameHP{padding:3px 5px;gap:2px}
  #battle.handheld #equipment{padding:3px 6px}
@@ -83,11 +83,12 @@
  #battle.handheld #waveBadge .waveIcon{display:none}
  #battle.handheld #speedBox:not(:empty){top:calc(var(--s) + 41px)}
  #battle.handheld #clock{display:none}
- #hud.combat.touch #mobile #stick{bottom:var(--s)}
+ #hud.combat.touch #mobile #stick{width:130px;height:130px;bottom:var(--s);left:var(--s)}
+ #hud.combat.touch #mobile #stick i{width:56px;height:56px}
 }
 
 @media(min-width:541px) and (orientation:portrait){
- #battle.handheld #heroTray{left:var(--s);bottom:calc(var(--s) + 214px)}
+ #battle.handheld #heroTray{left:var(--s);bottom:calc(var(--s) + 230px)}
  #battle.handheld #armory{right:var(--s);bottom:calc(var(--s) + 258px)}
  #hud.combat.touch #mobile{position:absolute;left:0;right:0;bottom:86px}
  #battle.handheld #legendHint{display:none}
@@ -97,7 +98,8 @@
 @media(max-width:540px) and (orientation:portrait) and (max-height:660px){
  #battle.handheld #centerTip{top:33%;font-size:10px;max-width:68vw;white-space:normal}
  #hud.combat.touch #mobile{bottom:168px}
- #hud.combat.touch #mobile #stick{width:86px;height:86px;bottom:var(--s);left:var(--s)}
+ #hud.combat.touch #mobile #stick{width:144px;height:144px;bottom:var(--s);left:var(--s)}
+ #hud.combat.touch #mobile #stick i{width:62px;height:62px}
 }
 
 /* Reserve a separate lane for directions on short and portrait screens. */
@@ -163,7 +165,7 @@
  body.onStreet:has(#streetTask:not([hidden])) #hud.combat.touch .mini{--map-top:calc(var(--s) + 169px)}
 }
 @media(orientation:landscape) and (max-height:489px){
- #hud.touch .mini{--map-indent:154px}
+ #hud.touch .mini{--map-indent:162px}
 }
 @media(orientation:landscape) and (max-width:749px){
  #hud.touch .mini{--map-top:calc(40vh + 7px)}

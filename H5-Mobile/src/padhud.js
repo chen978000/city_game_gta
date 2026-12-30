@@ -103,7 +103,7 @@ const PadHud=(()=>{
    for(const [selector,p,k] of [['#atlasQuick kbd','View','M'],['#push kbd','←','Q'],['#summon kbd','↑','G'],['#interact kbd','Y','E'],['#talk kbd','→','G']]){
       pressText(document.querySelector(selector),on?p:k)
    }
-   pressText($('learn').querySelector('span'),on?'LB + ↑ 提前挑战，赢取装备和载具':'按J开启挑战，赢取武器和载具');
+   pressText($('learn').querySelector('span'),on?'LB + ↑ 提前挑战，赢取宝箱与赏金':'按J开启挑战，赢取宝箱与赏金');
    $('atlasQuick').title=on?'城市地图 View':'城市地图 M';
    $('helpGuard').title=on?'暂停 Menu':'暂停 H';
    if(gate==='pack')pressText($('packStatus'),on?'A 使用　X 交换　Y 操作　B 返回':touchUI?'轻点使用，按住拖动换位':'点击使用，拖动换位');

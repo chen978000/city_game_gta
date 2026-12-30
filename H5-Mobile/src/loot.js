@@ -175,12 +175,12 @@ function grow(g,crown=false){
 function claimCrown(g,p){
  if(g.phase!=='loot'||g.crowns>=g.done||p.val!==g.done)return '';
  CrownWalk.clear();g.prizeBox=null;g.crowns=g.done;g.phase='ready';Online.storyEvent('box');g.gem=g.trialGuide=g.switchGuide=false;
- const grade=bountyGrade[g.crowns],path=p.path||routeDrop(g,'web',grade,true).path;
+ const grade=bountyGrade[g.crowns];
  g.novaLevel=max(g.novaLevel||0,grade-1);
  grow(g,true);
- const msg=takeGear(g,path,grade);
- if(!Online.active&&g.unlocked[path]&&!g.leases?.[path])Pack.gained(g,'path-'+path);
- g.earned.push([g.crowns,msg,g.leases?.[path]?0:g.unlocked[path]||0]);
+ g.ward=g.maxWard;
+ const msg=coinDrop(100*grade,'首领宝箱');
+ g.earned.push([g.crowns,msg,0]);
  g.wonCycle=g.done===5;g.safe=max(g.safe,2.4);
  g.alarm=g.wonCycle?'五轮守卫完成':'第 '+g.done+' 轮守卫完成';
  g.alarmDetail=g.wonCycle?(touchUI?'3 分钟后进入无尽，点上方可提前开始':'3 分钟后进入无尽，按 J 可提前开始'):
@@ -192,16 +192,18 @@ function claimCrown(g,p){
 }
 const items={
  xp:['经验晶体',0x62ffbe,'◆'],med:['医疗包',0xf54c61,'✚'],ward:['护盾',0x68bfff,'⬡'],burst:['强化弹',0xffbd32,'↑'],
- gear:['装备晶核',0xba8bff,'✦'],crown:['首领武器箱',0xffca3a,'♛'],plan:['扩容箱',0xdf80ff,'★'],support:['载具信标',0x5ae8ff,'✦']
+ gear:['装备晶核',0xba8bff,'✦'],crown:['首领宝箱',0xffca3a,'♛'],plan:['扩容箱',0xdf80ff,'★'],support:['载具信标',0x5ae8ff,'✦']
 };
 function dropAt(o,k,val=0){
  const g=guard;
- // Endless captains issue their encounter supplies through this common drop point.
+ // Endless captains issue non-weapon, non-vehicle supplies through this drop point.
  if(o.captain&&g.phase==='infinite'&&!o.lootIssued){
     o.lootIssued=true;
     const family=o.dragon?'dragon':o.kind;
-    issueGear(o,family,10,true);
-    dropAt(o,'planV',rideDrop(g,family,5)).prize=true
+    const crate=dropAt(o,'plan',100);
+    crate.prize=crate.monsterDrop=true;crate.family=family;
+    const aid=dropAt(o,'firstAid',1);
+    aid.prize=aid.monsterDrop=true
  }
  let x=o.x+rr(-.87,.87),z=o.z+rr(-.87,.87);
  if(k==='support'||k==='crown'){x=o.x;z=o.z}
@@ -218,24 +220,24 @@ function dropsFor(n){
  const g=guard,d=fauna[n.kind],family=n.dragon?'dragon':n.kind;
  if(n.lootIssued)return;
  n.lootIssued=true;
- dropAt(n,'xp',(d?.[7]||8)+(n.elite?10:0));
- const gear=g.kills===1||g.kills!==2&&((g.kinds[family]||1)+(family==='ram'||family==='shell'?1:0))%2===1;
- const reward=gear?issueGear(n,family,trainingCap[g.crowns]):dropAt(n,'planV',rideDrop(g,family));
- reward.prize=true;reward.family=family;
+ const spawn=(k,val=0)=>{const p=dropAt(n,k,val);p.monsterDrop=true;return p};
+ spawn('xp',(d?.[7]||8)+(n.elite?10:0));
+ if(n.elite||g.kills===1||g.kills!==2&&((g.kinds[family]||1)+(family==='ram'||family==='shell'?1:0))%2===1){
+    const crate=n.elite||g.kills%4===1?spawn('plan',floor(needXP(g.level)*.45)):spawn('burst');
+    crate.prize=true;crate.family=family
+ }
  const r=nextRoll(),low=g.hp<=g.maxHP*.46;
- if(r<(low?.24:.052)||g.kills===3)dropAt(n,'med');
- else if(r<(low?.292:.105))dropAt(n,'ward');
- else if(r<(low?.386:.202)||g.kills===6)dropAt(n,'burst');
- else if(r<(low?.428:.239)||g.kills===11)dropAt(n,'plan',floor(needXP(g.level)*.4));
- if(r>.934||g.kills===2)dropAt(n,'firstAid',1);
- if(g.kills===1||g.kills>0&&g.kills%7===0)dropAt(n,'outfit',g.kills===1?'canvas':['trail','sunset','mint','ember'][g.kills/7%4]);
- if(g.nextRide<4&&g.kills>=g.shipAt[g.nextRide])dropAt(n,'support',g.nextRide++);
+ if(r<(low?.24:.052)||g.kills===3)spawn('med');
+ else if(r<(low?.292:.105))spawn('ward');
+ else if(r<(low?.386:.202)||g.kills===6)spawn('burst');
+ else if(r<(low?.428:.239)||g.kills===11)spawn('plan',floor(needXP(g.level)*.4));
+ if(r>.934||g.kills===2)spawn('firstAid',1);
+ if(g.kills===1||g.kills>0&&g.kills%7===0)spawn('outfit',g.kills===1?'canvas':['trail','sunset','mint','ember'][g.kills/7%4]);
 }
 function collect(p){
  if(p.taken)return;
  if(p.zombieDrop&&typeof zombieCollect==='function'){zombieCollect(p);return}
  const g=guard,k=p.k,t=vehicle||player;
- if(k==='crown'&&g.phase==='loot'&&p.val===g.done&&!p.path)p.path=routeDrop(g,'web',bountyGrade[g.done],true).path;
  const incoming=k==='crown'||k==='gear'?null:k==='outfit'?'wear-'+p.val:k==='firstAid'?'slot-6':
    k==='support'?'car-'+(p.val+14):k==='planV'?'car-'+p.val:null;
  if(incoming&&!Online.active&&!Pack.canGain(g,incoming)){
@@ -293,7 +295,7 @@ function collect(p){
     msg='解锁 '+rigs[p.val].name+(touchUI?' · 点支援调度':' · G 调度');g.lastSupport=msg;g.tipLeft=6.3;
     [391,587,784].forEach((v,i)=>tone(v,v,.27,.11,'triangle',i*.086))
    }
-   if(!Online.active&&intoBag&&Pack.gained(g,intoBag)){
+   if(!Online.active&&intoBag&&Pack.gained(g,intoBag,false,!!p.local&&!p.monsterDrop)){
      msg=k==='firstAid'?'随身急救包 +1　·　'+Pack.shortcut(g,intoBag,'使用'):msg+' · 已切换'
    }
    if(k!=='support'&&k!=='crown')sfx(k==='gear'?'chime':'place');

@@ -112,7 +112,7 @@ const Pack=(()=>{
     }
     if(kind==='car'){
        const rank=g.rideRanks?.[i]||1,qty=g.rushMode||i===4?'∞':g.stock[i];
-       const detail=qty?vehicleInfo[i-4]+(rank>1?'　·　耐久 +'+((rank-1)*15)+'%':''):'钥匙已用完，探索街区或击退怪物可补充';
+       const detail=qty?vehicleInfo[i-4]+(rank>1?'　·　耐久 +'+((rank-1)*15)+'%':''):'钥匙已用完，探索街区可补充';
        return [rideGlyph(i),rideName(i),qty,i===4?'#c8f38f':i<10?'#91ecd4':i>=15?'#87d4ff':'#ffc676',detail,'Lv.'+rank,!!qty]
     }
     if(key==='slot-4')return ['fist','拳头','∞','#d4dbe4',touchUI?txt('近身攻击','Melee'):'近身攻击 · 固定快捷键 1','近战',true];

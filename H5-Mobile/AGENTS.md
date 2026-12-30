@@ -1,4 +1,4 @@
-﻿<!-- BEGIN 233 (auto-managed) -->
+<!-- BEGIN 233 (auto-managed) -->
 ## 233 Agent Toolchain (project-scoped)
 
 This project has the 233 agent toolchain installed (H5 zip upload and game create).

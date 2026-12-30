@@ -286,6 +286,7 @@ function stepBasket(c,b,t,q=null){
 function courtTick(t){
  if(typeof RiverSport!=='undefined')RiverSport.tick(t);
  if(typeof stepPitchBall==='function')stepPitchBall(t);
+ if(typeof Striker!=='undefined')Striker.tick(t);
  const q=shootout;if(!q)return;
  q.age+=t;q.msg-=t;
  if(activeCourt(1.36)!==q.c||director||guard.hp<=0){
@@ -435,6 +436,7 @@ function startPitchPlay(){
  // Append after all original IDs so shared football addresses stay stable.
  if(typeof CDPlaces!=='undefined')for(const s of CDPlaces.sites)for(const [i,p] of (s.uestc?.pitches||[]).entries())
    add(p.ends,false,p.width,'清水河 · '+(i+1)+'号足球场',i<2?.145:.09)
+ if(typeof Striker!=='undefined')Striker.reset()
 }
 function nearPitchBall(){
  if(!guard||guard.ended||shootout||player.fly||player.stool||player.swim||vehicle||race)return;
@@ -446,6 +448,7 @@ function nearPitchBall(){
 function ballImpulse(p,x,z,speed,up,motor,b=p.b){
  b.rest=false;
  b.vx=x*speed;b.vz=z*speed;b.vy=up;b.cool=.477;b.car=motor;b.live=true;b.age=0;b.ox=b.x;b.oz=b.z;p.tries++;
+ if(typeof Striker!=='undefined')Striker.onTouch(p,motor,!!(motor&&vehicle&&vehicle.sp<0));
  sfx('bonk',.577)
 }
 function shootFootball(){
@@ -464,12 +467,12 @@ function stepPitchBall(t){
   const b=active||p.b,c=vehicle||player;
   if(b.reset>0){
      b.reset-=t;
-     if(b.reset<=0)Object.assign(b,{x:p.x,z:p.z,y:.151+p.turf,vx:0,vy:0,vz:0,spin:0,reset:0,cool:.353,age:0,live:false});
+     if(b.reset<=0){Object.assign(b,{x:p.x,z:p.z,y:.151+p.turf,vx:0,vy:0,vz:0,spin:0,reset:0,cool:.353,age:0,live:false});if(typeof Striker!=='undefined')Striker.onBallReset(p)}
      continue
   }
   if(!b.live&&(abs(c.x-b.x)>86||abs(c.z-b.z)>86))continue;
   b.cool=max(0,(b.cool||0)-t);
-  if(c===vehicle&&!vehicle.rig&&abs(vehicle.sp)>2.18&&b.cool<=0&&abs(c.y-b.y)<1.384&&blip(c,b)<4.43){
+  if(c===vehicle&&!vehicle.rig&&abs(vehicle.sp)>2.18&&b.cool<=0&&abs(c.y-b.y)<1.384&&blip(c,b)<4.43&&(typeof Striker==='undefined'||Striker.canTouch(p,true))){
      const dx=b.x-c.x,dz=b.z-c.z,v=sin(c.a),u=cos(c.a),side=u*dx+v*dz,front=(v*dx-u*dz)*Math.sign(c.sp);
      if(abs(side)<1.38&&front>-.09&&front<2.49){
         const a=c.a+side*.171+(c.sp<0?PI:0);
@@ -500,10 +503,12 @@ function scoreStreetPitch(p,b,ox,oz){
       if(b.y>2.348||cross>bd-.09){
          const R=(u*b.vx+v*b.vz)*1.72;b.vx-=u*R;b.vz-=v*R;
          b.vy+=1.932;sfx('bonk',.656);toast('门框！补一脚',1.66);
+         if(typeof Striker!=='undefined')Striker.onPost(p);
          b.x=ox;b.z=oz;
       }else{
          const d=round(hypot(b.ox-b.x,b.oz-b.z));p.dist=max(p.dist,d);p.scored++;b.reset=1.643;
-         if(guard){
+         const ownGoal=typeof Striker!=='undefined'&&Striker.onGoal(p,e,b,d);
+         if(guard&&!ownGoal){
             guard.goals=(guard.goals||0)+1;guard.carGoals=(guard.carGoals||0)+(b.car?1:0);guard.longGoal=max(guard.longGoal||0,d);
             sfx('chime',.91);award(b.car?526:217,'球场 · 射门');
             toast((b.car?'四轮前锋！':d>37?'超远世界波！':'好球！')+'　'+d+' 米 · 本场 '+p.scored+' 球',2.24)
@@ -513,12 +518,15 @@ function scoreStreetPitch(p,b,ox,oz){
     }
   }
   if(!b.reset&&(cross>p.w+1.23||abs(u*dx+v*dz)>L+2||b.age>17||b.y< -1)){
-    b.reset=.916;if(guard&&blip(c,b)<79)toast('回到中圈　再来一脚',1.71)
+    b.reset=.916;
+    if(typeof Striker!=='undefined')Striker.onOut(p,b);
+    if(guard&&blip(c,b)<79)toast('回到中圈　再来一脚',1.71)
   }
   if(b!==p.b&&b.reset)p.b.reset=b.reset;
   return !!b.reset
 }
 function drawPitchBall(){
+ if(typeof Striker!=='undefined')Striker.draw();
  for(let i=0;i<fieldMeshes.length;i++){
    const p=fieldPlay[i],m=fieldMeshes[i];
    if(!p||StreetKick.activePitch(p)||blip(camera.position,p)>154){m.visible=false;continue}
@@ -527,3 +535,4 @@ function drawPitchBall(){
    if(!b.reset&&b.y<.4&&guard&&blip(player,b)<34)ringFloorCross(b)
  }
 }
+/* @include gameplay/striker.js */

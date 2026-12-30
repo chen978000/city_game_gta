@@ -1,6 +1,6 @@
 {
   "name": "shouhu-ruanjianyuan",
-  "version": "3.8.2",
+  "version": "3.8.3",
   "private": true,
   "description": "守护软件园 H5 游戏（天府 GTA 风格）——供 233 乐园工具链识别项目类型",
   "scripts": {

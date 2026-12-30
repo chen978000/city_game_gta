@@ -144,8 +144,8 @@ footer{gap:12px;margin-top:20px}footer button{padding:11px 15px;background:#ffff
 #mobile #mobBoard{right:calc(var(--s) + 59px);background:#182436dc;color:#ffd574}
 #mobile #mobTalk{right:calc(var(--s) + 94px);bottom:calc(var(--s) + 58px)}
 #mobile #descend{right:calc(var(--s) + 95px);bottom:calc(var(--s) + 119px)}
-#stick{left:calc(var(--s) + 7px);bottom:calc(var(--s) + 15px);width:116px;height:116px;pointer-events:auto;background:#0a152c5c;box-shadow:inset 0 0 0 2px #ffffff8f;display:grid;place-items:center}
-#stick i{display:block;width:50px;height:50px;border-radius:50%;background:#ffffffac;border:1px solid #fff}
+#stick{left:calc(var(--s) + 7px);bottom:calc(var(--s) + 12px);width:182px;height:182px;pointer-events:auto;background:#0a152c5c;box-shadow:inset 0 0 0 2px #ffffff8f;display:grid;place-items:center}
+#stick i{display:block;width:76px;height:76px;border-radius:50%;background:#ffffffac;border:1px solid #fff}
 @media(max-width:1080px){
  .wordmark b{display:none}.wordmark span{font-size:20px}.sites button{padding:0 9px}
  #nav{height:35px;gap:5px}#nav>button{width:34px}#nav #demo{padding:0 9px}
@@ -164,7 +164,7 @@ footer{gap:12px;margin-top:20px}footer button{padding:11px 15px;background:#ffff
  #tools button svg,.touch #tools button svg{width:21px;height:21px}#tools kbd{font-size:9px;left:4px}
  #teach{font-size:11px;max-width:300px;white-space:normal;text-align:center}
  #loadout{gap:4px}#announce{top:24%}
- #modes{bottom:98px}#mobile #fireTouch{width:66px;height:66px}#stick{width:100px;height:100px}
+ #modes{bottom:98px}#mobile #fireTouch{width:66px;height:66px}#stick{width:160px;height:160px}#stick i{width:66px;height:66px}
 }
 @media(max-width:700px){
  #counter,#audio{display:none!important}#nav #audio{display:none!important}

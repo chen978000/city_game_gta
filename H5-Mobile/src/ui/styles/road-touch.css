@@ -22,7 +22,7 @@
 #mobile.roadWheel{
  --edge:max(var(--s),env(safe-area-inset-right));
  --foot:max(var(--s),env(safe-area-inset-bottom));
- --wheel:clamp(112px,23vh,140px);--pedal:clamp(53px,10vh,68px);
+ --wheel:clamp(168px,34vh,208px);--pedal:clamp(53px,10vh,68px);
  --depth:clamp(72px,14.3vh,100px);--key:clamp(44px,8.2vh,52px);
  --row:calc(var(--depth) + var(--foot) + 10px);--pitch:calc(var(--key) + 8px)
 }
@@ -68,7 +68,7 @@
 #hud.touch #mobile.roadWheel:not(.cupWheel) #mobBoard{right:calc(var(--edge) + 3 * var(--pitch));color:#ffdd90}
 #hud.touch #mobile.roadWheel.trackWheel #mobBoard{right:calc(var(--edge) + var(--pitch))}
 #hud.touch #mobile.coRider #stick{display:none}
-body:has(#mobile.roadWheel) #battle.handheld #heroTray{bottom:calc(var(--s) + clamp(122px,25vh,151px))}
+body:has(#mobile.roadWheel) #battle.handheld #heroTray{bottom:calc(var(--s) + clamp(176px,35vh,216px))}
 body:has(#mobile.roadWheel) #battle.handheld #armory{bottom:calc(var(--s) + clamp(135px,25vh,174px))}
 body:has(#mobile.roadWheel) #battle.handheld #speedBox:not(:empty){display:block}
 body.onStreet:has(#mobile.roadWheel) #mn-dash:not([hidden]){
@@ -81,19 +81,19 @@ body.onStreet:has(#mobile.roadWheel) #mn-dash:not([hidden]){
  }
 }
 @media(orientation:landscape) and (max-height:489px){
- #mobile.roadWheel{--wheel:clamp(94px,27vh,103px);--depth:clamp(63px,18.5vh,75px);--pedal:50px;--key:44px;--pitch:50px}
- body:has(#mobile.roadWheel) #battle.handheld #heroTray{bottom:calc(var(--s) + 109px)}
- body:has(#mobile.roadWheel) #battle.handheld #armory{bottom:calc(var(--s) + 139px)}
+ #mobile.roadWheel{--wheel:clamp(142px,37vh,162px);--depth:clamp(63px,18.5vh,75px);--pedal:50px;--key:44px;--pitch:50px}
+ body:has(#mobile.roadWheel) #battle.handheld #heroTray{bottom:calc(var(--s) + 168px)}
+ body:has(#mobile.roadWheel) #battle.handheld #armory{bottom:calc(var(--s) + 150px)}
  body.onStreet:has(#mobile.roadWheel) #mn-dash:not([hidden]){top:calc(var(--s) + 55px);max-width:45vw}
  #hud.touch #mobile.roadWheel:not(.cupWheel) #roadBrake{font-size:12px}
 }
 @media(orientation:landscape) and (max-height:359px){
- #mobile.roadWheel{--wheel:94px;--depth:60px;--pedal:48px;--key:42px;--pitch:47px}
- body:has(#mobile.roadWheel) #battle.handheld #heroTray{bottom:calc(var(--s) + 101px)}
- body:has(#mobile.roadWheel) #battle.handheld #armory{bottom:calc(var(--s) + 124px)}
+ #mobile.roadWheel{--wheel:136px;--depth:60px;--pedal:48px;--key:42px;--pitch:47px}
+ body:has(#mobile.roadWheel) #battle.handheld #heroTray{bottom:calc(var(--s) + 144px)}
+ body:has(#mobile.roadWheel) #battle.handheld #armory{bottom:calc(var(--s) + 136px)}
 }
 @media(orientation:portrait){
- #mobile.roadWheel{--wheel:clamp(102px,33vw,144px);--depth:clamp(72px,20vw,95px);--pedal:clamp(53px,15vw,68px);--key:clamp(44px,12vw,52px)}
+ #mobile.roadWheel{--wheel:clamp(152px,43vw,206px);--depth:clamp(72px,20vw,95px);--pedal:clamp(53px,15vw,68px);--key:clamp(44px,12vw,52px)}
  body:has(#mobile.roadWheel) #battle.handheld #heroTray{bottom:var(--s)}
  body:has(#mobile.roadWheel) #battle.handheld #armory{bottom:calc(var(--s) + 51px)}
  body.onStreet:has(#mobile.roadWheel) #mn-dash:not([hidden]){
@@ -109,7 +109,7 @@ body.onStreet:has(#mobile.roadWheel) #mn-dash:not([hidden]){
 }
 @media(orientation:portrait) and (max-height:690px){
  #hud.combat.touch #mobile.roadWheel{bottom:210px}
- #mobile.roadWheel{--wheel:102px;--depth:66px;--pedal:50px;--key:42px;--pitch:48px}
+ #mobile.roadWheel{--wheel:148px;--depth:66px;--pedal:50px;--key:42px;--pitch:48px}
 }
 @media(orientation:portrait) and (min-width:541px){
  #hud.combat.touch #mobile.roadWheel{bottom:calc(255px + var(--s))}
@@ -132,7 +132,7 @@ body:has(#sheet[data-walk]:not([hidden]),#nearChat:not([hidden]),#panel:not([hid
 }
 /* A raised phone has room for the normal walking controls. Keep the left
    and right edges clear on wider panels without covering their actions. */
-body:has(#hud.touch){--walk-disc:clamp(60px,10vw,88px);--walk-gap:calc(var(--walk-disc) + 14px)}
+body:has(#hud.touch){--walk-disc:clamp(74px,11vw,104px);--walk-gap:calc(var(--walk-disc) + 14px)}
 body:has(#sheet[data-walk]:not(.phone,[hidden]),#nearChat:not([hidden]),#panel:not([hidden])) #hud.combat.touch #mobile:not(.roadWheel) #stick{
  width:var(--walk-disc);height:var(--walk-disc);left:7px;bottom:14px
 }

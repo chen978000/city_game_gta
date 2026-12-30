@@ -807,7 +807,8 @@ lex(`
 左右移动|Move sideways
 点挥拍|Tap Swing
 单击挥拍|Click to swing
-按J开启挑战，赢取武器和载具|Press J to earn weapons and vehicles
+按J开启挑战，赢取宝箱与赏金|Press J to win boss crates and bounties
+LB + ↑ 提前挑战，赢取宝箱与赏金|LB + ↑ to win boss crates and bounties
 在积水或南湾下水，自带连锁|Launch in floodwater or 南湾. Hits chain to nearby targets.
 高速撞开怪群，空格手刹|Plow through monsters. Press Space to drift.
 高速撞开怪群，按住手刹漂移|Plow through monsters. Hold the handbrake to drift.

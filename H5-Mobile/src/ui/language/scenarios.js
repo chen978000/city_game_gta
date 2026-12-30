@@ -475,7 +475,7 @@ lex(`
 汽车|Car
 快艇和飞机各驾驶|boat and plane, drive each
 首领的礼物|Boss gift
-拾取一次首领武器箱并选好新装备|Pick gear from a boss crate
+拾取一次首领宝箱并领取成长奖励|Claim rewards from a boss crate
 一气呵成|One shot
 守住街口|Hold the block
 击败第三级首领|Defeat the wave 3 boss

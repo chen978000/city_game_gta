@@ -147,6 +147,7 @@ lex(`
 危机|Danger
 阶|Tier
 领取首领武器箱|Claim boss crate
+领取首领宝箱|Claim boss crate
 最终战|Final battle
 天火|Skyfire
 首领|Boss

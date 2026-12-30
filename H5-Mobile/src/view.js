@@ -142,7 +142,7 @@ function drawMarkers(){
    if(v.z||v.k==='xp'||v.moving)continue;
    const groundDrop=hypot(c.x-v.x,c.z-v.z,c.y+.88-v.y);
    if(v.k!=='crown'&&(v.local?(abs(c.y-v.y)>(vehicle?.rig?7.61:3.57)||groundDrop>(playing(g)?5.5:12.87)):groundDrop>(v.k==='planV'?38:21)))continue;
-   if(v.k==='crown'){const q=projected(v.x,v.y+1.77,v.z);if(q.in)worldText('♛ 拾取首领武器箱',q.x,q.y,'#ffca3a',15);else offPin(v,c,'#ffbc36',.81,'武器箱');continue}
+   if(v.k==='crown'){const q=projected(v.x,v.y+1.77,v.z);if(q.in)worldText('♛ 拾取首领宝箱',q.x,q.y,'#ffca3a',15);else offPin(v,c,'#ffbc36',.81,'首领宝箱');continue}
    const q=projected(v.x,v.y+1.33,v.z);if(q.in){
      const label=v.k==='planV'?rideName(v.val)+' · 钥匙':v.k==='gear'&&arsenal[v.val]?rankName(arsenal[v.val],v.rank||1):v.k==='outfit'?Pack.itemName(v.val):v.k==='support'&&rigs[v.val]?rigs[v.val].name:items[v.k][0];
      worldText(label,q.x,q.y,v.k==='xp'?hexColor(items[v.k][1]):ItemGrade.hud(ItemGrade.cargo(v)),12)

@@ -68,12 +68,11 @@ function stashRig(c){
  parkedRigs.push(c)
 }
 function earnedLoot(n){
- const g=guard,id=rideDrop(g,n.dragon?'dragon':n.kind,g.done);
- const key=dropAt(n,'planV',id);
- key.x=n.x+1.36;key.z=n.z+.42;key.prize=key.bossKey=true;
+ const g=guard,bonus=dropAt(n,'plan',floor(needXP(g.level)*.6));
+ bonus.x=n.x+1.36;bonus.z=n.z+.42;bonus.prize=bonus.monsterDrop=true;
  const aid=dropAt(n,'firstAid',1);
- aid.x=n.x-1.22;aid.z=n.z+.39;aid.prize=true;
- g.lastSupport=key.hint=rideName(id)+' 钥匙已掉落 · 靠近拾取';g.tipLeft=3.8
+ aid.x=n.x-1.22;aid.z=n.z+.39;aid.prize=aid.monsterDrop=true;
+ g.lastSupport='首领宝箱与补给已掉落 · 靠近拾取';g.tipLeft=3.8
 }
 function awardMarkers(c){
  for(let a of deliveries){

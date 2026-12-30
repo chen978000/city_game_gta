@@ -49,7 +49,17 @@ function ensureDaily(g=guard,ms=Date.now()){
  }else if(d.day>d.highDay){
   d.highDay=d.day
  }
+ reconcileDailyChestClaim(g);
  return d
+}
+function reconcileDailyChestClaim(g=guard){
+ if(!g||!g.daily||!g.chests||g.daily.chestClaimed)return false;
+ const d=g.daily,attId='att-'+d.day;
+ if(typeof hasSettledChest==='function'&&hasSettledChest(g,attId)){
+  d.chestClaimed=true;
+  return true
+ }
+ return false
 }
 function restoreDaily(raw,ms=Date.now()){
  const today=beijingDay(ms);
@@ -124,7 +134,10 @@ function equipTitle(id){
  if(!g||me||inArena)return false;
  const t=syncTitles(g);
  if(id!==''&&!t.owned.includes(id))return false;
- t.equipped=id;persistCareer();return true
+ const prev=t.equipped;
+ t.equipped=id;
+ if(!persistCareer()){if(g.titles)g.titles.equipped=prev;toast('存档写入失败，称号未保存，请检查存储空间后重试',4);return false}
+ return true
 }
 function flashGrowth(text){
  const banner=$('chapterReward');
@@ -175,6 +188,7 @@ function dailyDoneCount(g=guard){
 function dailyChestReady(g=guard){
  if(!g||g.zombie)return false;
  const d=ensureDaily(g);
+ reconcileDailyChestClaim(g);
  return dailyDoneCount(g)===dailySpec.length&&!d.chestClaimed
 }
 function hasDailyAlert(g=guard){return dailyReadyCount(g)>0||dailyChestReady(g)}
@@ -186,15 +200,29 @@ function trophyClaimableList(g=guard){
 function hasTrophyAlert(g=guard){return trophyClaimableList(g).length>0}
 function hasGrowthDot(g=guard){return !g?.zombie&&(hasDailyAlert(g)||hasTrophyAlert(g)||hasChestAlert(g))}
 function claimDaily(id){
- const g=guard;
+ const g=guard,u=soloUser();
  if(me||inArena||!g||g.zombie)return false;
  const d=ensureDaily(g),idx=dailySpec.findIndex(x=>x[0]===id);
  if(idx<0)return false;
  const [,label,,target,reward]=dailySpec[idx],row=d.tasks[idx];
  if(row.claimed||row.n<target)return false;
- if(!spendSolo(-reward,'每日任务 · '+label))return false;
- row.claimed=true;
- persistCareer();
+ const hadTea=Object.hasOwn(g,'teaChips'),prevTea=g.teaChips,prevBook=u?.book?.slice();
+ const prevBatch=typeof savingBatch!=='undefined'&&savingBatch;
+ if(typeof savingBatch!=='undefined')savingBatch=true;
+ try{
+  if(!spendSolo(-reward,'每日任务 · '+label))return false;
+  row.claimed=true;
+  if(!persistCareer()){
+   if(hadTea)g.teaChips=prevTea;else delete g.teaChips;
+   if(u&&prevBook)u.book=prevBook;
+   if(g.daily?.tasks?.[idx])g.daily.tasks[idx].claimed=false;
+   row.claimed=false;
+   toast('存档写入失败，奖励尚未保存，请检查存储空间后重试',4);
+   return false
+  }
+ }finally{
+  if(typeof savingBatch!=='undefined')savingBatch=prevBatch
+ }
  flashGrowth('★ 已领取每日奖励　+'+reward+' 金币');
  return true
 }
@@ -202,31 +230,61 @@ function claimDailyChest(){
  return !!openAttendanceChest()
 }
 function claimTrophy(id){
- const g=guard;
+ const g=guard,u=soloUser();
  if(me||inArena||!g||typeof StreetTrophy==='undefined'||!StreetTrophy.list)return false;
  const a=StreetTrophy.list().find(x=>x.id===id);
  if(!a||!a.won)return false;
  const list=ensureTrophyClaims(g);
  if(list.includes(id))return false;
  const reward=trophyRewardAmount(a);
- if(!spendSolo(-reward,'成就奖励 · '+a.title))return false;
- list.push(id);
- syncTitles(g);
- persistCareer();
+ const hadTea=Object.hasOwn(g,'teaChips'),prevTea=g.teaChips,prevBook=u?.book?.slice(),prevList=list.slice();
+ const prevBatch=typeof savingBatch!=='undefined'&&savingBatch;
+ if(typeof savingBatch!=='undefined')savingBatch=true;
+ try{
+  if(!spendSolo(-reward,'成就奖励 · '+a.title))return false;
+  list.push(id);
+  syncTitles(g);
+  if(!persistCareer()){
+   if(hadTea)g.teaChips=prevTea;else delete g.teaChips;
+   if(u&&prevBook)u.book=prevBook;
+   g.trophyClaimed=prevList;
+   const normal=g.rushMode&&typeof reserve!=='undefined'&&reserve?.g||g;
+   if(normal!==g)normal.trophyClaimed=prevList;
+   toast('存档写入失败，奖励尚未保存，请检查存储空间后重试',4);
+   return false
+  }
+ }finally{
+  if(typeof savingBatch!=='undefined')savingBatch=prevBatch
+ }
  flashGrowth('★ 已领取成就奖励　+'+reward+' 金币');
  return true
 }
 function claimAllTrophies(){
- const g=guard;
+ const g=guard,u=soloUser();
  if(me||inArena||!g||typeof StreetTrophy==='undefined'||!StreetTrophy.list)return 0;
  const ready=trophyClaimableList(g);
  if(!ready.length)return 0;
  const total=ready.reduce((sum,a)=>sum+trophyRewardAmount(a),0);
- if(!spendSolo(-total,'成就奖励批量领取（'+ready.length+' 项）'))return 0;
  const list=ensureTrophyClaims(g);
- for(const a of ready)if(!list.includes(a.id))list.push(a.id);
- syncTitles(g);
- persistCareer();
+ const hadTea=Object.hasOwn(g,'teaChips'),prevTea=g.teaChips,prevBook=u?.book?.slice(),prevList=list.slice();
+ const prevBatch=typeof savingBatch!=='undefined'&&savingBatch;
+ if(typeof savingBatch!=='undefined')savingBatch=true;
+ try{
+  if(!spendSolo(-total,'成就奖励批量领取（'+ready.length+' 项）'))return 0;
+  for(const a of ready)if(!list.includes(a.id))list.push(a.id);
+  syncTitles(g);
+  if(!persistCareer()){
+   if(hadTea)g.teaChips=prevTea;else delete g.teaChips;
+   if(u&&prevBook)u.book=prevBook;
+   g.trophyClaimed=prevList;
+   const normal=g.rushMode&&typeof reserve!=='undefined'&&reserve?.g||g;
+   if(normal!==g)normal.trophyClaimed=prevList;
+   toast('存档写入失败，奖励尚未保存，请检查存储空间后重试',4);
+   return 0
+  }
+ }finally{
+  if(typeof savingBatch!=='undefined')savingBatch=prevBatch
+ }
  flashGrowth('★ 已补领 '+ready.length+' 项成就奖励　+'+total+' 金币');
  return total
 }
@@ -334,9 +392,10 @@ function openTitlesSheet(){
  }
 }
 function handleGrowthNav(b){
- if(b.hasAttribute('data-back')){if(guard.zombie)zombieOpenMenu('main');else openMenu();return true}
+ if(b.hasAttribute('data-back')){if(typeof clearChestTimer==='function')clearChestTimer();if(guard.zombie)zombieOpenMenu('main');else openMenu();return true}
  const tab=b.dataset.tab;
  if(!tab)return false;
+ if(typeof clearChestTimer==='function')clearChestTimer();
  if(tab==='story')storyMenu();
  else if(tab==='live')storyMenu(storyState(guard).i,true);
  else if(tab==='daily')openDailySheet();

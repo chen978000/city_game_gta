@@ -11,7 +11,7 @@
 #battle #belt button#packToggle:focus-visible{outline:2px solid #b0ffef}
 #sheet #akHot{grid-template-columns:repeat(9,minmax(0,1fr))}
 @media(orientation:landscape){
- body{--thumb-side:calc(max(var(--s),env(safe-area-inset-left)) + 130px);--thumb-up:calc(var(--s) + 76px);--thumb-size:54px}
+ body{--thumb-side:calc(max(var(--s),env(safe-area-inset-left)) + 160px);--thumb-up:calc(var(--s) + 88px);--thumb-size:54px}
  body #battle.handheld{
    --beltBase:max(9px,env(safe-area-inset-bottom));--beltSize:clamp(35px,5.95vw,54px);
    --beltMid:clamp(44vw,calc(100vw - 183px - clamp(119px,14.9vw,168px) - 3 * var(--beltSize)),50vw)
@@ -22,13 +22,13 @@
  }
  #battle.handheld #raidNav #streetChat{left:calc(var(--thumb-side) + var(--thumb-size) + 6px);min-width:0}
  #battle.handheld #streetChat svg{height:43%;width:43%}
- body:has(#mobile.roadWheel) #battle.handheld #raidNav #streetChat{left:calc(max(var(--s),env(safe-area-inset-left)) + clamp(112px,23vh,140px) + 8px)}
+ body:has(#mobile.roadWheel) #battle.handheld #raidNav #streetChat{left:calc(max(var(--s),env(safe-area-inset-left)) + clamp(142px,37vh,168px) + 10px)}
 }
 @media(orientation:landscape) and (max-width:850px),(orientation:landscape) and (max-height:540px){
- body{--thumb-size:48px;--thumb-up:calc(var(--s) + 65px);--thumb-side:calc(max(var(--s),env(safe-area-inset-left)) + 114px)}
+ body{--thumb-size:48px;--thumb-up:calc(var(--s) + 74px);--thumb-side:calc(max(var(--s),env(safe-area-inset-left)) + 140px)}
 }
 @media(orientation:landscape) and (max-height:489px){
- body{--thumb-size:45px;--thumb-up:calc(var(--s) + 58px);--thumb-side:calc(max(var(--s),env(safe-area-inset-left)) + 102px)}
+ body{--thumb-size:45px;--thumb-up:calc(var(--s) + 64px);--thumb-side:calc(max(var(--s),env(safe-area-inset-left)) + 126px)}
 }
 @media(orientation:landscape) and (max-width:760px){
  body #battle.handheld{--beltSize:clamp(34px,calc((100vw - 362px)/7.5),46px);--beltMid:calc(50vw - 31px)}

@@ -26,7 +26,7 @@ function drawBattleHUD(){
  if(fastView||frame%(touchUI?3:2)===0)mapHUD(c.x,c.z,vehicle?driveCam:player.a);
  $('cross').classList.toggle('confirm',hitTick>now);
  put('roundLabel',trial?(window.parkLanguage.en?'TEST DRIVE':'赛道试驾')+'　/　'+c.def.layout:sea?'SOUTH BAY   /   环湾巡航':g.phase==='infinite'?'∞ 无尽挑战　 /　 '+minute(g.stage):calm?(touchUI&&W<381?'天府漫游':StreetNav.insight(vehicle)||'天府漫游　 /　 '+g.setting.title):g.setting.title+'   /   '+(waiting?'战利品':'挑战 '+(g.done+1)+' 级'));
- put('roundName',trial?trial.name:sea?(g.ringIndex===12?'环湾完成':'环湾巡航'):g.phase==='infinite'?'危机 '+g.siegePressure+' 阶':calm?streetName:waiting?'领取首领武器箱':g.dragonWave?'最终战 · 天火':chapters[g.wave-1][0]);
+ put('roundName',trial?trial.name:sea?(g.ringIndex===12?'环湾完成':'环湾巡航'):g.phase==='infinite'?'危机 '+g.siegePressure+' 阶':calm?streetName:waiting?'领取首领宝箱':g.dragonWave?'最终战 · 天火':chapters[g.wave-1][0]);
  put('killcount',sea?stat+' / 12':g.phase==='infinite'?'× '+stat:calm?'♛ '+g.done:waiting?'★':g.boss?'首领':Math.min(stat,g.quota)+' / '+g.quota);
  fillID('waveProgress',sea?stat/12:g.phase==='infinite'?min(1,(g.stage%46)/46):calm?g.done/5:g.boss?1-g.boss.hp/g.boss.top:1-(g.queue.length+monsters.length)/max(1,g.quota));
  put('runTime',minute(sea?g.seaTime:g.playTime));

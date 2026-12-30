@@ -29,7 +29,9 @@ lex(`
 精英|Elite
 救援|Rescue
 拾取首领武器箱|Collect boss crate
+拾取首领宝箱|Collect boss crate
 武器箱|Gear crate
+首领宝箱|Boss crate
 钥匙|Key
 闪避|Dodge
 在 PC 上体验更好|Better on PC
@@ -258,6 +260,7 @@ E 离开|E to exit
 当前进度|Current run
 按J开启挑战|J to start
 赢取武器和载具|Win weapons and vehicles
+赢取宝箱与赏金|Win boss crates and bounties
 自动天气|Auto weather
 晴天|Clear
 阵雨|Showers

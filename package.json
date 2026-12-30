@@ -1,6 +1,6 @@
 {
   "name": "tianfu-gta",
-  "version": "3.8.2",
+  "version": "3.8.3",
   "private": true,
   "type": "module",
   "description": "天府 GTA (Tianfu GTA) — Chengdu open-world sandbox game imported from GitHub",
