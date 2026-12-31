@@ -10,23 +10,28 @@ const quickIcons=[
 let quickStamp='';
 function updateQuick(u){
  const bar=$('quickCity'),g=guard;
- const hide=!u?.hp||!!gate||!!race||!!viewer||!!director||!!shootout||mutedUI||g.zombie||Subway.active()||RiverSport.active()||Takeover.active();
+ const hide=!u?.hp||!!gate||!!race||!!viewer||!!director||!!shootout||mutedUI||g.zombie||Subway.active()||RiverSport.active()||Takeover.active()||(typeof CrimeStory!=='undefined'&&CrimeStory.active());
  if(bar.hidden!==hide){bar.hidden=hide;document.body.classList.toggle('quickMode',!hide)}
  if(hide)return;
  const s=storyState(g),row=streetChapters[s.i],busy=playing(g)||!!u.workTarget||g.phase==='loot';
  const dot=hasGrowthDot(g);
- const stamp=s.i+':'+u.cash+':'+busy+':'+Number(dot);
+ const camp=typeof CrimeStoryData!=='undefined'?CrimeStoryData.ensureCampaign(g):null;
+ const nextCh=camp&&typeof CrimeStoryData!=='undefined'?CrimeStoryData.nextUnfinishedChapter(camp):null;
+ const showCrime=!!nextCh&&!busy&&g.hiddenCrime!==nextCh.id&&!(camp?.clearedChapters||[]).includes('ch01');
+ const stamp=s.i+':'+u.cash+':'+busy+':'+Number(dot)+':'+(showCrime?nextCh.id:'');
  if(stamp===quickStamp){
-   if(row&&row[2]>1&&!busy){
+   if(row&&row[2]>1&&!busy&&!showCrime){
      const meter=$('quickProgress');
      if(meter&&meter.textContent!==String(floor(s.n)))meter.textContent=floor(s.n)
    }
    return
  }
  quickStamp=stamp;
+ const taskBanner=showCrime
+   ?'<section><button data-fast="crime"><strong>🎬 剧情 · '+nextCh.title+'</strong>开始章节　<b>+'+nextCh.budget+'</b></button><button data-fast="dismissCrime">×</button></section>'
+   :(row&&!busy&&g.hiddenChapter!==s.i?'<section><button data-fast="track"><strong>街区 '+(s.i%10+1)+'/'+10+' · '+row[0]+(row[2]>1?' <span id="quickProgress">'+floor(s.n)+'</span>/'+row[2]:'')+'</strong>立即前往　<b>+'+row[3]+'</b></button><button data-fast="dismiss">×</button></section>':'');
  bar.innerHTML='<div>'+quickIcons.map(([id,title,path])=>'<button data-fast="'+id+'">'+(id==='task'&&dot?'<i class="taskDot"></i>':'')+'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+title+'</button>').join('')+'</div>'+
-   '<button data-fast="wallet"><b>$</b> '+u.cash.toLocaleString()+'</button>'+
-   (row&&!busy&&g.hiddenChapter!==s.i?'<section><button data-fast="track"><strong>主线 '+(s.i%10+1)+'/'+10+' · '+row[0]+(row[2]>1?' <span id="quickProgress">'+floor(s.n)+'</span>/'+row[2]:'')+'</strong>立即前往　<b>+'+row[3]+'</b></button><button data-fast="dismiss">×</button></section>':'');
+   '<button data-fast="wallet"><b>$</b> '+u.cash.toLocaleString()+'</button>'+taskBanner;
  if(bar.classList.contains('folded'))bar.querySelector('[data-fast=fold]').lastChild.textContent='展开';
  bar.onclick=e=>{
    const id=e.target.closest('button')?.dataset.fast;
@@ -37,7 +42,9 @@ function updateQuick(u){
      bar.querySelector('[data-fast=fold]').setAttribute('aria-expanded',String(!folded));
      bar.querySelector('[data-fast=fold]').lastChild.textContent=folded?'展开':'折叠';return
    }
+   if(id==='dismissCrime'){bar.querySelector('section').hidden=true;if(nextCh)g.hiddenCrime=nextCh.id;return}
    if(id==='dismiss'){bar.querySelector('section').hidden=true;g.hiddenChapter=s.i;return}
+   if(id==='crime'&&nextCh)return CrimeStory.startChapter(nextCh.id);
    if(id==='track'&&row)return goChapter(row[1]);
    if(id==='menu')openMenu();
    if(id==='cam'){cycleCamera();syncGuard()}

@@ -23,7 +23,7 @@ function persistCareer(){
    return !saveError
  }catch{saveWarning();return false}
 }
-function leaveCareer(){persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
+function leaveCareer(){if(typeof CrimeStory!=='undefined')CrimeStory.cleanup();persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
 function saveSoon(){
  if(queuedSave||savingBatch)return;
  queuedSave=true;queueMicrotask(()=>{queuedSave=false;persistCareer()})

@@ -1,0 +1,78 @@
+/* Crime story campaign 《全城就这一辆》 HUD, dialogue/choice bar, and board styles */
+#crimeHud{
+ position:fixed;left:50%;top:max(8px,env(safe-area-inset-top,0px));transform:translateX(-50%);
+ z-index:122;display:flex;align-items:center;gap:8px;max-width:min(94vw,680px);
+ padding:6px 10px;border-radius:10px;background:rgba(12,18,28,.9);border:1px solid rgba(255,202,58,.55);
+ box-shadow:0 6px 22px rgba(0,0,0,.42);color:#f4f8fc;font-size:12px;pointer-events:auto;
+ backdrop-filter:blur(6px)
+}
+#crimeHud[hidden],#crimeSub[hidden],#crimeCurtain[hidden]{display:none!important}
+#crimeHud .crRole{
+ padding:3px 8px;border-radius:6px;font-weight:900;font-size:11px;white-space:nowrap;
+ background:var(--cr-role,#ffca3a);color:#141820;letter-spacing:.4px
+}
+#crimeHud .crInfo{min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+#crimeHud .crInfo b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(42vw,280px)}
+#crimeHud .crInfo small{font-size:10px;color:#b8cbdd;white-space:nowrap}
+#crimeHud button{
+ min-height:28px;padding:4px 9px;border-radius:7px;font-size:11px;font-weight:800;white-space:nowrap;
+ border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f4f8fc;box-shadow:none
+}
+#crimeHud button.crSkill{background:rgba(255,202,58,.2);border-color:#ffca3a;color:#ffe286}
+#crimeHud button.crExit{background:rgba(255,95,86,.18);border-color:rgba(255,95,86,.55);color:#ffd2ce}
+#crimeHud button:disabled{opacity:.5}
+
+#crimeSub{
+ position:fixed;left:50%;bottom:max(124px,calc(env(safe-area-inset-bottom,0px) + 112px));transform:translateX(-50%);
+ z-index:123;width:min(90vw,560px);box-sizing:border-box;
+ padding:10px 14px;border-radius:12px;background:rgba(10,16,26,.92);border:1px solid rgba(255,202,58,.4);
+ box-shadow:0 10px 28px rgba(0,0,0,.48);color:#eef4fa;pointer-events:auto;
+ backdrop-filter:blur(6px)
+}
+#crimeSub .crLine{display:flex;align-items:baseline;gap:8px;line-height:1.45;font-size:13px}
+#crimeSub .crLine strong{color:var(--cr-role,#ffca3a);white-space:nowrap;font-size:13px}
+#crimeSub .crHint{margin-top:4px;font-size:11px;color:#b8cbdd;line-height:1.35}
+#crimeSub .crActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#crimeSub .crActions button{
+ flex:1 1 150px;min-height:36px;padding:7px 11px;border-radius:8px;text-align:left;
+ background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.26);color:#fff;
+ font-size:12px;font-weight:800;line-height:1.3;box-shadow:none
+}
+#crimeSub .crActions button small{display:block;font-weight:500;font-size:10px;color:#c7d8e6;margin-top:2px}
+#crimeSub .crActions button.crPrimary{
+ background:linear-gradient(120deg,#ffd158,#ffae24);color:#17212e;border-color:#ffe59d;text-align:center
+}
+#crimeSub .crActions button.crPrimary small{color:#2c2514}
+#crimeSub .crActions button:hover{filter:brightness(1.08)}
+
+#crimeCurtain{
+ position:fixed;inset:0;z-index:150;display:grid;place-items:center;pointer-events:none;
+ background:rgba(6,12,20,.88);color:#fff;text-align:center;animation:crimeFade .95s ease forwards
+}
+#crimeCurtain b{display:block;font-size:clamp(22px,4.5vw,38px);color:#ffca3a;letter-spacing:2px}
+#crimeCurtain small{display:block;margin-top:6px;font-size:13px;color:#d6e4f2}
+@keyframes crimeFade{0%{opacity:0}18%{opacity:1}76%{opacity:1}100%{opacity:0}}
+
+/* Storyboard additions */
+.storyBoard .crTag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.72em;font-weight:800;margin-left:6px;background:rgba(255,202,58,.2);color:#ffd766;vertical-align:middle}
+.storyBoard .crTag.full{background:rgba(86,230,175,.2);color:#7cf0be}
+.storyBoard .crMeta{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:.82em;line-height:1.45;color:#dbe7f2}
+.storyBoard .crSetup{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#sheet .storyBoard .crSetup button{flex:1 1 42%;font-size:.78em;padding:.4em .65em;min-height:32px;text-align:center}
+#sheet .storyBoard .crSetup button.picked{border-color:#ffca3a;background:rgba(255,202,58,.2);color:#ffe286}
+.storyBoard .crTwist{border-left:3px solid #ffca3a;padding-left:8px;color:#ffebb3;font-size:.86em;margin:8px 0}
+
+@media(max-height:440px) and (orientation:landscape){
+ #crimeHud{top:5px;padding:4px 8px;gap:5px;font-size:11px;max-width:96vw}
+ #crimeHud .crInfo b{font-size:11px;max-width:34vw}
+ #crimeHud button{min-height:24px;padding:2px 7px;font-size:10px}
+ #crimeSub{bottom:max(78px,calc(env(safe-area-inset-bottom,0px) + 70px));padding:6px 10px;width:min(84vw,470px)}
+ #crimeSub .crLine{font-size:11.5px}
+ #crimeSub .crActions{margin-top:5px;gap:5px}
+ #crimeSub .crActions button{min-height:30px;padding:5px 8px;font-size:11px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #crimeHud{max-width:96vw;gap:5px;padding:5px 7px}
+ #crimeHud .crInfo b{max-width:38vw}
+ #crimeSub{bottom:max(172px,calc(env(safe-area-inset-bottom,0px) + 160px));width:94vw}
+}

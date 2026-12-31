@@ -52,7 +52,7 @@ function storyState(g){
 let rewardTimer,lastG=null,lx=0,lz=0;
 function storyTravel(g,dt){
  const c=vehicle||player,x=c.x,z=c.z;
- if(lastG===g&&!g.zombie&&!gate&&!paused&&!player.fly&&!race){
+ if(lastG===g&&!g.zombie&&!gate&&!paused&&!player.fly&&!race&&!(typeof CrimeStory!=='undefined'&&CrimeStory.active())){
    const type=streetChapters[g.mainLedger.city?.i||0]?.[1];
    const d=hypot(x-lx,z-lz);
    if(type==='site'&&blip(c,courtStart)<12)storyEvent('site');

@@ -169,6 +169,25 @@ const server = createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/download-zip' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const zipFile = resolve(root, 'H5-Mobile/dist/gta-zombie-plus1-h5-3.8.3.zip');
+    if (existsSync(zipFile)) {
+      const buf = readFileSync(zipFile);
+      res.writeHead(200, {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': 'attachment; filename="gta-zombie-plus1-h5-3.8.3.zip"',
+        'Content-Length': buf.length,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      if (req.method === 'HEAD') res.end();
+      else res.end(buf);
+      return;
+    }
+    send(res, req, 404, 'No H5 zip package built yet.', 'text/plain; charset=utf-8', 'no-store');
+    return;
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     send(res, req, 405, 'Method Not Allowed', 'text/plain; charset=utf-8', 'no-store');
     return;

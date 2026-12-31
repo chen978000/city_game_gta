@@ -294,7 +294,8 @@ function growthHeader(active,u,g){
  const chestDot=hasChestAlert(g)?'<i class="tabDot"></i>':'';
  const z=g.zombie;
  return '<header><button data-back>‹</button>任务'+
-  '<button data-tab="story" class="'+(active==='story'?'gold':'')+'">★ 主线</button>'+
+  (z?'':'<button data-tab="crime" class="'+(active==='crime'?'gold':'')+'">🎬 剧情</button>')+
+  '<button data-tab="story" class="'+(active==='story'?'gold':'')+'">街区成长</button>'+
   '<button data-tab="live" '+(storyState(g).i===(z?siegeChapters:streetChapters).length?'disabled':'')+' class="'+(active==='live'?'gold':'')+'">进行中</button>'+
   (z?'':'<button data-tab="daily" class="'+(active==='daily'?'gold':'')+'">每日'+dailyDot+'</button>')+
   (z?'':'<button data-tab="chests" class="'+(active==='chests'?'gold':'')+'">宝箱'+chestDot+'</button>')+
@@ -396,7 +397,8 @@ function handleGrowthNav(b){
  const tab=b.dataset.tab;
  if(!tab)return false;
  if(typeof clearChestTimer==='function')clearChestTimer();
- if(tab==='story')storyMenu();
+ if(tab==='crime')CrimeStory.openBoard();
+ else if(tab==='story')storyMenu();
  else if(tab==='live')storyMenu(storyState(guard).i,true);
  else if(tab==='daily')openDailySheet();
  else if(tab==='chests')openChestsSheet();
