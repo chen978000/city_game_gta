@@ -465,9 +465,12 @@ const FieldNet=(()=>{
      if(owns(k)&&!g.leases?.[k])return selectBtn(k);
      const ads=window.parkRewards;
      const iapSku=typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('weapon',k)?IapCatalog.weapon(k):null;
-     const rmb=iapSku&&IapCatalog.rmbEnabled()?btn('rmb-'+k,IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买',false,IapCatalog.isPending(iapSku.productCode)):'';
+     const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
+     const rmb=iapSku?(rmbOn?btn('rmb-'+k,IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买',false,IapCatalog.isPending(iapSku.productCode)):
+       '<button type="button" class="onBtn rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>'):'';
      return costButton('gun-'+k,cost)+rmb+(owns(k)?selectBtn(k):ads?.ready?
-       btn('trial-'+k,'观看激励视频，试用 1 分钟',false,ads.busy):'')
+       btn('trial-'+k,'观看激励视频，试用 1 分钟',false,ads.busy):
+       btn('trial-'+k,'观看激励视频，试用 1 分钟（需 233 端）',false,true))
    }
    if(shopPage==='guns')return nav+hint(local?soloHint:'每件武器自带一包弹药。街头拾取也能解锁，倒下后保留。'+Pack.txt('高阶首领抵抗轻武器，建议带 AK。',' Elite bosses resist light arms. Bring an AK.'))+
      Object.entries(list).map(([k,[power,,pack,price,cost]])=>card(row(art(k),local&&g.leases?.[k]?'试用中 · '+quote(cost):owns(k)?'已拥有':quote(cost))+

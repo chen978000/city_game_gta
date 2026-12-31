@@ -255,3 +255,127 @@ test('beginner economy math stays intact with repriced pulse (300)', () => {
   // Flag Ch36 gap documented in plan
   assert.ok(116000 + 26400 < IapCatalog.weapon('shell').coins);
 });
+
+test('IapCatalog works with park233.getAccount() and strict numeric 0/8/10 codes (never string "0")', async () => {
+  const origWindow = globalThis.window;
+  const origGuard = globalThis.guard;
+  const origPersist = globalThis.persistCareer;
+  try {
+    IapCatalog._resetLocks();
+    const g = { cityGarage: {}, unlocked: {}, leases: {}, iapOwned: {}, emberPact: false };
+    globalThis.guard = g;
+    globalThis.persistCareer = () => true;
+
+    let payResp = { code: 10 };
+    const seenPayArgs = [];
+    globalThis.window = {
+      park233: {
+        getAccount: () => ({ uid: '888', signedIn: true }),
+        pay: async args => { seenPayArgs.push(args); return payResp; }
+      }
+    };
+    assert.equal(IapCatalog.rmbEnabled(), true);
+
+    // Cancel (10): no grant
+    let done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.reason, 'cancelled');
+    assert.equal(g.unlocked.storm, undefined);
+    assert.equal(seenPayArgs[0].price, 200);
+
+    // Failure (8): no grant
+    payResp = 8;
+    done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.reason, 'failed');
+    assert.equal(g.unlocked.storm, undefined);
+
+    // String "0": MUST NOT grant
+    payResp = { code: '0' };
+    done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.reason, 'unknown');
+    assert.equal(g.unlocked.storm, undefined);
+
+    // Numeric 0: grants and persists
+    payResp = 0;
+    done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.ok, true);
+    assert.equal(done.newlyGranted, true);
+    assert.equal(IapCatalog.hasPermanent(g, 'weapon', 'storm'), true);
+    assert.equal(IapCatalog.isRmbSellable('weapon', 'pulse'), false);
+    assert.equal(IapCatalog.buyRmb('weapon', 'pulse').reason, 'blocked');
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.guard = origGuard;
+    globalThis.persistCareer = origPersist;
+    IapCatalog._resetLocks();
+  }
+});
+
+test('tools/h5-iap.js wraps official H5MetaApi with strict numeric codes and no fake payment', async () => {
+  const src = read('tools/h5-iap.js').replace('/*@platform-config*/null', JSON.stringify({ appKey: 'ak', cpId: 'cp' }));
+  let sdkResp = { code: 0 };
+  const calls = [];
+  const ctx = {
+    window: {
+      H5MetaApi: {
+        init: async (a, b) => { calls.push(['init', a, b]); },
+        login: async () => { calls.push(['login']); return { uid: 'u77', userName: 'Tester' }; },
+        pay: async info => { calls.push(['pay', info]); return sdkResp; }
+      }
+    },
+    crypto: { getRandomValues: arr => { arr.fill(0xab); return arr; } },
+    setInterval,
+    clearInterval,
+    Date,
+    Promise,
+    console
+  };
+  vm.runInNewContext(src, ctx);
+  await ctx.window.parkIap.readyPromise;
+  assert.equal(ctx.window.parkIap.ready, true);
+
+  const ok = await ctx.window.parkIap.pay({ productCode: 'car_2', productName: '保时捷 911 Turbo S', price: 600 });
+  assert.equal(ok.code, 0);
+  assert.ok(ok.orderId.startsWith('p233_'));
+
+  sdkResp = 10;
+  const cancel = await ctx.window.parkIap.pay({ productCode: 'car_2', productName: '保时捷 911 Turbo S', price: 600 });
+  assert.equal(cancel.code, 10);
+
+  sdkResp = '0';
+  const badStr = await ctx.window.parkIap.pay({ productCode: 'car_2', productName: '保时捷 911 Turbo S', price: 600 });
+  assert.equal(badStr.code, -1);
+  assert.equal(badStr.reason, 'unknown_code');
+
+  assert.equal(calls[0][0], 'init');
+  assert.equal(calls[1][0], 'login');
+  assert.equal(calls[2][1].price, 600);
+});
+
+test('UI sources keep 1-minute ad trials and 233 IAP prices visible while locking live checkout', () => {
+  for (const file of [
+    'src/online/market.js',
+    'src/online/motor-phone.js',
+    'src/online/encounters.js',
+    'src/panels.js',
+    'src/firefriend.js'
+  ]) {
+    const src = read(file);
+    assert.match(src, /试用 1 分钟/, `${file} must keep 1-minute trial copy visible`);
+    assert.match(src, /233 内购/, `${file} must display locked 233 IAP badge outside logged-in 233`);
+    assert.match(src, /rmbEnabled\(\)/, `${file} must gate live checkout to rmbEnabled()`);
+  }
+  const market = read('src/online/market.js');
+  assert.match(market, /iapTag/);
+  const build = read('tools/build-h5.mjs');
+  assert.match(build, /mta-h5-api\.js/);
+  assert.match(build, /tools\/h5-iap\.js/);
+});
+

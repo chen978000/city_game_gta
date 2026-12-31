@@ -69,12 +69,26 @@ const IapCatalog=(()=>{
   const p=lookup(kind,id);
   return !!(p&&p.productCode&&p.yuan>0&&p.fen>0)
  }
+ function activeAccount(){
+  if(typeof window==='undefined')return null;
+  const iapAcct=typeof window.parkIap?.getAccount==='function'?window.parkIap.getAccount():null;
+  if(iapAcct&&iapAcct.uid!=null)return iapAcct;
+  const ds=window.park233;
+  if(ds){
+   const acct=typeof ds.getAccount==='function'?ds.getAccount():ds.account;
+   if(acct&&acct.uid!=null)return acct
+  }
+  const c=typeof window.parkCareer?.account==='function'?window.parkCareer.account():null;
+  return c&&c.uid!=null?c:null
+ }
+ function activePayFn(){
+  if(typeof window==='undefined')return null;
+  if(window.parkIap?.ready&&typeof window.parkIap.pay==='function')return window.parkIap.pay.bind(window.parkIap);
+  if(typeof window.park233?.pay==='function')return window.park233.pay.bind(window.park233);
+  return null
+ }
  function rmbEnabled(){
-  if(typeof window==='undefined')return false;
-  const sdk=window.park233;
-  if(!sdk||typeof sdk.pay!=='function')return false;
-  const acct=typeof window.parkCareer?.account==='function'?window.parkCareer.account():sdk.account;
-  return acct!=null&&acct.uid!=null
+  return !!(activePayFn()&&activeAccount()?.uid!=null)
  }
  function isPending(code){return inFlight.has(code)||coinLocks.has(code)}
  function lockCoin(kind,id){
@@ -192,7 +206,9 @@ const IapCatalog=(()=>{
   if(!g)return {ok:false,reason:'no_session',msg:'请先进入单人街区'};
   if(hasPermanent(g,p.kind,p.id))return {ok:true,alreadyOwned:true,product:p,msg:'已永久拥有'};
   if(isPending(p.productCode))return {ok:false,reason:'pending',msg:'该商品正在处理中，请勿重复提交'};
-  const owner=window.parkCareer?.account?.()?.uid??window.park233?.account?.uid??'';
+  const owner=String(activeAccount()?.uid??'');
+  const payFn=activePayFn();
+  if(!payFn)return {ok:false,reason:'disabled',msg:'请在 233 乐园登录后使用人民币购买'};
   inFlight.add(p.productCode);
   let settled=false;
   const finish=(res)=>{
@@ -204,24 +220,41 @@ const IapCatalog=(()=>{
    onDone?.(res)
   };
   try{
-   Promise.resolve(window.park233.pay({
+   Promise.resolve(payFn({
     productCode:p.productCode,
     productName:p.name,
+    price:p.fen,
     amount:p.fen,
+    cpExtra:('solo:'+owner).slice(0,128),
     currency:'CNY',
     uid:owner
    })).then(resp=>{
-    if(!resp||resp.code!==0){
-     finish({ok:false,reason:'cancelled',msg:resp?.code===1?'已取消支付':'支付未完成，未扣费发货'});
+    const code=typeof resp==='number'?resp:resp?.code;
+    if(typeof code!=='number'){
+     pendingOrders.push({productCode:p.productCode,expectedOwner:owner,orderId:resp?.orderId||'',at:Date.now()});
+     finish({ok:false,reason:'unknown',msg:'支付结果未知，未自动发货，请勿重复支付'});
      return
     }
-    const nowOwner=window.parkCareer?.account?.()?.uid??window.park233?.account?.uid??'';
+    if(code===10){
+     finish({ok:false,reason:'cancelled',msg:'已取消支付'});
+     return
+    }
+    if(code===8){
+     finish({ok:false,reason:'failed',msg:'支付失败，未扣费发货'});
+     return
+    }
+    if(code!==0){
+     pendingOrders.push({productCode:p.productCode,expectedOwner:owner,orderId:resp?.orderId||'',at:Date.now()});
+     finish({ok:false,reason:'unknown',msg:'支付结果未知，未自动发货，请勿重复支付'});
+     return
+    }
+    const nowOwner=String(activeAccount()?.uid??'');
     const r=recordVerifiedPurchase({
      g,
      productCode:p.productCode,
      expectedOwner:owner,
      currentOwner:nowOwner,
-     orderId:resp.orderId||resp.order_id||'',
+     orderId:resp?.orderId||resp?.order_id||'',
      clearTrial:(k,i)=>window.parkRewards?.clear?.(k==='vehicle'?'vehicle':'weapon',i),
      onStory:ev=>{if(typeof storyEvent==='function')storyEvent(ev)},
      persist:()=>typeof persistCareer==='function'?persistCareer():true

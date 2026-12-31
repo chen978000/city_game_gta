@@ -55,4 +55,6 @@ body.quickMode #battle #rest #nextWave{position:fixed!important;inset:48px 10px 
 
 #hud #crownRoute{position:fixed;top:clamp(80px,21vh,125px);left:50%;transform:translateX(-50%);pointer-events:auto;z-index:125;padding:10px 16px;border:2px solid #fff1ae;border-radius:12px;background:linear-gradient(#ffe67a,#ffb613);color:#362200;font-weight:900;white-space:nowrap;box-shadow:0 3px 14px #1116}
 .rmbBtn{background:linear-gradient(135deg,#ff8c2e,#f4511e)!important;color:#fff!important;border:1px solid #ffd2a8!important;border-radius:10px;padding:.55em .9em;font-weight:900}
-
+.rmbBtn.rmbLocked{background:linear-gradient(135deg,#523b2c,#3b2e2a)!important;color:#ffd8b0!important;border:1px dashed #ffb57388!important;cursor:not-allowed;opacity:.92}
+.cityMarket .shopGrid .iapTag{font-style:normal;font-size:.72em;line-height:1.1;color:#ffd6a0;background:#ff7a1f33;border:1px solid #ff9c4266;border-radius:5px;padding:1px 6px}
+.fleetBox .rmbBtn{margin:-2px 0 4px;padding:7px 12px;font-size:12px;justify-self:end;width:auto}

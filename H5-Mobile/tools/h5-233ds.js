@@ -330,6 +330,10 @@
     getLastUid: lastUid,
     saveGet: saveGet,
     saveSet: saveSet,
-    saveRemove: saveRemove
+    saveRemove: saveRemove,
+    pay: function (opts) {
+      if (window.parkIap && typeof window.parkIap.pay === 'function') return window.parkIap.pay(opts);
+      return Promise.resolve({ code: -1, reason: 'iap_unavailable' });
+    }
   };
 })();

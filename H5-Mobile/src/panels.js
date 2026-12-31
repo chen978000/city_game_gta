@@ -129,11 +129,13 @@ function openFleet(){
   const state=active?(i===0&&van!==(vehicle.style===35)?'调度中':owned?'驾驶中':'试用中'):
     owned?(rest?ceil(g.ready[i])+'s':'调度 →'):
     trial?(rest?ceil(g.ready[i])+'s':'试用调度 · <span data-trial-cd="'+index+'">'+ceil((trial-Date.now())/1000)+'</span>s'):
-    adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):'未拥有';
-  const hint=owned?def.hint:trial?'试用中 · '+def.hint:adReady?'未拥有 · 观看激励视频可试用 1 分钟':'未拥有 · 仅支持已拥有载具或广告试用';
+    adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):'试用 1 分钟（需 233 端）';
+  const hint=owned?def.hint:trial?'试用中 · '+def.hint:adReady?'未拥有 · 观看激励视频可试用 1 分钟':'未拥有 · 观看激励视频可试用 1 分钟（需 233 乐园端）';
   const grade=van?ItemGrade.vehicle(35):ItemGrade.ride(i===0?4:i+14);
   const dKey=dispatchKey(index),iapSku=!owned&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('dispatch',dKey)?IapCatalog.dispatch(dKey):null;
-  const rmbBtn=iapSku&&IapCatalog.rmbEnabled()?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(IapCatalog.isPending(iapSku.productCode)?'disabled':'')+'>'+(IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':'';
+  const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
+  const rmbBtn=iapSku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(IapCatalog.isPending(iapSku.productCode)?'disabled':'')+'>'+(IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':
+    '<button class="rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>'):'';
   html+='<button class="ride" data-grade="'+grade+'" data-go="ride'+index+'" '+(disabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'+rmbBtn
  }
  for(let i=0;i<4;i++)offer(i);
@@ -146,9 +148,9 @@ function openFleet(){
    const sku=typeof IapCatalog!=='undefined'?IapCatalog.vehicle(style):null;
    const name=sku?.name||carNames[style]||'跑车';
    const owned=!!g.cityGarage?.[style];
-   return '<button class="ride" data-grade="4" data-go="sport'+style+'"><div class="rideIcon" style="color:'+ItemGrade.hud(4)+'">'+glyph('car')+'</div><div><b style="color:'+ItemGrade.hud(4)+'">'+name+'</b><p>'+(owned?'已入库 · 点击查看或送车':'跑车 · 点击查看详情')+'</p></div><span>'+(owned?'已拥有':'详情 →')+'</span></button>'
+   return '<button class="ride" data-grade="4" data-go="sport'+style+'"><div class="rideIcon" style="color:'+ItemGrade.hud(4)+'">'+glyph('car')+'</div><div><b style="color:'+ItemGrade.hud(4)+'">'+name+'</b><p>'+(owned?'已入库 · 点击查看或送车':'跑车 · '+(sku?.yuan||6)+' 元 / 支持试用 1 分钟')+'</p></div><span>'+(owned?'已拥有':(sku?.yuan||6)+' 元 / 详情 →')+'</span></button>'
  }).join('');
- openSheet('fleet',html+'</div><div class="subNote">跑车</div><div class="garage">'+sportRow+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 试用按现实时间计时，到期自动收回</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>');
+ openSheet('fleet',html+'</div><div class="subNote">跑车（每款 6 元 · 233 内购）</div><div class="garage">'+sportRow+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 试用按现实时间计时，到期自动收回</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>');
  if(hasTrial){
    fleetTrialTimer=setInterval(()=>{
      if(gate!=='fleet'||$('sheet').hidden){clearInterval(fleetTrialTimer);return}

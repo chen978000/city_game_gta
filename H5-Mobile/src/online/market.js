@@ -75,20 +75,29 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
  const item=list.find(a=>a.id===pick)||list[0];
  const btn=(key,v,label,on)=>'<button data-'+key+'="'+v+'" class="'+(on?'sun':'')+'">'+label+'</button>';
  const tier=a=>'<small style="color:'+ItemGrade.hud(a.grade)+'">● '+ItemGrade.name(a.grade)+'</small>';
- const cards=list.map(a=>'<button data-sku="'+a.id+'" style="color:'+ItemGrade.hud(a.grade)+'" class="'+(item===a?'picked':'')+'">'+tier(a)+a.art+'<span>'+a.name+'</span><b>'+(a.trial?'试用中':a.owned?'已拥有':fmt(a.price)+' 金币')+'</b></button>').join('');
+ const iapTagOf=(a)=>{
+  if(a.owned||a.trial||typeof IapCatalog==='undefined')return '';
+  const k=kind==='car'?'vehicle':kind==='gun'?'weapon':'';
+  if(!k||!IapCatalog.isRmbSellable(k,a.id))return '';
+  const sku=kind==='car'?IapCatalog.vehicle(a.id):IapCatalog.weapon(a.id);
+  return sku?'<i class="iapTag">'+sku.yuan+' 元</i>':''
+ };
+ const cards=list.map(a=>'<button data-sku="'+a.id+'" style="color:'+ItemGrade.hud(a.grade)+'" class="'+(item===a?'picked':'')+'">'+tier(a)+a.art+'<span>'+a.name+'</span><b>'+(a.trial?'试用中':a.owned?'已拥有':fmt(a.price)+' 金币')+'</b>'+iapTagOf(a)+'</button>').join('');
  let detail='';
  if(item){
    const a=item,poor=u.cash<a.price,car=kind==='car',ads=window.parkRewards;
    const equipped=kind==='gun'&&(a.id==='nova'?g.slot===2:g.slot===0&&g.path===a.id);
    const iapKind=car?'vehicle':kind==='gun'?'weapon':'';
    const iapSku=iapKind&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable(iapKind,a.id)?(car?IapCatalog.vehicle(a.id):IapCatalog.weapon(a.id)):null;
-   const showRmb=!!(iapSku&&!a.owned&&IapCatalog.rmbEnabled());
-   const pending=showRmb&&IapCatalog.isPending(iapSku.productCode);
-   const rmbBtn=showRmb?'<button data-rmb class="rmbBtn" '+(pending?'disabled':'')+'>'+(pending?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':'';
+   const rmbOn=!!(iapSku&&!a.owned&&IapCatalog.rmbEnabled());
+   const pending=rmbOn&&IapCatalog.isPending(iapSku.productCode);
+   const rmbBtn=iapSku&&!a.owned?(rmbOn?'<button data-rmb class="rmbBtn" '+(pending?'disabled':'')+'>'+(pending?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':
+     '<button data-rmb class="rmbBtn rmbLocked" disabled title="请在 233 乐园登录后使用人民币购买">'+iapSku.yuan+' 元 · 233 内购</button>'):'';
    const buy=car?(a.owned?'查看车库':'购车与试驾'):a.owned?(equipped?'已装备':'立即装备'):a.full?'无需补充':poor?'还差 '+fmt(a.price-u.cash)+' 金币':confirm?'确认购买 · '+fmt(a.price)+' 金币':fmt(a.price)+' 金币购买';
    const trialLeft=car&&a.trial?max(1,ceil((a.trial-Date.now())/1000)):0;
    const trialBtn=a.trial?btn('wear','',car?'领取试用车 · 剩余 '+trialLeft+' 秒':'装备试用'):
-     (kind==='gun'||car)&&!a.owned&&ads?.ready?'<button data-video '+(ads.busy?'disabled':'')+'>观看激励视频，试用 1 分钟</button>':'';
+     (kind==='gun'||car)&&!a.owned?(ads?.ready?'<button data-video '+(ads.busy?'disabled':'')+'>观看激励视频，试用 1 分钟</button>':
+       '<button data-video disabled title="当前环境不支持激励视频，请在 233 乐园端体验">观看激励视频，试用 1 分钟（需 233 端）</button>'):'';
    detail='<div class="showcase" style="color:'+ItemGrade.hud(a.grade)+'">'+a.art+'</div><h3>'+a.name+tier(a)+'</h3><div class="meters">'+(a.stats||[]).map(([label,n,cap])=>'<span>'+label+'<i style="--val:'+min(100,100*n/cap)+'%"></i>'+n+'</span>').join('')+'</div><p>'+(message||a.desc)+'</p><footer>'+
     (confirm?btn('cancel','','取消'):trialBtn+rmbBtn)+
     '<button data-buy class="sun" '+(pending||!car&&(a.full||(!a.owned&&poor)||a.owned&&equipped)?'disabled':'')+'>'+buy+'</button></footer>'

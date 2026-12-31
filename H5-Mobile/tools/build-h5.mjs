@@ -46,20 +46,27 @@ const loader = compile(`(function(){
   if(window.parkResumeBoot)window.parkResumeBoot.then(load);
   else load()
 })()`);
+const iapSdkTag=platform?'<script type="module" src="https://wstatic-01-ali.233leyuan.com/common/h5API/mta-h5-api.js"></script>\n':'';
 const textGuard=platform?'<script src="https://wstatic-01-ali.233leyuan.com/common/skills/sensitive-word/sdk.js"></script>\n':'';
-// 233DS login bridge is injected only into the 233 platform build. The SDK itself
-// stays on the official online URL and is never downloaded or bundled.
-function platformBridge(){
+// 233DS login bridge and IAP bridge are injected only into the 233 platform build. Official SDKs
+// stay on their online URLs and are never downloaded or bundled.
+function platformConfig(){
   const config=JSON.parse(read('233.local.json'));
   for(const key of ['gameId','appKey','cpId','gamePackageName']){
     if(!config[key])throw new Error('Missing 233.local.json field: '+key);
   }
-  return read('tools/h5-233ds.js').replace('/*@platform-config*/null',()=>JSON.stringify(config));
+  return config;
 }
-const dsBridge=platform?compile(platformBridge()+'\n;'+read('tools/h5-rewards.js')):'';
+function platformBridge(){
+  const cfg=JSON.stringify(platformConfig());
+  return read('tools/h5-233ds.js').replace('/*@platform-config*/null',()=>cfg)
+    +'\n;'+read('tools/h5-iap.js').replace('/*@platform-config*/null',()=>cfg)
+    +'\n;'+read('tools/h5-rewards.js');
+}
+const dsBridge=platform?compile(platformBridge()):'';
 const career=compile(read('tools/h5-career.js'));
 new Script(career,{filename:'h5-career.js'});
-const index = shell + textGuard + '<script>'+career+'</script>'+ (platform?'<script>'+dsBridge+'</script>\n':'') + '<script>' + loader + '</script>\n</body></html>\n';
+const index = shell + iapSdkTag + textGuard + '<script>'+career+'</script>'+ (platform?'<script>'+dsBridge+'</script>\n':'') + '<script>' + loader + '</script>\n</body></html>\n';
 new Script(start, { filename: 'boot.js' });
 new Script(js, { filename: 'game.js' });
 if (platform) new Script(dsBridge, { filename: 'h5-233ds.js' });

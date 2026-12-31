@@ -230,8 +230,9 @@
      if(!spec.price||garage[spec.style]||picker&&band(spec)!==picker)continue;
      count++;
      const ads=window.parkRewards,inTrial=!Online.active&&ads?.until('vehicle',spec.style);
+     const meta=!Online.active&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('vehicle',spec.style)?IapCatalog.vehicle(spec.style):null;
      html+='<button data-mn="inspect" data-ref="'+spec.style+'" class="mn-choice" data-grade="'+carGrade(spec)+'" style="--item-tint:'+ItemGrade.hud(carGrade(spec))+'">'+artwork(spec)+
-       '<span>'+carName(spec)+'<small>'+power(spec)+' · '+spec.seats+' 座</small><b>'+(inTrial?'试用中 · ':'')+quote(spec.price)+'</b></span></button>'
+       '<span>'+carName(spec)+'<small>'+power(spec)+' · '+spec.seats+' 座</small><b>'+(inTrial?'试用中 · ':'')+quote(spec.price)+(meta?' · '+meta.yuan+' 元':'')+'</b></span></button>'
    }
    if(!count)html+=card('这一栏没有待购车型');
    page('我的载具',html,(cmd,id)=>{
@@ -251,13 +252,20 @@
    if(air)html+=tip(({heli:'垂直起飞，松开前进键可悬停。',jet:'向前滑跑起飞，也可直接按上升键跃升。',dragon:'振翅升空，向前俯冲可滑翔。'})[s.flight]+'需在开阔处召唤，仅限本人使用。');
    if(blocked())html+=tip(air?'请先下车，再到户外空地召唤。':'请下车并站在路边接车。');
    const iapSku=!Online.active&&!record&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('vehicle',style)?IapCatalog.vehicle(style):null;
-   const showRmb=!!(iapSku&&IapCatalog.rmbEnabled());
-   const pendingRmb=showRmb&&IapCatalog.isPending(iapSku.productCode);
+   const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
+   const pendingRmb=rmbOn&&IapCatalog.isPending(iapSku.productCode);
    html+=btn('order',air?(record?'确认召唤':'确认购买并召唤'):(record?'确认送车':'确认购买并送车'),true,style,pendingRmb||blocked()||!!record&&!record.hp,price);
-   if(showRmb)html+=btn('rmb',pendingRmb?'支付处理中…':iapSku.yuan+' 元购买',false,style,pendingRmb);
+   if(iapSku){
+     html+=rmbOn?btn('rmb',pendingRmb?'支付处理中…':iapSku.yuan+' 元购买',false,style,pendingRmb):
+       '<button class="onBtn mn-btn rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>';
+   }
    const ads=window.parkRewards,trial=!Online.active&&!record&&s.price&&ads?.until('vehicle',style);
-   if(!Online.active&&!record&&s.price&&(trial||ads?.ready))
-     html+=btn('demo',trial?'领取试用车 · 剩余 '+ceil((trial-Date.now())/1000)+' 秒':'观看激励视频，试用 1 分钟',false,style,blocked()||ads.busy)+tip('按现实时间计时，到期自动下车，试用车不入库。');
+   if(!Online.active&&!record&&s.price){
+     html+=trial?btn('demo','领取试用车 · 剩余 '+ceil((trial-Date.now())/1000)+' 秒',false,style,blocked()||ads.busy):
+       ads?.ready?btn('demo','观看激励视频，试用 1 分钟',false,style,blocked()||ads.busy):
+       btn('demo','观看激励视频，试用 1 分钟（需 233 端）',false,style,true);
+     html+=tip('按现实时间计时，到期自动下车，试用车不入库。');
+   }
    if(style===35)html+=tip('前两排共四座 · 五挡后驱 · 50 L');
    if(style===11)html+=tip(window.parkLanguage?.en?'Release the pedals and steer left or right to pivot on the spot.':
      '松开油门和刹车，'+(touchUI?'左右滑动方向盘':'按 A / D 或左右推摇杆')+'，双履带反向驱动，原地转向。');
