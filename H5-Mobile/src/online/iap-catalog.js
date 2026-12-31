@@ -71,30 +71,105 @@ const IapCatalog=(()=>{
  }
  function activeAccount(){
   if(typeof window==='undefined')return null;
-  const iapAcct=typeof window.parkIap?.getAccount==='function'?window.parkIap.getAccount():null;
-  if(iapAcct&&iapAcct.uid!=null)return iapAcct;
   const ds=window.park233;
-  if(ds){
-   const acct=typeof ds.getAccount==='function'?ds.getAccount():ds.account;
-   if(acct&&acct.uid!=null)return acct
+  const dsAcct=ds?(typeof ds.getAccount==='function'?ds.getAccount():ds.account):null;
+  const iapAcct=typeof window.parkIap?.getAccount==='function'?window.parkIap.getAccount():null;
+  if(dsAcct&&dsAcct.uid!=null&&dsAcct.signedIn!==false){
+   if(iapAcct&&iapAcct.uid!=null&&String(iapAcct.uid)!==String(dsAcct.uid))return null;
+   return dsAcct
   }
+  if(iapAcct&&iapAcct.uid!=null)return iapAcct;
   const c=typeof window.parkCareer?.account==='function'?window.parkCareer.account():null;
   return c&&c.uid!=null?c:null
  }
  function activePayFn(){
   if(typeof window==='undefined')return null;
-  if(window.parkIap?.ready&&typeof window.parkIap.pay==='function')return window.parkIap.pay.bind(window.parkIap);
+  if(window.parkIap){
+   if(window.parkIap.ready===true&&typeof window.parkIap.pay==='function')return window.parkIap.pay.bind(window.parkIap);
+   return null
+  }
   if(typeof window.park233?.pay==='function')return window.park233.pay.bind(window.park233);
   return null
  }
- function rmbEnabled(){
-  return !!(activePayFn()&&activeAccount()?.uid!=null)
+ function resolveSession(g){
+  if(typeof window==='undefined')return {ok:false,reason:'disabled'};
+  const ds=window.park233;
+  const dsAcct=ds?(typeof ds.getAccount==='function'?ds.getAccount():ds.account):null;
+  const iapAcct=typeof window.parkIap?.getAccount==='function'?window.parkIap.getAccount():null;
+  const hasDs=!!(dsAcct&&dsAcct.uid!=null&&dsAcct.signedIn!==false);
+  const hasIap=!!(iapAcct&&iapAcct.uid!=null);
+  if(ds&&!hasDs&&!hasIap)return {ok:false,reason:'not_logged_in'};
+  if(hasDs&&hasIap&&String(dsAcct.uid)!==String(iapAcct.uid))return {ok:false,reason:'account_mismatch'};
+  const uid=hasDs?String(dsAcct.uid):hasIap?String(iapAcct.uid):(typeof window.parkCareer?.account==='function'&&window.parkCareer.account()?.uid!=null?String(window.parkCareer.account().uid):'');
+  if(!uid)return {ok:false,reason:'not_logged_in'};
+  const owner='user:'+uid;
+  const saveOwner=typeof window.citySaves?.owner==='function'?window.citySaves.owner():null;
+  if(saveOwner&&saveOwner!==owner)return {ok:false,reason:'account_mismatch'};
+  if(g?.profileOwner&&g.profileOwner!==owner)return {ok:false,reason:'account_mismatch'};
+  return {ok:true,uid,owner}
  }
- function isPending(code){return inFlight.has(code)||coinLocks.has(code)}
+ function rmbEnabled(){
+  const g=typeof guard!=='undefined'?guard:null;
+  return !!(activePayFn()&&resolveSession(g).ok)
+ }
+ const memOrders=new Map();
+ function currentOwnerKey(owner){
+  if(owner)return String(owner);
+  const s=resolveSession(typeof guard!=='undefined'?guard:null);
+  if(s.ok)return s.owner;
+  if(typeof window!=='undefined'&&typeof window.citySaves?.owner==='function')return window.citySaves.owner();
+  return 'guest'
+ }
+ function loadOrders(owner){
+  const key=currentOwnerKey(owner);
+  if(typeof window!=='undefined'&&typeof window.citySaves?.readOrders==='function'){
+   const list=window.citySaves.readOrders(key);
+   if(Array.isArray(list)){memOrders.set(key,list.slice());return list.slice()}
+  }
+  return (memOrders.get(key)||[]).slice()
+ }
+ function saveOrders(owner,list){
+  const key=currentOwnerKey(owner);
+  const clean=Array.isArray(list)?list:[];
+  if(typeof window!=='undefined'&&typeof window.citySaves?.writeOrders==='function'){
+   if(!window.citySaves.writeOrders(key,clean))return false
+  }
+  memOrders.set(key,clean.slice());
+  return true
+ }
+ function upsertOrder(owner,rec){
+  const list=loadOrders(owner).filter(o=>o.cpOrderId!==rec.cpOrderId);
+  list.push(rec);
+  return saveOrders(owner,list)
+ }
+ function removeOrder(owner,cpOrderId){
+  const list=loadOrders(owner).filter(o=>o.cpOrderId!==cpOrderId);
+  return saveOrders(owner,list)
+ }
+ function findUnresolved(productCode,owner){
+  return loadOrders(owner).find(o=>o.productCode===productCode&&(o.state==='pending'||o.state==='unknown'||o.state==='persist_failed'))||null
+ }
+ function orderState(code,owner){
+  if(inFlight.has(code))return 'inflight';
+  const rec=findUnresolved(code,owner);
+  return rec?rec.state:null
+ }
+ function makeOrderId(){
+  let hex='';
+  try{
+   const arr=new Uint8Array(4);
+   crypto.getRandomValues(arr);
+   for(const b of arr)hex+=b.toString(16).padStart(2,'0')
+  }catch{hex=Math.floor(Math.random()*0xffffffff).toString(16).padStart(8,'0')}
+  return 'p233_'+Date.now()+'_'+hex
+ }
+ function isPending(code,owner){
+  return inFlight.has(code)||coinLocks.has(code)||!!findUnresolved(code,owner)
+ }
  function lockCoin(kind,id){
   const p=lookup(kind,id),code=p?.productCode;
   if(!code)return true;
-  if(inFlight.has(code)||coinLocks.has(code))return false;
+  if(isPending(code))return false;
   coinLocks.add(code);
   return true
  }
@@ -169,6 +244,28 @@ const IapCatalog=(()=>{
   };
   return {newlyGranted,rollback}
  }
+ function realPersist(){
+  if(typeof Online!=='undefined'&&typeof Online.persistCareer==='function')return Online.persistCareer();
+  if(typeof persistCareer==='function')return persistCareer();
+  return false
+ }
+ function realStory(ev){
+  if(typeof Online!=='undefined'&&typeof Online.storyEvent==='function')Online.storyEvent(ev);
+  else if(typeof storyEvent==='function')storyEvent(ev)
+ }
+ function clearItemTrial(k,i){
+  if(k==='weapon'){
+   window.parkRewards?.clear?.('weapon',i);
+   return
+  }
+  window.parkRewards?.clear?.('vehicle',i);
+  if(k==='dispatch'){
+   if(typeof clearDispatchTrial==='function')clearDispatchTrial(i);
+   return
+  }
+  if(typeof clearDispatchTrial==='function')clearDispatchTrial(i);
+  if(typeof MotorNet!=='undefined'&&typeof MotorNet.promoteDemo==='function'&&Number.isFinite(Number(i)))MotorNet.promoteDemo(Number(i))
+ }
  // Only called after verified digital code 0 / server receipt confirmation.
  function recordVerifiedPurchase(opts){
   const {g,productCode,expectedOwner,currentOwner,persist,onStory,clearTrial,orderId=''}=opts||{};
@@ -176,17 +273,20 @@ const IapCatalog=(()=>{
   if(!g||!p)return {ok:false,reason:'invalid_product',msg:'商品不存在或已下架'};
   if(expectedOwner&&currentOwner&&expectedOwner!==currentOwner){
    pendingOrders.push({productCode,expectedOwner,orderId,at:Date.now()});
+   upsertOrder(expectedOwner,{cpOrderId:orderId||makeOrderId(),productCode,owner:expectedOwner,state:'persist_failed',at:Date.now()});
    return {ok:false,reason:'account_mismatch',msg:'账号已切换，订单已保留待原账号核验'}
   }
   if(hasPermanent(g,p.kind,p.id))return {ok:true,alreadyOwned:true,product:p,msg:'已永久拥有，未重复发放'};
   const {newlyGranted,rollback}=applyEntitlement(g,p);
-  let saved=true;
+  let saved=false;
   if(typeof persist==='function'){
-   try{saved=persist(g)!==false}catch{saved=false}
+   try{saved=persist(g)===true}catch{saved=false}
   }
   if(!saved){
    rollback();
-   pendingOrders.push({productCode,expectedOwner:expectedOwner||currentOwner||'',orderId,at:Date.now()});
+   const ownerKey=expectedOwner||currentOwner||'';
+   pendingOrders.push({productCode,expectedOwner:ownerKey,orderId,at:Date.now()});
+   if(ownerKey)upsertOrder(ownerKey,{cpOrderId:orderId||makeOrderId(),productCode,owner:ownerKey,state:'persist_failed',at:Date.now()});
    return {ok:false,reason:'persist_failed',msg:'权益写入失败，已保留订单记录，请勿重复支付'}
   }
   if(newlyGranted){
@@ -196,86 +296,149 @@ const IapCatalog=(()=>{
     else if(p.kind==='weapon')onStory('gun')
    }
   }
-  return {ok:true,newlyGranted,product:p,msg:'购买成功，已永久解锁'}
+  const bagFullNote=p.kind==='weapon'&&typeof Pack!=='undefined'&&typeof weaponCell==='function'&&!Pack.canGain(g,weaponCell(p.id),false);
+  return {ok:true,newlyGranted,product:p,bagFull:bagFullNote,msg:bagFullNote?'购买成功，权益已保存；背包已满，腾空后即可领取/装备':'购买成功，已永久解锁'}
+ }
+ function reconcilePending(g){
+  if(!g||!g.profileOwner)return false;
+  const session=resolveSession(g);
+  if(!session.ok||session.owner!==g.profileOwner)return false;
+  const list=loadOrders(g.profileOwner);
+  let changed=false;
+  for(const rec of list){
+   if(rec.owner!==g.profileOwner||rec.state!=='persist_failed')continue;
+   const r=recordVerifiedPurchase({
+    g,
+    productCode:rec.productCode,
+    expectedOwner:rec.owner,
+    currentOwner:g.profileOwner,
+    orderId:rec.cpOrderId,
+    clearTrial:clearItemTrial,
+    onStory:realStory,
+    persist:realPersist
+   });
+   if(r.ok){removeOrder(g.profileOwner,rec.cpOrderId);changed=true}
+  }
+  return changed
  }
  function buyRmb(kind,id,onDone){
   const p=lookup(kind,id);
   if(!p||!p.productCode||p.yuan<=0)return {ok:false,reason:'blocked',msg:'该物品仅限金币购买或试用'};
-  if(!rmbEnabled())return {ok:false,reason:'disabled',msg:'请在 233 乐园登录后使用人民币购买'};
+  const payFn=activePayFn();
   const g=typeof guard!=='undefined'?guard:null;
+  const session=resolveSession(g);
+  if(!payFn||!session.ok)return {ok:false,reason:session.ok?'disabled':session.reason,msg:session.reason==='account_mismatch'?'账号状态已变更，请重新登录核对':'请在 233 乐园登录后使用人民币购买'};
   if(!g)return {ok:false,reason:'no_session',msg:'请先进入单人街区'};
   if(hasPermanent(g,p.kind,p.id))return {ok:true,alreadyOwned:true,product:p,msg:'已永久拥有'};
-  if(isPending(p.productCode))return {ok:false,reason:'pending',msg:'该商品正在处理中，请勿重复提交'};
-  const owner=String(activeAccount()?.uid??'');
-  const payFn=activePayFn();
-  if(!payFn)return {ok:false,reason:'disabled',msg:'请在 233 乐园登录后使用人民币购买'};
+  if(p.kind==='weapon'&&!g.unlocked?.[p.id]&&typeof Pack!=='undefined'&&typeof Pack.canGain==='function'){
+   const cell=typeof weaponCell==='function'?weaponCell(p.id):(p.id==='nova'?'slot-2':'path-'+p.id);
+   if(!Pack.canGain(g,cell,false))return {ok:false,reason:'bag_full',msg:'背包已满，请先腾出空位后再购买'}
+  }
+  const unresolved=findUnresolved(p.productCode,session.owner);
+  if(inFlight.has(p.productCode)||coinLocks.has(p.productCode)||unresolved){
+   return {ok:false,reason:'pending',msg:unresolved?'该商品有待核验订单，请勿重复支付':'该商品正在处理中，请勿重复提交'}
+  }
+  const cpOrderId=makeOrderId();
+  if(!upsertOrder(session.owner,{cpOrderId,productCode:p.productCode,owner:session.owner,state:'pending',at:Date.now()})){
+   return {ok:false,reason:'persist_failed',msg:'订单状态无法保存，已取消唤起支付'}
+  }
+  const expectedG=g,expectedOwner=session.owner,expectedUid=session.uid;
   inFlight.add(p.productCode);
   let settled=false;
-  const finish=(res)=>{
+  const timer=setTimeout(()=>{
+   if(settled)return;
+   upsertOrder(expectedOwner,{cpOrderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
+   finish({ok:false,reason:'timeout',msg:'支付响应超时，订单已记录待核验，请勿重复支付'},false)
+  },60000);
+  const finish=(res,notify=true)=>{
    if(settled)return;
    settled=true;
+   clearTimeout(timer);
    inFlight.delete(p.productCode);
-   if(typeof toast==='function'&&res?.msg)toast(res.msg,2.4);
-   if(typeof syncUI==='function')syncUI();
+   const sameCtx=(typeof guard==='undefined'||guard===expectedG);
+   if(notify&&sameCtx&&typeof toast==='function'&&res?.msg)toast(res.msg,2.6);
+   if(sameCtx&&typeof syncUI==='function')syncUI();
    onDone?.(res)
   };
   try{
    Promise.resolve(payFn({
+    cpOrderId,
     productCode:p.productCode,
     productName:p.name,
     price:p.fen,
     amount:p.fen,
-    cpExtra:('solo:'+owner).slice(0,128),
+    cpExtra:('solo:'+expectedUid).slice(0,128),
     currency:'CNY',
-    uid:owner
+    expectedUid,
+    uid:expectedUid
    })).then(resp=>{
+    if(settled)return;
     const code=typeof resp==='number'?resp:resp?.code;
+    const orderId=resp?.orderId||resp?.order_id||cpOrderId;
+    const nowSession=resolveSession(typeof guard!=='undefined'?guard:null);
+    const sameGuard=(typeof guard==='undefined'||guard===expectedG);
+    const sameOwner=sameGuard&&nowSession.ok&&nowSession.owner===expectedOwner&&nowSession.uid===expectedUid;
+    if(!sameOwner){
+     if(orderId!==cpOrderId)removeOrder(expectedOwner,cpOrderId);
+     upsertOrder(expectedOwner,{cpOrderId:orderId,productCode:p.productCode,owner:expectedOwner,state:code===0?'persist_failed':'unknown',at:Date.now()});
+     finish({ok:false,reason:'account_mismatch',msg:'账号已切换，订单已保留待原账号核验'},false);
+     return
+    }
     if(typeof code!=='number'){
-     pendingOrders.push({productCode:p.productCode,expectedOwner:owner,orderId:resp?.orderId||'',at:Date.now()});
-     finish({ok:false,reason:'unknown',msg:'支付结果未知，未自动发货，请勿重复支付'});
+     if(orderId!==cpOrderId)removeOrder(expectedOwner,cpOrderId);
+     pendingOrders.push({productCode:p.productCode,expectedOwner,orderId,at:Date.now()});
+     upsertOrder(expectedOwner,{cpOrderId:orderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
+     finish({ok:false,reason:'unknown',msg:'支付结果未知，订单已保留待核验，请勿重复支付'});
      return
     }
     if(code===10){
+     removeOrder(expectedOwner,cpOrderId);
      finish({ok:false,reason:'cancelled',msg:'已取消支付'});
      return
     }
     if(code===8){
+     removeOrder(expectedOwner,cpOrderId);
      finish({ok:false,reason:'failed',msg:'支付失败，未扣费发货'});
      return
     }
     if(code!==0){
-     pendingOrders.push({productCode:p.productCode,expectedOwner:owner,orderId:resp?.orderId||'',at:Date.now()});
-     finish({ok:false,reason:'unknown',msg:'支付结果未知，未自动发货，请勿重复支付'});
+     if(orderId!==cpOrderId)removeOrder(expectedOwner,cpOrderId);
+     pendingOrders.push({productCode:p.productCode,expectedOwner,orderId,at:Date.now()});
+     upsertOrder(expectedOwner,{cpOrderId:orderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
+     finish({ok:false,reason:'unknown',msg:'支付结果未知，订单已保留待核验，请勿重复支付'});
      return
     }
-    const nowOwner=String(activeAccount()?.uid??'');
     const r=recordVerifiedPurchase({
-     g,
+     g:expectedG,
      productCode:p.productCode,
-     expectedOwner:owner,
-     currentOwner:nowOwner,
-     orderId:resp?.orderId||resp?.order_id||'',
-     clearTrial:(k,i)=>window.parkRewards?.clear?.(k==='vehicle'?'vehicle':'weapon',i),
-     onStory:ev=>{if(typeof storyEvent==='function')storyEvent(ev)},
-     persist:()=>typeof persistCareer==='function'?persistCareer():true
+     expectedOwner,
+     currentOwner:nowSession.owner,
+     orderId,
+     clearTrial:clearItemTrial,
+     onStory:realStory,
+     persist:realPersist
     });
+    if(r.ok)removeOrder(expectedOwner,cpOrderId);
     finish(r)
    }).catch(()=>{
-    pendingOrders.push({productCode:p.productCode,expectedOwner:owner,orderId:'',at:Date.now()});
+    if(settled)return;
+    pendingOrders.push({productCode:p.productCode,expectedOwner,orderId:cpOrderId,at:Date.now()});
+    upsertOrder(expectedOwner,{cpOrderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
     finish({ok:false,reason:'error',msg:'支付状态未知，订单已记录，请勿重复支付'})
    })
   }catch{
-   pendingOrders.push({productCode:p.productCode,expectedOwner:owner,orderId:'',at:Date.now()});
-   finish({ok:false,reason:'error',msg:'收银台启动失败，请稍后重试'})
+   pendingOrders.push({productCode:p.productCode,expectedOwner,orderId:cpOrderId,at:Date.now()});
+   upsertOrder(expectedOwner,{cpOrderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
+   finish({ok:false,reason:'error',msg:'收银台启动失败，订单已记录待核验，请勿重复支付'})
   }
-  return {ok:true,pending:true,product:p}
+  return {ok:true,pending:true,product:p,cpOrderId}
  }
- function _resetLocks(){inFlight.clear();coinLocks.clear();pendingOrders.length=0}
+ function _resetLocks(){inFlight.clear();coinLocks.clear();pendingOrders.length=0;memOrders.clear()}
  return {
   SPORT_STYLES,VEHICLES,DISPATCH,WEAPONS,
   allProducts,byProductCode,vehicle,dispatch,weapon,carName,weaponCoinPrice,
-  isSportStyle,isRmbSellable,rmbEnabled,isPending,lockCoin,unlockCoin,
-  hasPermanent,isOwned,recordVerifiedPurchase,buyRmb,pendingOrders,_resetLocks
+  isSportStyle,isRmbSellable,rmbEnabled,isPending,orderState,lockCoin,unlockCoin,
+  hasPermanent,isOwned,recordVerifiedPurchase,reconcilePending,buyRmb,pendingOrders,loadOrders,_resetLocks
  }
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=IapCatalog;

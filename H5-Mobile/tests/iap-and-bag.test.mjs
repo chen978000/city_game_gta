@@ -4,9 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const IapCatalog = require(path.join(root, 'src/online/iap-catalog.js'));
 
@@ -195,7 +196,7 @@ test('h5-rewards issues 60s trials, reads legacy 180s without stacking, ignores 
       addEventListener() {},
       park233: { getAccount: () => ({ uid: '42' }) },
       MetaH5Ad: {
-        isAdSupport: (_t, cb) => cb({ code: 0, data: 1 }),
+        isAdSupport: (_t, cb) => cb({ code: 0, adType: 1, data: 1 }),
         showAd: (_t, cb) => { lastCb = cb; }
       }
     },
@@ -292,22 +293,23 @@ test('IapCatalog works with park233.getAccount() and strict numeric 0/8/10 codes
     assert.equal(done.reason, 'failed');
     assert.equal(g.unlocked.storm, undefined);
 
-    // String "0": MUST NOT grant
+    // String "0": MUST NOT grant and MUST keep pending unknown order blocking retries
     payResp = { code: '0' };
     done = null;
     IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
     await new Promise(r => setImmediate(r));
     assert.equal(done.reason, 'unknown');
     assert.equal(g.unlocked.storm, undefined);
+    assert.equal(IapCatalog.buyRmb('weapon', 'storm').reason, 'pending');
 
-    // Numeric 0: grants and persists
+    // Numeric 0 on another item: grants and persists
     payResp = 0;
     done = null;
-    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    IapCatalog.buyRmb('weapon', 'rail', r => { done = r; });
     await new Promise(r => setImmediate(r));
     assert.equal(done.ok, true);
     assert.equal(done.newlyGranted, true);
-    assert.equal(IapCatalog.hasPermanent(g, 'weapon', 'storm'), true);
+    assert.equal(IapCatalog.hasPermanent(g, 'weapon', 'rail'), true);
     assert.equal(IapCatalog.isRmbSellable('weapon', 'pulse'), false);
     assert.equal(IapCatalog.buyRmb('weapon', 'pulse').reason, 'blocked');
   } finally {
@@ -371,6 +373,7 @@ test('UI sources keep 1-minute ad trials and 233 IAP prices visible while lockin
     assert.match(src, /试用 1 分钟/, `${file} must keep 1-minute trial copy visible`);
     assert.match(src, /233 内购/, `${file} must display locked 233 IAP badge outside logged-in 233`);
     assert.match(src, /rmbEnabled\(\)/, `${file} must gate live checkout to rmbEnabled()`);
+    assert.match(src, /订单待核验/, `${file} must distinguish durable pending orders from active checkout`);
   }
   const market = read('src/online/market.js');
   assert.match(market, /iapTag/);
@@ -378,4 +381,222 @@ test('UI sources keep 1-minute ad trials and 233 IAP prices visible while lockin
   assert.match(build, /mta-h5-api\.js/);
   assert.match(build, /tools\/h5-iap\.js/);
 });
+
+test('P0 regressions: durable orders, persist rollback/reconcile, and account switch protection', async () => {
+  const origWindow = globalThis.window;
+  const origGuard = globalThis.guard;
+  const origOnline = globalThis.Online;
+  const origPersist = globalThis.persistCareer;
+  try {
+    const orderStore = new Map();
+    const makeSaves = () => ({
+      owner: () => currentOwner,
+      readOrders: owner => JSON.parse(orderStore.get(owner) || '[]'),
+      writeOrders: (owner, list) => { orderStore.set(owner, JSON.stringify(list)); return true; }
+    });
+    let currentUid = '101';
+    let currentOwner = 'user:101';
+    let persistOk = false;
+    let payResp = 0;
+
+    const g1 = { profileOwner: 'user:101', cityGarage: {}, unlocked: {}, leases: {}, iapOwned: {}, emberPact: false };
+    globalThis.guard = g1;
+    globalThis.Online = { persistCareer: () => persistOk, storyEvent: () => {} };
+    globalThis.persistCareer = () => { throw new Error('should prefer Online.persistCareer'); };
+    globalThis.window = {
+      park233: { getAccount: () => ({ uid: currentUid, signedIn: true }), pay: async () => payResp },
+      citySaves: makeSaves()
+    };
+
+    // 1. persistCareer failure rolls back entitlement and keeps durable persist_failed order
+    IapCatalog._resetLocks();
+    let done = null;
+    IapCatalog.buyRmb('dispatch', 'dragon', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.ok, false);
+    assert.equal(done.reason, 'persist_failed');
+    assert.equal(g1.emberPact, false);
+    assert.equal(g1.iapOwned.mount_dragon, undefined);
+    assert.equal(IapCatalog.orderState('mount_dragon', 'user:101'), 'persist_failed');
+
+    // Simulate reload: _resetLocks() clears RAM, durable order still blocks re-pay
+    IapCatalog._resetLocks();
+    assert.equal(IapCatalog.isPending('mount_dragon', 'user:101'), true);
+    assert.equal(IapCatalog.buyRmb('dispatch', 'dragon').reason, 'pending');
+
+    // reconcilePending retries persist_failed once when storage recovers
+    persistOk = true;
+    assert.equal(IapCatalog.reconcilePending(g1), true);
+    assert.equal(g1.emberPact, true);
+    assert.equal(IapCatalog.orderState('mount_dragon', 'user:101'), null);
+
+    // 2. String "0" and number 9 leave durable unknown order blocking re-payment across reloads
+    payResp = { code: '0' };
+    done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.reason, 'unknown');
+    assert.equal(g1.unlocked.storm, undefined);
+    IapCatalog._resetLocks();
+    assert.equal(IapCatalog.orderState('gun_storm', 'user:101'), 'unknown');
+    assert.equal(IapCatalog.buyRmb('weapon', 'storm').reason, 'pending');
+
+    // Clear unknown order manually, test code 9 also stays unknown
+    orderStore.delete('user:101');
+    payResp = 9;
+    done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.reason, 'unknown');
+    assert.equal(IapCatalog.orderState('gun_storm', 'user:101'), 'unknown');
+
+    // Explicit 8/10 removes pending order so player can retry
+    orderStore.delete('user:101');
+    payResp = 10;
+    done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.reason, 'cancelled');
+    assert.equal(IapCatalog.orderState('gun_storm', 'user:101'), null);
+
+    // 3. Account switch mid-payment must never grant to the new player's guard
+    let resolvePay;
+    const g2 = { profileOwner: 'user:202', cityGarage: {}, unlocked: {}, leases: {}, iapOwned: {}, emberPact: false };
+    globalThis.window.park233.pay = () => new Promise(r => { resolvePay = r; });
+    done = null;
+    IapCatalog.buyRmb('weapon', 'storm', r => { done = r; });
+    // Switch account before payment resolves
+    currentUid = '202';
+    currentOwner = 'user:202';
+    globalThis.guard = g2;
+    resolvePay(0);
+    await new Promise(r => setImmediate(r));
+    assert.equal(done.ok, false);
+    assert.equal(done.reason, 'account_mismatch');
+    assert.equal(g2.unlocked.storm, undefined);
+    assert.equal(g1.unlocked.storm, undefined);
+    assert.equal(IapCatalog.orderState('gun_storm', 'user:101'), 'persist_failed');
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.guard = origGuard;
+    globalThis.Online = origOnline;
+    globalThis.persistCareer = origPersist;
+    IapCatalog._resetLocks();
+  }
+});
+
+test('P0/P1 regressions: h5-iap account switch, parkIap ready=false, bag-full precheck, motor prepare/free delivery, trial promotion, adType check', async () => {
+  // 1. h5-iap.js clears cached account on park233-account event and blocks UID mismatch
+  const iapSrc = read('tools/h5-iap.js').replace('/*@platform-config*/null', JSON.stringify({ appKey: 'ak', cpId: 'cp' }));
+  let parkUid = 'u1';
+  let loginCalls = 0;
+  let payCalls = 0;
+  const listeners = new Map();
+  const ctx = {
+    window: {
+      addEventListener: (ev, fn) => listeners.set(ev, fn),
+      park233: { getAccount: () => ({ uid: parkUid }) },
+      H5MetaApi: {
+        init: async () => {},
+        login: async () => { loginCalls++; return { uid: parkUid, userName: 'P' + parkUid }; },
+        pay: async () => { payCalls++; return { code: 0 }; }
+      }
+    },
+    crypto: { getRandomValues: arr => { arr.fill(0xcd); return arr; } },
+    setInterval,
+    clearInterval,
+    Date,
+    Promise,
+    console
+  };
+  vm.runInNewContext(iapSrc, ctx);
+  await ctx.window.parkIap.readyPromise;
+  assert.equal((await ctx.window.parkIap.ensureLogin()).uid, 'u1');
+  assert.equal(loginCalls, 1);
+
+  // Switch UID via park233-account event
+  parkUid = 'u2';
+  listeners.get('park233-account')?.();
+  assert.equal(ctx.window.parkIap.getAccount(), null);
+  const mismatchPay = await ctx.window.parkIap.pay({
+    productCode: 'car_2',
+    productName: '保时捷 911 Turbo S',
+    price: 600,
+    cpOrderId: 'p233_fixed_1',
+    expectedUid: 'u1'
+  });
+  assert.equal(mismatchPay.code, -1);
+  assert.equal(mismatchPay.reason, 'account_mismatch');
+  assert.equal(payCalls, 0);
+
+  // 2. parkIap present with ready=false must NOT fall back to park233.pay
+  const origWindow = globalThis.window;
+  const origGuard = globalThis.guard;
+  const origPack = globalThis.Pack;
+  const origWeaponCell = globalThis.weaponCell;
+  try {
+    const orderStore = new Map();
+    const g = { profileOwner: 'user:5', cityGarage: {}, unlocked: {}, leases: {}, iapOwned: {}, emberPact: false };
+    globalThis.guard = g;
+    globalThis.window = {
+      park233: { getAccount: () => ({ uid: '5', signedIn: true }), pay: async () => 0 },
+      parkIap: { ready: false, pay: async () => 0 },
+      citySaves: {
+        owner: () => 'user:5',
+        readOrders: o => JSON.parse(orderStore.get(o) || '[]'),
+        writeOrders: (o, l) => { orderStore.set(o, JSON.stringify(l)); return true; }
+      }
+    };
+    IapCatalog._resetLocks();
+    assert.equal(IapCatalog.rmbEnabled(), false);
+    assert.equal(IapCatalog.buyRmb('vehicle', 2).reason, 'disabled');
+    assert.equal(orderStore.size, 0);
+
+    // 3. Bag-full weapon precheck blocks checkout without creating any order
+    globalThis.window.parkIap = { ready: true, getAccount: () => ({ uid: '5' }), pay: async () => 0 };
+    globalThis.Pack = { canGain: () => false };
+    globalThis.weaponCell = k => k === 'nova' ? 'slot-2' : 'path-' + k;
+    assert.equal(IapCatalog.buyRmb('weapon', 'storm').reason, 'bag_full');
+    assert.equal(orderStore.size, 0);
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.guard = origGuard;
+    globalThis.Pack = origPack;
+    globalThis.weaponCell = origWeaponCell;
+    IapCatalog._resetLocks();
+  }
+
+  // 4. Static checks for P1-1, P1-2, P1-3
+  assert.match(read('src/screens.js'), /MotorNet\.prepare\(\)/);
+  assert.doesNotMatch(read('src/screens.js'), /Solo\.prepare\(\)/);
+  assert.match(read('src/motorNet.js'), /prepare:Solo\.prepare/);
+  assert.match(read('src/motorNet.js'), /promoteDemo:Solo\.promoteDemo/);
+  assert.match(read('src/online/motor-solo.js'), /pendingDelivery/);
+  assert.match(read('src/online/motor-solo.js'), /promoteDemo\(style\)/);
+  assert.match(read('src/online/motor-phone.js'), /pendingDelivery/);
+  assert.match(read('src/fleet.js'), /function clearDispatchTrial/);
+  assert.match(read('src/fleet.js'), /dispatchOwned\(guard\|\|libre,idx\)/);
+
+  // 5. h5-rewards rejects wrong adType in isAdSupport callback
+  const rewardCtx = {
+    window: {
+      addEventListener() {},
+      park233: { getAccount: () => ({ uid: '42' }) },
+      MetaH5Ad: {
+        isAdSupport: (_t, cb) => cb({ code: 0, adType: 2, data: 1 }),
+        showAd: () => {}
+      }
+    },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    document: { head: { appendChild: el => el.onload?.() }, createElement: () => ({}) },
+    crypto: { getRandomValues: arr => arr },
+    Date,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    console
+  };
+  vm.runInNewContext(read('tools/h5-rewards.js'), rewardCtx);
+  assert.equal(rewardCtx.window.parkRewards.ready, false);
+});
+
 

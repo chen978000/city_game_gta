@@ -466,7 +466,8 @@ const FieldNet=(()=>{
      const ads=window.parkRewards;
      const iapSku=typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('weapon',k)?IapCatalog.weapon(k):null;
      const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
-     const rmb=iapSku?(rmbOn?btn('rmb-'+k,IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买',false,IapCatalog.isPending(iapSku.productCode)):
+     const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
+     const rmb=iapSku?(rmbOn?btn('rmb-'+k,pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku.yuan+' 元购买',false,!!pState):
        '<button type="button" class="onBtn rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>'):'';
      return costButton('gun-'+k,cost)+rmb+(owns(k)?selectBtn(k):ads?.ready?
        btn('trial-'+k,'观看激励视频，试用 1 分钟',false,ads.busy):

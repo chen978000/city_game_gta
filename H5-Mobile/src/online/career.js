@@ -11,6 +11,7 @@ function cityStats(g){
 function persistCareer(){
  const g=guard,api=window.citySaves;
  if(!api||!g||g!==currentCareer||me||inArena||!g.profileOwner||g.badSave)return false;
+ if(typeof api.owner==='function'&&g.profileOwner!==api.owner())return false;
  try{
    const normal=g.rushMode&&reserve?.g||g;
    const weapons=Object.fromEntries(Object.entries(g.unlocked).filter(([k])=>Object.hasOwn(soloGuns,k)&&!g.leases?.[k]));
@@ -76,6 +77,7 @@ function attachCareer(g){
    if(typeof p.boost==='boolean')soloBoostChoice=p.boost;
    $('quickCity').classList.toggle('folded',!!p.fold);quickStamp='';
    StreetTrophy.restore(data.achievements||[]);syncTitles(g);Pack.refresh(g);
+   if(typeof IapCatalog!=='undefined'&&IapCatalog.reconcilePending?.(g))healed=true;
    if(healed)saveSoon()
  }catch{g.badSave=true;saveWarning()}
 }

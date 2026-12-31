@@ -8,6 +8,7 @@
   var CONFIG = /*@platform-config*/null;
   var initialized = false;
   var account = null;
+  var authEpoch = 0;
   var loginPromise = null;
   var readyPromise = null;
 
@@ -26,6 +27,23 @@
 
   function extractCode(result) {
     return typeof result === 'number' ? result : result && result.code;
+  }
+
+  function clearAccount() {
+    authEpoch++;
+    account = null;
+    loginPromise = null;
+  }
+
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('park233-account', function (ev) {
+      var detail = ev && ev.detail;
+      var nextUid = detail && detail.signedIn && detail.uid != null ? String(detail.uid) : null;
+      var curUid = account && account.uid != null ? String(account.uid) : null;
+      if (!nextUid || (curUid && nextUid !== curUid)) {
+        clearAccount();
+      }
+    });
   }
 
   function waitForSdk(timeoutMs) {
@@ -63,12 +81,17 @@
   }
 
   function ensureLogin() {
+    var dsAcct = window.park233 && typeof window.park233.getAccount === 'function' ? window.park233.getAccount() : null;
+    if (account && dsAcct && (!dsAcct.signedIn || dsAcct.uid == null || String(dsAcct.uid) !== String(account.uid))) {
+      clearAccount();
+    }
     if (account && account.uid != null) return Promise.resolve(Object.assign({}, account));
     if (loginPromise) return loginPromise;
-    loginPromise = initSdk().then(function (ok) {
+    var epoch = authEpoch;
+    var p = initSdk().then(function (ok) {
       if (!ok || !window.H5MetaApi || typeof window.H5MetaApi.login !== 'function') return null;
       return Promise.resolve(window.H5MetaApi.login()).then(function (info) {
-        if (!info || info.uid == null) return null;
+        if (epoch !== authEpoch || !info || info.uid == null) return null;
         account = {
           uid: String(info.uid),
           signedIn: true,
@@ -80,10 +103,11 @@
         return null;
       });
     }).then(function (res) {
-      loginPromise = null;
+      if (epoch === authEpoch) loginPromise = null;
       return res;
     });
-    return loginPromise;
+    loginPromise = p;
+    return p;
   }
 
   function pay(opts) {
@@ -95,10 +119,11 @@
     if (!o.productCode || !o.productName || !Number.isInteger(price) || price <= 0) {
       return Promise.resolve({ code: -1, reason: 'invalid_pay_info' });
     }
-    var cpOrderId = o.cpOrderId || ('p233_' + Date.now() + '_' + randomHex(8));
+    var cpOrderId = String(o.cpOrderId || ('p233_' + Date.now() + '_' + randomHex(8)));
     var cpExtra = String(o.cpExtra || '').slice(0, 128);
+    var expectedUid = o.expectedUid != null ? String(o.expectedUid) : (o.uid != null && o.uid !== '' ? String(o.uid) : null);
     var payInfo = {
-      cpOrderId: String(cpOrderId),
+      cpOrderId: cpOrderId,
       productCode: String(o.productCode),
       productName: String(o.productName),
       price: price,
@@ -106,6 +131,9 @@
     };
     return ensureLogin().then(function (acct) {
       if (!acct || acct.uid == null) return { code: -1, reason: 'not_logged_in', orderId: payInfo.cpOrderId };
+      if (expectedUid && String(acct.uid) !== expectedUid) {
+        return { code: -1, reason: 'account_mismatch', orderId: payInfo.cpOrderId };
+      }
       return Promise.resolve(window.H5MetaApi.pay(payInfo)).then(function (result) {
         var code = extractCode(result);
         if (typeof code !== 'number' || (code !== 0 && code !== 8 && code !== 10)) {
@@ -123,6 +151,7 @@
     get signedIn() { return !!(account && account.uid != null); },
     readyPromise: initSdk(),
     getAccount: function () { return account ? Object.assign({}, account) : null; },
+    clearAccount: clearAccount,
     ensureLogin: ensureLogin,
     pay: pay
   };

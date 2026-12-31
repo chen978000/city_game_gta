@@ -58,3 +58,16 @@ body.quickMode #battle #rest #nextWave{position:fixed!important;inset:48px 10px 
 .rmbBtn.rmbLocked{background:linear-gradient(135deg,#523b2c,#3b2e2a)!important;color:#ffd8b0!important;border:1px dashed #ffb57388!important;cursor:not-allowed;opacity:.92}
 .cityMarket .shopGrid .iapTag{font-style:normal;font-size:.72em;line-height:1.1;color:#ffd6a0;background:#ff7a1f33;border:1px solid #ff9c4266;border-radius:5px;padding:1px 6px}
 .fleetBox .rmbBtn{margin:-2px 0 4px;padding:7px 12px;font-size:12px;justify-self:end;width:auto}
+@media(max-height:440px){
+ #sheet .cityMarket{gap:6px 8px;padding:8px 10px;font-size:clamp(11px,1.45vw,14px);line-height:1.22}
+ #sheet .cityMarket header>button{padding:.25em .65em;min-height:30px;font-size:1.05em}
+ #sheet .cityMarket nav button{padding:.52em 0;font-size:1em;min-height:30px}
+ #sheet .cityMarket .marketTabs button{padding:.28em .45em;min-height:28px}
+ .cityMarket aside{padding:.45em .55em;gap:.35em}
+ .cityMarket .showcase{flex:0 1 64px;min-height:36px;padding:.25em}
+ .cityMarket h3{font-size:1.04em}
+ .cityMarket .meters{gap:.22em .65em;font-size:.82em}
+ .cityMarket p{font-size:.82em;line-height:1.24}
+ .cityMarket footer{gap:4px}
+ #sheet .cityMarket footer button{font-size:.8em;line-height:1.18;padding:.34em .45em;min-height:28px}
+}

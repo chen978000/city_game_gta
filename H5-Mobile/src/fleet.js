@@ -126,6 +126,18 @@ function trackDispatchDemo(c){
  if(c?.demoUntil&&c.demoKey!==undefined&&c.demoKey!==null)dispatchDemos.add(c)
 }
 function clearDispatchDemos(){dispatchDemos.clear()}
+function clearDispatchTrial(keyOrIndex){
+ const key=typeof keyOrIndex==='number'?dispatchKey(keyOrIndex):String(keyOrIndex);
+ if(key===null||key==='null')return false;
+ let cleared=false;
+ for(const c of [...dispatchDemos]){
+  if(String(c.demoKey)===String(key)){
+   delete c.demoUntil;delete c.demoKey;c.invOrigin='iap';
+   dispatchDemos.delete(c);cleared=true
+  }
+ }
+ return cleared
+}
 function collectDispatchDemo(c){
  dispatchDemos.delete(c);
  if(vehicle===c)returnRig(false,true);
@@ -140,8 +152,13 @@ function collectDispatchDemo(c){
 function reclaimDispatchDemos(){
  if(!dispatchDemos.size)return;
  for(const c of [...dispatchDemos]){
-   const live=window.parkRewards?.until('vehicle',c.demoKey)||0;
-   if(c.dead||c.demoUntil!==live)collectDispatchDemo(c)
+  const idx=dispatchKeys.indexOf(c.demoKey);
+  if(idx>=0&&dispatchOwned(guard||libre,idx)){
+   delete c.demoUntil;delete c.demoKey;c.invOrigin='iap';
+   dispatchDemos.delete(c);continue
+  }
+  const live=window.parkRewards?.until('vehicle',c.demoKey)||0;
+  if(c.dead||c.demoUntil!==live)collectDispatchDemo(c)
  }
 }
 function dispatchAdTrial(index,btn,redraw){

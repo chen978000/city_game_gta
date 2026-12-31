@@ -14,8 +14,14 @@ const Solo=(()=>{
    const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);
    temporary.delete(c);demos.delete(style)
  }
+ function promoteDemo(style){
+   const c=demos.get(style);
+   if(!c)return false;
+   delete c.demoUntil;demos.delete(style);return true
+ }
  function reclaimDemos(){
    for(const [style,c] of demos){
+     if(garage[style]){promoteDemo(style);continue}
      if(c.demoUntil!==window.parkRewards?.until('vehicle',style)){
        collectDemo(style);note('载具试用已结束')
      }
@@ -154,7 +160,8 @@ const Solo=(()=>{
      Tyres.reset(c,true);return c
    }
    retire();
-   const data={...garage[style],style,id:'solo-'+(++serial),owner:customer.id,people:[]};
+   const color=garage[style]?.color??spec.color;
+   const data={...garage[style],color,style,id:'solo-'+(++serial),owner:customer.id,people:[]};
    const c=addCar(q.x,q.z,q.a,data.color,style,false,false);
    c.y=q.y||0;c.motorEnergy=data.fuel;c.motorElectric=spec.power==='ev';
    c.tuneRevision=data.revision||0;c.lastTaken=sim;
@@ -168,12 +175,17 @@ const Solo=(()=>{
    const buy=kind==='buy',row=garage[s.style];
    if(buy?!s.price||row:!row?.hp)return fail('车辆不可用，请检查车库和车况');
    if(![m.x,m.y,m.z,m.a].every(Number.isFinite)||blip(m,player)>14)return fail('送车地址已变化');
-   const price=buy?s.price:s.delivery;
+   const freeFirst=!buy&&!!row?.pendingDelivery;
+   const price=buy?s.price:(freeFirst?0:s.delivery);
    if(buy&&typeof IapCatalog!=='undefined'&&!IapCatalog.lockCoin('vehicle',s.style))return fail('该商品正在处理中，请勿重复提交');
    try{
-    if(!pay(price,buy?'单人购车':'单人送车'))return poor();
+    if(!pay(price,buy?'单人购车':freeFirst?'首次免费送车':'单人送车'))return poor();
     if(buy)window.parkRewards?.clear?.('vehicle',s.style);
-    collectDemo(s.style);deliver(s.style,m,buy);if(buy)Online.storyEvent('car');ok('车辆已送达 · '+titleOf(s)+' · '+price.toLocaleString('zh-CN')+' 金币')
+    collectDemo(s.style);
+    const car=deliver(s.style,m,buy);
+    if(car&&freeFirst&&garage[s.style]){delete garage[s.style].pendingDelivery;Online.saveSoon?.()}
+    if(buy)Online.storyEvent('car');
+    ok('车辆已送达 · '+titleOf(s)+' · '+(freeFirst?'首次送车免费':price.toLocaleString('zh-CN')+' 金币'))
    }finally{
     if(buy&&typeof IapCatalog!=='undefined')IapCatalog.unlockCoin('vehicle',s.style)
    }
@@ -374,7 +386,7 @@ const Solo=(()=>{
    const c=deliver(16,q,!garage[16]);
    c.foodBox=true;return true
  }
- return {demo,clock,busy,current,byId,booked,tick,prepare,reset,send,washes,riderBike,occupied,
+ return {demo,promoteDemo,clock,busy,current,byId,booked,tick,prepare,reset,send,washes,riderBike,occupied,
    fare:length=>book.fare(0,length),
    parked:()=>owned&&stopped(owned)&&owned.c!==vehicle?owned:null}
 })();

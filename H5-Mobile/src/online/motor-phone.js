@@ -244,19 +244,23 @@
    const s=catalog.get(style),record=garage[style];
    if(orbOwned.has(style))return page('我的载具',banner({...s,color:record?.color??s.color})+
      tip(orbStoredText()),()=>{});
-   const price=record?s.delivery:s.price;
+   const freeDelivery=!!(record&&record.pendingDelivery);
+   const price=record?(freeDelivery?0:s.delivery):s.price;
    const air=!!s.flight;
    let html=banner(record?{...s,color:activeRecord(style).color??s.color}:s)+card(account()+(record?status(s,activeRecord(style)):'')+
-     item(record?air?'召唤费':'送车费':'购入价',quote(price))+(record?'':item(air?'首次召唤':'首次送车','已包含'))+
+     item(record?(freeDelivery?(air?'首次召唤':'首次送车'):(air?'召唤费':'送车费')):'购入价',freeDelivery?'免费（购入已含）':quote(price))+
+     (record?'':item(air?'首次召唤':'首次送车','已包含'))+
      '<div data-order-balance>'+orderBalance(price)+'</div>');
    if(air)html+=tip(({heli:'垂直起飞，松开前进键可悬停。',jet:'向前滑跑起飞，也可直接按上升键跃升。',dragon:'振翅升空，向前俯冲可滑翔。'})[s.flight]+'需在开阔处召唤，仅限本人使用。');
    if(blocked())html+=tip(air?'请先下车，再到户外空地召唤。':'请下车并站在路边接车。');
    const iapSku=!Online.active&&!record&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('vehicle',style)?IapCatalog.vehicle(style):null;
    const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
-   const pendingRmb=rmbOn&&IapCatalog.isPending(iapSku.productCode);
+   const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
+   const pendingRmb=!!pState;
+   const rmbText=pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku?.yuan+' 元购买';
    html+=btn('order',air?(record?'确认召唤':'确认购买并召唤'):(record?'确认送车':'确认购买并送车'),true,style,pendingRmb||blocked()||!!record&&!record.hp,price);
    if(iapSku){
-     html+=rmbOn?btn('rmb',pendingRmb?'支付处理中…':iapSku.yuan+' 元购买',false,style,pendingRmb):
+     html+=rmbOn?btn('rmb',rmbText,false,style,pendingRmb):
        '<button class="onBtn mn-btn rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>';
    }
    const ads=window.parkRewards,trial=!Online.active&&!record&&s.price&&ads?.until('vehicle',style);
@@ -314,7 +318,7 @@
        continue
      }
      html+=card('<div class="mn-preview">'+artwork({...s,color:o.color??s.color})+carName(s)+'</div>'+
-       status(s,o)+'<div class="mn-two">'+btn('inspect',(s.flight?'召唤 ':'呼叫送车 ')+quote(s.delivery),true,s.style)+btn('rates',s.flight?'养护':'送修 / 补能',false,s.style)+'</div>'+
+       status(s,o)+'<div class="mn-two">'+btn('inspect',o.pendingDelivery?(s.flight?'首次召唤（免费）':'首次送车（免费）'):(s.flight?'召唤 ':'呼叫送车 ')+quote(s.delivery),true,s.style)+btn('rates',s.flight?'养护':'送修 / 补能',false,s.style)+'</div>'+
        (s.flight||s.fixedSpec?'':btn('workshop',o.mods&&Object.keys(o.mods).length?'改装 · 已安装 '+Object.keys(o.mods).length+' 项':'改装',false,s.style)))
    }
    if(!n)html+=card('<strong>车库还没有车</strong>'+tip('先在街上接管车辆也能出发。攒够 '+money(699)+'，就可以拥有第一辆单车。'));

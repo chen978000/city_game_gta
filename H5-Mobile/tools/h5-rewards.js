@@ -65,7 +65,7 @@
  const script=document.createElement('script');
  script.async=true;script.src='https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js';
  script.onload=()=>{
-   try{window.MetaH5Ad.isAdSupport(video,r=>{ready=r?.code===0&&r.data===1&&typeof window.MetaH5Ad.showAd==='function'})}
+   try{window.MetaH5Ad.isAdSupport(video,r=>{ready=r?.code===0&&r.adType===video&&r.data===1&&typeof window.MetaH5Ad.showAd==='function'})}
    catch{ready=false}
  };
  document.head.appendChild(script)

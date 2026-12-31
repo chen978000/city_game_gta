@@ -90,8 +90,10 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
    const iapKind=car?'vehicle':kind==='gun'?'weapon':'';
    const iapSku=iapKind&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable(iapKind,a.id)?(car?IapCatalog.vehicle(a.id):IapCatalog.weapon(a.id)):null;
    const rmbOn=!!(iapSku&&!a.owned&&IapCatalog.rmbEnabled());
-   const pending=rmbOn&&IapCatalog.isPending(iapSku.productCode);
-   const rmbBtn=iapSku&&!a.owned?(rmbOn?'<button data-rmb class="rmbBtn" '+(pending?'disabled':'')+'>'+(pending?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':
+   const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
+   const pending=!!pState;
+   const rmbText=pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku?.yuan+' 元购买';
+   const rmbBtn=iapSku&&!a.owned?(rmbOn?'<button data-rmb class="rmbBtn" '+(pending?'disabled':'')+'>'+rmbText+'</button>':
      '<button data-rmb class="rmbBtn rmbLocked" disabled title="请在 233 乐园登录后使用人民币购买">'+iapSku.yuan+' 元 · 233 内购</button>'):'';
    const buy=car?(a.owned?'查看车库':'购车与试驾'):a.owned?(equipped?'已装备':'立即装备'):a.full?'无需补充':poor?'还差 '+fmt(a.price-u.cash)+' 金币':confirm?'确认购买 · '+fmt(a.price)+' 金币':fmt(a.price)+' 金币购买';
    const trialLeft=car&&a.trial?max(1,ceil((a.trial-Date.now())/1000)):0;

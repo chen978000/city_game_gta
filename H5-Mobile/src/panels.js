@@ -134,7 +134,8 @@ function openFleet(){
   const grade=van?ItemGrade.vehicle(35):ItemGrade.ride(i===0?4:i+14);
   const dKey=dispatchKey(index),iapSku=!owned&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('dispatch',dKey)?IapCatalog.dispatch(dKey):null;
   const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
-  const rmbBtn=iapSku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(IapCatalog.isPending(iapSku.productCode)?'disabled':'')+'>'+(IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':
+  const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
+  const rmbBtn=iapSku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku.yuan+' 元购买')+'</button>':
     '<button class="rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>'):'';
   html+='<button class="ride" data-grade="'+grade+'" data-go="ride'+index+'" '+(disabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'+rmbBtn
  }
