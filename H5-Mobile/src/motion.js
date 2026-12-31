@@ -3,7 +3,7 @@ const pressed=new Set(),pad={x:0,y:0},isDown=(...keys)=>keys.some(k=>pressed.has
 const inputX=()=>padActive?Controller.drive.x:clamp((isDown('KeyD')||vehicle&&isDown('ArrowRight')?1:0)-(isDown('KeyA')||vehicle&&isDown('ArrowLeft')?1:0)+pad.x,-1,1);
 const inputY=()=>padActive?Controller.drive.y:touchUI&&isDown('reverse','gas')?(isDown('reverse')?-1:1):clamp((isDown('KeyW','gas')||vehicle&&isDown('ArrowUp')?1:0)-(isDown('KeyS','reverse')||vehicle&&isDown('ArrowDown')?1:0)-pad.y,-1,1);
 const fullThrottle=gas=>gas>=.95||gas>0&&isDown('turbo');
-const carNames=['旅行轿车','海湾出租车','赤焰跑车','港口皮卡'];
+const carNames=['奥迪 RS 6 Avant','海湾出租车','保时捷 911 Turbo S','福特 F-150 猛禽'];
 let jumps=0,lastJump=-10,grace=0,vanish=0,rush=0,notice='',until=0,stun=0,lastHorn=-10;
 const initialAppearance={skin:0xe9a169,palette:0xffae22,pants:0x263a51,hair:0x202530,variant:3};
 function initPlayer(){

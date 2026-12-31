@@ -1,21 +1,34 @@
 // Platform-only bridge. Each item has one durable, non-stacking receipt.
 (()=>{
- const codes={weapon:'weapon_trial_180',vehicle:'vehicle_trial_180'};
+ const codes={weapon:'weapon_trial_60',vehicle:'vehicle_trial_60'};
+ const legacyCodes={weapon:'weapon_trial_180',vehicle:'vehicle_trial_180'};
  const video=1;
  let ready=false,pending=null;
  const owner=()=>window.park233?.getAccount()?.uid==null?'guest':'u:'+window.park233.getAccount().uid;
  const key=(kind,id)=>'park233:reward:'+owner()+':'+codes[kind]+':'+id;
+ const legacyKey=(kind,id)=>'park233:reward:'+owner()+':'+legacyCodes[kind]+':'+id;
  const cache=new Map();
  window.addEventListener('storage',()=>cache.clear());
  function read(k){
    if(!cache.has(k))cache.set(k,JSON.parse(localStorage.getItem(k)||'null'));
    return cache.get(k)
  }
- function until(kind,id){
+ function readActive(k,code,qty,maxMs){
    try{
-     const r=read(key(kind,id));
-     return r?.rewardCode===codes[kind]&&r.quantity===180&&r.until>Date.now()&&r.until<=Date.now()+180000?r.until:0
+     const r=read(k),now=Date.now();
+     return r?.rewardCode===code&&r.quantity===qty&&r.until>now&&r.until<=now+maxMs?r.until:0
    }catch{return 0}
+ }
+ function until(kind,id){
+   if(!Object.hasOwn(codes,kind))return 0;
+   return readActive(key(kind,id),codes[kind],60,60000)||readActive(legacyKey(kind,id),legacyCodes[kind],180,180000)
+ }
+ function clear(kind,id){
+   if(!Object.hasOwn(codes,kind))return;
+   for(const k of [key(kind,id),legacyKey(kind,id)]){
+     try{localStorage.removeItem(k)}catch{}
+     cache.delete(k)
+   }
  }
  function play(kind,id,done){
    if(!ready||pending||!Object.hasOwn(codes,kind)||until(kind,id))return;
@@ -23,7 +36,7 @@
    try{
      const k=key(kind,id);
      read(k);
-     ctx={k,rewardCode:codes[kind],quantity:180,requestId:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}
+     ctx={k,rewardCode:codes[kind],quantity:60,requestId:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}
    }catch{done(false,'存档不可用');return}
    pending=ctx;
    const timer=setTimeout(()=>finish(false,'广告超时'),180000);
@@ -38,16 +51,17 @@
      if(status===0||status===3)return;
      if(status!==4)return finish(false,status===1||status===2?'未完成观看':'广告播放失败');
      try{
-       cache.delete(ctx.k);const old=read(ctx.k);
-       if(ctx.k!==key(kind,id)||old?.requestId===ctx.requestId||old?.until>Date.now()||
-          ctx.quantity!==180||ctx.rewardCode!==codes[kind])throw Error();
+       cache.delete(ctx.k);cache.delete(legacyKey(kind,id));
+       const old=read(ctx.k);
+       if(ctx.k!==key(kind,id)||old?.requestId===ctx.requestId||until(kind,id)||
+          ctx.quantity!==60||ctx.rewardCode!==codes[kind])throw Error();
        localStorage.setItem(ctx.k,JSON.stringify({...ctx,until:Date.now()+ctx.quantity*1000}));cache.delete(ctx.k)
      }catch{console.warn('233 reward not saved');return finish(false,'试用未写入，请检查账号或存储空间')}
-     finish(true,'试用已开始 · 3 分钟')
+     finish(true,'试用已开始 · 1 分钟')
    }
    try{window.MetaH5Ad.showAd(video,callback)}catch{finish(false,'广告不可用')}
  }
- window.parkRewards={get ready(){return ready},get busy(){return !!pending},until,play};
+ window.parkRewards={get ready(){return ready},get busy(){return !!pending},until,clear,play};
  const script=document.createElement('script');
  script.async=true;script.src='https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js';
  script.onload=()=>{

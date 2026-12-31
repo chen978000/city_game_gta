@@ -33,9 +33,10 @@ function placeItem(r,alt=false){
  const g=guard;
  if(alt){magKey();return}
  const a=placeSpot(g,r),k=g.slot;
+ if(!a){cool=.14;return}
  if(a.err){toast(a.hidden?a.err:a.err+' · 换一块空地',1.1);cool=.14;return}
  if(a.kind==='table'){Angling.place(g,a);return}
- const counts=k===8?g.stock:null;
+ const counts=k===7||k===8?g.stock:null;
  if(counts&&!g.rushMode&&!counts[a.id]){openBag(2);return}
  if(a.kind==='plan'){if(!buildSite(a))return}
  else {g.newRide=parkAt(a,g.rushMode?'cheat':'place');g.rideHold=6}

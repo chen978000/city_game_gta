@@ -1,7 +1,8 @@
 // Loadout, city blueprints and loose vehicle keys live only for the current play session.
 const plans=[['皇庭国际中心',43.2,39.6,208.15],['软件园 D4',64.8,72.8,20.625],['麻将桌',1.36,1.36,.84]];
 const parkedRigs=[],deliveries=[],playerSites=[];
-const stockSlots=[0,2,0,1,3,2,2,2,2,0],isPlacing=g=>!!g&&(g.slot===5||g.slot===7||g.slot===8);
+const hasPlan=(g,id=g?.planPick)=>!!g&&(id===2?g.mahjong>0:(id===0||id===1)&&!!g.packCells?.includes(id===1?'plan-1':'slot-5'));
+const stockSlots=[0,2,0,1,3,2,2,2,2,0],isPlacing=g=>!!g&&(g.slot===5&&hasPlan(g)||g.slot===7&&(g.rushMode||g.stock?.[4]>0)||g.slot===8&&(g.rushMode||g.stockPick>=0&&g.stock?.[g.stockPick]>0));
 const rideName=i=>i>=15?rigs[i-14].name:carNames[i];
 const hasNova=g=>weaponReady(g,'nova');
 const nova={name:'裂隙重炮',tier:4,k:'nova',crowns:3,color:0xffb52f,reload:1.02,cap:20};
@@ -19,15 +20,13 @@ function clearPack(){
  if(typeof clearActivities==='function')clearActivities()
 }
 function startPack(g){
- Object.assign(g,{stock:Array(18).fill(0),firstAid:2,stockPick:16,rot:0,trial:0,
+ Object.assign(g,{stock:Array(18).fill(0),firstAid:2,stockPick:-1,rot:0,trial:0,
   novaTime:0,trialGuide:false,switchGuide:false,slot:0,orbMode:true,placeHint:'',newsTime:0,placements:0,bagTab:0,paid:[],fireCount:0});
- // The jeep is reusable. Supercar and aircraft keys are consumed on placement.
- g.rideRanks=Array(18).fill(0);g.rideRanks[4]=1;
- for(const id of [6,16,17])g.stock[id]=g.rideRanks[id]=1;
+ // Starting bag contains zero vehicles, blueprints or building materials.
+ g.rideRanks=Array(18).fill(0);
  g.kit={rev:0,items:{},wear:{}};g.packCells=Array(40).fill(null);
- g.packCells.splice(0,12,'slot-4',null,null,'slot-1','slot-5','car-4','car-6','car-16','car-17',null,'slot-3','slot-6');
- g.packCells[19]='pact';
- g.packCells[12]='plan-1';g.planPick=0;g.mahjong=0;
+ g.packCells.splice(0,12,'slot-4',null,null,null,null,null,null,null,null,null,'slot-3','slot-6');
+ g.planPick=-1;g.mahjong=0;
  g.packOrder=0;g.packNoticed=new Set(g.packCells.filter(Boolean));
  Secrets.start(g);
  if(g.free)return;
@@ -94,7 +93,10 @@ function beltPick(k,quiet=false,fromPack=false,mode=''){
  if(!g||director||(paused||gate)&&!inside)return;
  if(typeof courtHint==='function'&&shootout){shootout=null;cool=.166;handFire=fireKey=false}
  if(k===9){openBag();return}
- if(k===5&&g.planPick===2&&!g.mahjong)g.planPick=0;
+ if(k===5){
+   if(g.planPick===2&&!g.mahjong)g.planPick=hasPlan(g,0)?0:hasPlan(g,1)?1:-1;
+   if(!hasPlan(g,g.planPick))return
+ }
  if(!mode&&!inside&&freeCursor&&!touchUI)playMouse();
  if(k===6){
    if(AutoEquip.held(g)!=='slot-6')AutoEquip.cancel();
@@ -109,7 +111,8 @@ function beltPick(k,quiet=false,fromPack=false,mode=''){
     if(playing(g))toast('请在手机装备商店购买重炮。',3);
     syncBelt(g);return
  }
- if(k===8&&g.stock[g.stockPick]<1&&!g.rushMode){
+ if(k===7&&!g.rushMode&&!(g.stock?.[4]>0))return;
+ if(k===8&&(g.stockPick<0||g.stock[g.stockPick]<1&&!g.rushMode)){
     let next=g.stock.findIndex(q=>q>0);
     if(next<0){openBag(2);return}g.stockPick=next
  }
@@ -172,8 +175,8 @@ function toggleRampage(automatic=false){
    if(!reserve)return;
    for(let a of [cars,parkedRigs])for(let j=a.length-1;j>=0;j--)if(a[j].invOrigin==='cheat')a.splice(j,1);
    const q=reserve;guard=q.g;tool=q.tool;race=q.run;
-   guard.teaChips=g.teaChips;guard.kit=g.kit;guard.cityGarage=g.cityGarage;guard.cityHomes=g.cityHomes;guard.unlocked=g.unlocked;guard.leases=g.leases;Pack.refresh(guard);
-   if(guard.slot===0&&!weaponReady(guard,guard.path)||guard.slot===2&&!hasNova(guard))startFists(guard);
+   guard.teaChips=g.teaChips;guard.kit=g.kit;guard.cityGarage=g.cityGarage;guard.cityHomes=g.cityHomes;guard.iapOwned=g.iapOwned;guard.unlocked=g.unlocked;guard.leases=g.leases;Pack.refresh(guard);
+   if(guard.slot===0&&!weaponReady(guard,guard.path)||guard.slot===2&&!hasNova(guard)||isPlacing(guard)===false&&[5,7,8].includes(guard.slot))startFists(guard);
    if(guard.skateboard!==g.skateboard){guard.skateboard=g.skateboard||0;Pack.refresh(guard)}
    for(let i=0;i<pool.length;i++){pool[i].length=0;pool[i].push(...q.scene[i])}
    Object.assign(player,q.pos,{vx:0,vy:0,vz:0,fly:false});

@@ -29,7 +29,7 @@ function initQuest(g){
   Object.assign(g,{phase:'ready',done:0,crowns:0,revives:0,playTime:0,wave:1,stage:0,
     queue:[],quota:0,unlocked:{},earned:[],front:-1,cleared:[],aid:-1,
     engaged:false,lastFight:-20,gem:false,story:0,killBoss:'',wonCycle:false,vehicleWins:0,packIndex:0});
-  g.rides[0]=true;startPack(g);OrbTeam.setup();scheduleChallenge(g);
+  startPack(g);OrbTeam.setup();scheduleChallenge(g);
   if(!g.free){g.shipAt=[0,10,33,62];g.nextRide=1}
 }
 function civilianStreet(){

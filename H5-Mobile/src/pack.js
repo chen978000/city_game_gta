@@ -13,7 +13,10 @@ Object.assign(badges,{
  cruiser:'<path d="M7 29 19 25 30 13h21l11 12 15 4v11H7ZM34 5h15v6H34Z"/><path class="cut" d="M31 19h18l5 7H26Zm6 15h6"/><circle cx="22" cy="41" r="7"/><circle cx="62" cy="41" r="7"/>'
 });
 const OutfitData=/*@gear-catalog*/{};
-const soloGuns={...OutfitData.guns,pulse:[20,260,20,15,200],nova:[0,0,0,0,320000]};
+const soloGuns=Object.fromEntries(Object.entries({...OutfitData.guns,pulse:[20,260,20,15,300],nova:[0,0,0,0,1493000]}).map(([k,v])=>{
+ const p={pulse:300,rapid:4800,fan:12800,bolt:25800,storm:48800,rail:98800,arc:168000,glaze:219900,shell:399600,rift:529800,orbit:962600,nova:1493000}[k];
+ return [k,p!=null&&Array.isArray(v)?[...v.slice(0,4),p,...v.slice(5)]:v]
+}));
 /* @include ui/weapon-trials.js */
 const OutfitTone=Object.fromEntries(Object.entries(OutfitData.catalog).map(([k,v])=>[k,parseInt(v.color.slice(1),16)]));
 const Pack=(()=>{
@@ -56,7 +59,7 @@ const Pack=(()=>{
     for(const k of Object.keys(g.kit.items))add('wear-'+k)
     AutoEquip.reconcile(g)
  }
- const selected=g=>AutoEquip.held(g)||(g.slot===4?activeOrb(g):g.slot===5&&g.planPick?'plan-'+g.planPick:g.slot===0?'path-'+g.path:g.slot===8?'car-'+g.stockPick:g.slot===7?'car-4':'slot-'+g.slot);
+ const selected=g=>AutoEquip.held(g)||(g.slot===4?activeOrb(g):g.slot===5&&hasPlan(g)?'plan-'+g.planPick:g.slot===0?'path-'+g.path:g.slot===8&&g.stockPick>=0?'car-'+g.stockPick:g.slot===7&&g.stock?.[4]>0?'car-4':'slot-'+g.slot);
  function heldStatus(g,id){
     const item=details(g,id);
     const action=id.startsWith('reserve-')?txt('查看','Inspect'):id==='slot-6'||id==='wear-med'||id==='meal-0'?txt('使用','Use'):txt('穿戴','Wear');
@@ -111,7 +114,7 @@ const Pack=(()=>{
         gun.tag+'　·　'+gun.tip,'Lv.'+gun.rank,!!g.unlocked[id]]
     }
     if(kind==='car'){
-       const rank=g.rideRanks?.[i]||1,qty=g.rushMode||i===4?'∞':g.stock[i];
+       const rank=g.rideRanks?.[i]||1,qty=g.rushMode?'∞':g.stock[i]||0;
        const detail=qty?vehicleInfo[i-4]+(rank>1?'　·　耐久 +'+((rank-1)*15)+'%':''):'钥匙已用完，探索街区可补充';
        return [rideGlyph(i),rideName(i),qty,i===4?'#c8f38f':i<10?'#91ecd4':i>=15?'#87d4ff':'#ffc676',detail,'Lv.'+rank,!!qty]
     }
@@ -202,7 +205,7 @@ const Pack=(()=>{
     }
     if(!id){if(!fromBag)openBag();return}
     const [kind,tail]=id.split('-'),n=Number(tail);
-    if(kind==='site'){if(!vehicle&&!playing(g)){if(g.planPick===2)g.planPick=0;closeSheet(true);beltPick(5,true);openAtlas(32)}return}
+    if(kind==='site'){if(!vehicle&&!playing(g)){closeSheet(true);if(hasPlan(g,g.planPick))beltPick(5,true);openAtlas(32)}return}
     const info=details(g,id);
     if(!info?.[6]){
        if(kind==='slot'&&n===2&&!fromBag){beltPick(2);return}
@@ -447,7 +450,7 @@ const Pack=(()=>{
       '<footer>'+footer+'</footer></section>');
     bindGrid(g);
     const target=typeof tab==='string'&&tab.startsWith('wear-')?bag.indexOf(tab):-1;
-    const idx=target>=0?target:tab===1?bag.indexOf(g.planPick===1?'plan-1':'slot-5'):tab===2?bag.indexOf('car-'+g.stockPick):bag.indexOf(selected(g));
+    const idx=target>=0?target:tab===1?(hasPlan(g,1)?bag.indexOf('plan-1'):bag.indexOf('slot-5')):tab===2&&g.stockPick>=0?bag.indexOf('car-'+g.stockPick):bag.indexOf(selected(g));
     showInfo(g,idx<0?0:idx);paint(g);
     if(target>=0){
       const cell=gridCell(target);

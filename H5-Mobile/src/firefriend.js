@@ -8,9 +8,11 @@ const Firefriend=(()=>{
     const can=!active&&(owned||trial>0||adReady&&!ads.busy);
     const hint=owned?(padActive?'召唤到身边 · Y 骑乘 · 按住 RT 喷火':touchUI?'召唤后靠近骑乘 · 按住攻击喷火':'召唤到身边 · 靠近骑乘 · 按住左键喷火'):
       trial?'试用中 · '+(padActive?'召唤后按 Y 骑乘':'召唤后靠近骑乘 · 按住攻击喷火'):
-      adReady?'未拥有 · 观看激励视频可试用 3 分钟':'未拥有 · 仅支持已拥有载具或广告试用';
-    const label=active?(owned?'骑乘中':'试用中'):owned?'召唤 →':trial?'试用召唤 · <span data-trial-cd="4">'+ceil((trial-Date.now())/1000)+'</span>s':adReady?(ads.busy?'视频播放中…':'看广告试用 3分钟'):'未拥有';
-    return '<button class="ride skyPact" data-go="ride4" '+(can?'':'disabled')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>'
+      adReady?'未拥有 · 观看激励视频可试用 1 分钟':'未拥有 · 仅支持已拥有载具或广告试用';
+    const label=active?(owned?'骑乘中':'试用中'):owned?'召唤 →':trial?'试用召唤 · <span data-trial-cd="4">'+ceil((trial-Date.now())/1000)+'</span>s':adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):'未拥有';
+    const sku=!owned&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('dispatch','dragon')?IapCatalog.dispatch('dragon'):null;
+    const rmbBtn=sku&&IapCatalog.rmbEnabled()?'<button class="rmbBtn" data-go="iap-dispatch-dragon" '+(IapCatalog.isPending(sku.productCode)?'disabled':'')+'>'+(IapCatalog.isPending(sku.productCode)?'支付处理中…':sku.yuan+' 元购买')+'</button>':'';
+    return '<button class="ride skyPact" data-go="ride4" '+(can?'':'disabled')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>'+rmbBtn
  }
  function bestSpot(){
     let best=null,cost=Infinity;

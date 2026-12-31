@@ -23,7 +23,7 @@ const rideGlyph=i=>['jeep','car','coupe','jeep','coach','shovel','van','track','
 function slotStatus(g,k){
  if(k===0&&AutoEquip.held(g))return Pack.heldStatus(g,AutoEquip.held(g));
  const a=slotContent(g,k);
- if(a)a[3]=ItemGrade.hud(k===7||k===8?ItemGrade.ride(k===7?4:g.stockPick):ItemGrade.of(a[0]));
+ if(a)a[3]=ItemGrade.hud(k===7||k===8?ItemGrade.ride(k===7?4:g.stockPick<0?4:g.stockPick):ItemGrade.of(a[0]));
  return a
 }
 function slotContent(g,k){
@@ -34,10 +34,10 @@ function slotContent(g,k){
   case 2:return ['nova','裂隙重炮',hasNova(g)?inf:g.trial,'#ffc047',hasNova(g)?'已解锁':g.trial?'试用':'待解锁'];
   case 3:return ['swirl','引力漩涡',inf,'#75eaff','牵引'];
   case 4:return g.orbMode?OrbTeam.status():['fist','拳头',inf,'#ff9a7b','近身'];
-  case 5:return g.planPick===2?['mahjong',plans[2][0],g.mahjong,'#87ffca','摆放']:g.planPick===1?['d4',plans[1][0],inf,'#ffcb69','建造']:['crown',plans[0][0],inf,'#ffdc8a','建造'];
+  case 5:return g.planPick===2?['mahjong',plans[2][0],g.mahjong,'#87ffca','摆放']:g.planPick===1?['d4',plans[1][0],hasPlan(g,1)?inf:0,'#ffcb69','建造']:g.planPick===0?['crown',plans[0][0],hasPlan(g,0)?inf:0,'#ffdc8a','建造']:['blueprint','图纸',0,'#8fa8bc','未拥有'];
   case 6:return ['firstAid','随身急救包',g.rushMode?inf:g.firstAid,'#ff858c','立即使用'];
-  case 7:return ['jeep',rideName(4),inf,'#c8f38f','放置'];
-  case 8:return [rideGlyph(i),rideName(i),g.rushMode?inf:g.stock[i],'#8bceff','钥匙'];
+  case 7:return ['jeep',rideName(4),g.rushMode?inf:g.stock?.[4]||0,'#c8f38f','放置'];
+  case 8:return i<0?['car','载具',0,'#8bceff','未拥有']:[rideGlyph(i),rideName(i),g.rushMode?inf:g.stock[i],'#8bceff','钥匙'];
   case 9:return ['bag','背包','','#ebf3ff','全部']
  }
 }

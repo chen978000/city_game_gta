@@ -1,9 +1,9 @@
 // Ground styles 20 and 21. Indices 17..19 are reserved for boat and aircraft cockpits.
 const Motorbikes=(()=>{
  const specs=[
-   {name:'赤影 · 赛摩',color:0xdc2730,w:.872,d:2.154,h:1.343,axle:1.448,track:.193,r:.326,tyre:.194,
+   {name:'杜卡迪 Panigale V4',color:0xdc2730,w:.872,d:2.154,h:1.343,axle:1.448,track:.193,r:.326,tyre:.194,
     speed:37.8,accel:20.7,steer:1.147,hull:92,mass:.553,smokeX:.161,smokeY:.512,smokeZ:.235,motorbike:true},
-   {name:'铁隼 · 美式巡航',color:0x333d4d,w:.989,d:2.541,h:1.369,axle:1.739,track:.222,r:.348,tyre:.215,
+   {name:'哈雷戴维森 Fat Boy',color:0x333d4d,w:.989,d:2.541,h:1.369,axle:1.739,track:.222,r:.348,tyre:.215,
     speed:30.4,accel:17.2,steer:1.035,hull:119,mass:.762,smokeX:.19,smokeY:.53,smokeZ:.174,motorbike:true}
  ];
  function register(profiles,names){

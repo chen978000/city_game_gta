@@ -169,8 +169,14 @@ const Solo=(()=>{
    if(buy?!s.price||row:!row?.hp)return fail('车辆不可用，请检查车库和车况');
    if(![m.x,m.y,m.z,m.a].every(Number.isFinite)||blip(m,player)>14)return fail('送车地址已变化');
    const price=buy?s.price:s.delivery;
-   if(!pay(price,buy?'单人购车':'单人送车'))return poor();
-   collectDemo(s.style);deliver(s.style,m,buy);if(buy)Online.storyEvent('car');ok('车辆已送达 · '+titleOf(s)+' · ¥'+price)
+   if(buy&&typeof IapCatalog!=='undefined'&&!IapCatalog.lockCoin('vehicle',s.style))return fail('该商品正在处理中，请勿重复提交');
+   try{
+    if(!pay(price,buy?'单人购车':'单人送车'))return poor();
+    if(buy)window.parkRewards?.clear?.('vehicle',s.style);
+    collectDemo(s.style);deliver(s.style,m,buy);if(buy)Online.storyEvent('car');ok('车辆已送达 · '+titleOf(s)+' · '+price.toLocaleString('zh-CN')+' 金币')
+   }finally{
+    if(buy&&typeof IapCatalog!=='undefined')IapCatalog.unlockCoin('vehicle',s.style)
+   }
  }
  function stopped(s,fromMap=false){
    const c=s?.c;
@@ -226,7 +232,7 @@ const Solo=(()=>{
    d.cab={for:customer.id,paid:true,valet:true,site:q.site,escort:q.escort,name:q.name+(q.site===null?'':'改装店'),remaining:q.length};
    d.people=[null,self()];rideInfo.seat=1;trip.start=clock()+520;
    Roadside.observe(d);populate(active);
-   note((q.escort?'您乘电动车随行':'您已坐在副驾驶')+' · 代驾费 ¥'+q.fee)
+   note((q.escort?'您乘电动车随行':'您已坐在副驾驶')+' · 代驾费 '+q.fee.toLocaleString('zh-CN')+' 金币')
  }
  function consume(){
    const {c,data:d,plan:q,route}=trip;
@@ -318,7 +324,7 @@ const Solo=(()=>{
    if(!pay(price,action==='wash'?'自助洗车':'车辆养护'))return poor();
    if(action==='wash'){
      d.wash={...poseOf(s.c),at:clock()};washes.set(d.id,s);
-     return ok('正在洗车 · 已付 ¥'+price)
+     return ok('正在洗车 · 已付 '+price.toLocaleString('zh-CN')+' 金币')
    }
    if(action==='repair'){
      d.hp=100;

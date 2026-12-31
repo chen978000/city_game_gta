@@ -15,6 +15,7 @@ function persistCareer(){
    const normal=g.rushMode&&reserve?.g||g;
    const weapons=Object.fromEntries(Object.entries(g.unlocked).filter(([k])=>Object.hasOwn(soloGuns,k)&&!g.leases?.[k]));
    const json=JSON.stringify({version:1,cash:Mahjong.money(g),ledger:g.mainLedger,garage:g.cityGarage,homes:g.cityHomes,
+    iapOwned:g.iapOwned||{},emberPact:!!g.emberPact,
     weapons,kit:g.kit,...(normal.cityStats||cityStats(normal)),
     daily:ensureDaily(g),titles:ensureTitles(g),trophyClaimed:ensureTrophyClaims(g),chests:ensureChests(g),
     ...(typeof Striker!=='undefined'?{striker:Striker.record(g)}:{}),
@@ -42,6 +43,15 @@ function attachCareer(g){
    }
    if(data.version!==1||!Number.isSafeInteger(data.cash)||data.cash<0||!data.ledger||!Array.isArray(data.homes))throw Error();
    g.teaChips=data.cash;g.mainLedger=data.ledger;g.cityGarage=data.garage||{};g.cityHomes=data.homes;
+   g.iapOwned=data.iapOwned&&typeof data.iapOwned==='object'?{...data.iapOwned}:{};
+   g.emberPact=!!(data.emberPact||g.iapOwned.mount_dragon);
+   for(const [code] of Object.entries(g.iapOwned)){
+     const p=typeof IapCatalog!=='undefined'?IapCatalog.byProductCode(code):null;
+     if(!p)continue;
+     if(p.kind==='vehicle'&&!g.cityGarage[p.id])g.cityGarage[p.id]={hp:100,fuel:100,color:null,revision:0,pendingDelivery:true};
+     else if(p.kind==='dispatch'&&p.id==='dragon')g.emberPact=true;
+     else if(p.kind==='weapon'&&!g.unlocked[p.id])g.unlocked[p.id]=p.id==='nova'?1:arsenal[p.id].lo
+   }
    g.daily=restoreDaily(data.daily);
    g.titles=data.titles&&typeof data.titles==='object'?{owned:Array.isArray(data.titles.owned)?data.titles.owned:[],equipped:typeof data.titles.equipped==='string'?data.titles.equipped:''}:{owned:[],equipped:''};
    g.trophyClaimed=Array.isArray(data.trophyClaimed)?data.trophyClaimed.filter(x=>typeof x==='string'):[];
@@ -57,7 +67,7 @@ function attachCareer(g){
    for(const [k,n] of Object.entries(data.weapons||{})){
      if(Object.hasOwn(soloGuns,k)&&Number.isInteger(n)&&n>0)g.unlocked[k]=k==='nova'?1:clamp(n,arsenal[k].lo,arsenal[k].hi)
    }
-   Object.assign(normal,{mainLedger:g.mainLedger,cityGarage:g.cityGarage,cityHomes:g.cityHomes,teaChips:g.teaChips,profileOwner:g.profileOwner,unlocked:g.unlocked,daily:g.daily,titles:g.titles,trophyClaimed:g.trophyClaimed,chests:g.chests,...(g.striker?{striker:g.striker}:{})});
+   Object.assign(normal,{mainLedger:g.mainLedger,cityGarage:g.cityGarage,cityHomes:g.cityHomes,iapOwned:g.iapOwned,emberPact:g.emberPact,teaChips:g.teaChips,profileOwner:g.profileOwner,unlocked:g.unlocked,daily:g.daily,titles:g.titles,trophyClaimed:g.trophyClaimed,chests:g.chests,...(g.striker?{striker:g.striker}:{})});
    const healed=typeof reconcileDailyChestClaim==='function'&&reconcileDailyChestClaim(g);
    const p=data.preferences||{};
    if(Number.isFinite(p.sensitivity))sensitivity=clamp(p.sensitivity,.4,2.1);

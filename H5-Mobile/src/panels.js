@@ -117,7 +117,7 @@ function openFleet(){
  if(Online.active)return MotorNet.open('garage');
  const g=guard||libre,ads=window.parkRewards,adReady=!!ads?.ready;
  clearInterval(fleetTrialTimer);
- let html='<div class="window fleetBox"><div class="eyebrow">FLEET　 /　 天府支援站</div><h2>调度载具</h2><p>仅可调度已拥有载具，其他载具需观看广告试用 3 分钟。受损载具会自动维修。</p><div class="garage">';
+ let html='<div class="window fleetBox"><div class="eyebrow">FLEET　 /　 天府支援站</div><h2>调度载具</h2><p>仅可调度已拥有载具，其他载具需观看广告试用 1 分钟。受损载具会自动维修。</p><div class="garage">';
  let hasTrial=false;
  function offer(i,van=false){
   const index=van?5:i,def=van?{name:carNames[35],hint:'五挡后驱，和越野车共用调度时间'}:rigs[i];
@@ -129,10 +129,12 @@ function openFleet(){
   const state=active?(i===0&&van!==(vehicle.style===35)?'调度中':owned?'驾驶中':'试用中'):
     owned?(rest?ceil(g.ready[i])+'s':'调度 →'):
     trial?(rest?ceil(g.ready[i])+'s':'试用调度 · <span data-trial-cd="'+index+'">'+ceil((trial-Date.now())/1000)+'</span>s'):
-    adReady?(ads.busy?'视频播放中…':'看广告试用 3分钟'):'未拥有';
-  const hint=owned?def.hint:trial?'试用中 · '+def.hint:adReady?'未拥有 · 观看激励视频可试用 3 分钟':'未拥有 · 仅支持已拥有载具或广告试用';
+    adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):'未拥有';
+  const hint=owned?def.hint:trial?'试用中 · '+def.hint:adReady?'未拥有 · 观看激励视频可试用 1 分钟':'未拥有 · 仅支持已拥有载具或广告试用';
   const grade=van?ItemGrade.vehicle(35):ItemGrade.ride(i===0?4:i+14);
-  html+='<button class="ride" data-grade="'+grade+'" data-go="ride'+index+'" '+(disabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'
+  const dKey=dispatchKey(index),iapSku=!owned&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('dispatch',dKey)?IapCatalog.dispatch(dKey):null;
+  const rmbBtn=iapSku&&IapCatalog.rmbEnabled()?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(IapCatalog.isPending(iapSku.productCode)?'disabled':'')+'>'+(IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':'';
+  html+='<button class="ride" data-grade="'+grade+'" data-go="ride'+index+'" '+(disabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'+rmbBtn
  }
  for(let i=0;i<4;i++)offer(i);
  if(guard&&!guard.free){
@@ -140,7 +142,13 @@ function openFleet(){
    html+=Firefriend.card(g)
  }
  offer(0,true);
- openSheet('fleet',html+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 试用按现实时间计时，到期自动收回</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>');
+ const sportRow=[28,2,29,5,6].map(style=>{
+   const sku=typeof IapCatalog!=='undefined'?IapCatalog.vehicle(style):null;
+   const name=sku?.name||carNames[style]||'跑车';
+   const owned=!!g.cityGarage?.[style];
+   return '<button class="ride" data-grade="4" data-go="sport'+style+'"><div class="rideIcon" style="color:'+ItemGrade.hud(4)+'">'+glyph('car')+'</div><div><b style="color:'+ItemGrade.hud(4)+'">'+name+'</b><p>'+(owned?'已入库 · 点击查看或送车':'跑车 · 点击查看详情')+'</p></div><span>'+(owned?'已拥有':'详情 →')+'</span></button>'
+ }).join('');
+ openSheet('fleet',html+'</div><div class="subNote">跑车</div><div class="garage">'+sportRow+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 试用按现实时间计时，到期自动收回</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>');
  if(hasTrial){
    fleetTrialTimer=setInterval(()=>{
      if(gate!=='fleet'||$('sheet').hidden){clearInterval(fleetTrialTimer);return}

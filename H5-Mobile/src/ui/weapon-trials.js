@@ -13,7 +13,7 @@ function reconcileTrials(g){
  g.leases??={};
  let changed=false;
  for(const k of Object.keys(soloGuns)){
-   if(g.unlocked[k]&&!g.leases[k])continue;
+   if(g.unlocked[k]&&!g.leases[k]){ads.clear?.('weapon',k);continue}
    const end=ads.until('weapon',k);
    if(end===g.leases[k]||!end&&!g.leases[k])continue;
    if(end){

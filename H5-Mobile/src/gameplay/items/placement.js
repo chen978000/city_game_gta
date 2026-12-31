@@ -3,8 +3,14 @@ function rideFoot(id){
  return [[2.82,5.71,1.91],[4.31,9.34,3.14],[8.11,8.42,2.37]][id-15]
 }
 function sizeOf(g){
- if(g.slot===5){let id=g.planPick||0;return {id,kind:id===2?'table':'plan',w:plans[id][1],d:plans[id][2],h:plans[id][3],name:plans[id][0]}}
- let id=g.slot===7?4:g.stockPick,[w,d,h]=rideFoot(id);return {id,kind:'ride',w,d,h,name:rideName(id)}
+ if(g.slot===5){
+   const id=g.planPick;
+   if(!hasPlan(g,id))return null;
+   return {id,kind:id===2?'table':'plan',w:plans[id][1],d:plans[id][2],h:plans[id][3],name:plans[id][0]}
+ }
+ const id=g.slot===7?4:g.stockPick;
+ if(id<0||!g.rushMode&&!(g.stock?.[id]>0))return null;
+ const [w,d,h]=rideFoot(id);return {id,kind:'ride',w,d,h,name:rideName(id)}
 }
 function foundationHeight(x,z){
  const h=terrainDeck(x,z);
@@ -57,7 +63,7 @@ function placementRay(g){
     const d=-origin.y/dir.y;
     if(d<camera.far)return {d,o:{type:'pave'},p:origin.clone().addScaledVector(dir,d)}
  }
- const ray=scanRay(origin,dir,camera.far,false,true,g.slot===5&&!g.planPick?clearsForPlan:null);
+ const ray=scanRay(origin,dir,camera.far,false,true,g.slot===5&&g.planPick===0?clearsForPlan:null);
  return waterContact(origin,dir,ray.d)||ray
 }
 function emptySlot(x,z,def,theta,loose=false,requestedY=null){
@@ -148,7 +154,8 @@ function emptySlot(x,z,def,theta,loose=false,requestedY=null){
  return res
 }
 function placeSpot(g,r){
- const def=sizeOf(g),build=def.kind==='plan';
+ const def=sizeOf(g);if(!def)return null;
+ const build=def.kind==='plan';
  if(def.kind==='table')return Angling.placement(g,r,def);
  const theta=build?g.rot*HPI:player.a+g.rot*HPI;
  const {x,y,z}=r.p,o=r.o;

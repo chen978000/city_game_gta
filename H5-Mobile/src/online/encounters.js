@@ -464,8 +464,10 @@ const FieldNet=(()=>{
      if(!local)return owns(k)?selectBtn(k):costButton('gun-'+k,cost);
      if(owns(k)&&!g.leases?.[k])return selectBtn(k);
      const ads=window.parkRewards;
-     return costButton('gun-'+k,cost)+(owns(k)?selectBtn(k):ads?.ready?
-       btn('trial-'+k,'观看激励视频，试用'+weaponLabel(k)+' 3 分钟',false,ads.busy):'')
+     const iapSku=typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('weapon',k)?IapCatalog.weapon(k):null;
+     const rmb=iapSku&&IapCatalog.rmbEnabled()?btn('rmb-'+k,IapCatalog.isPending(iapSku.productCode)?'支付处理中…':iapSku.yuan+' 元购买',false,IapCatalog.isPending(iapSku.productCode)):'';
+     return costButton('gun-'+k,cost)+rmb+(owns(k)?selectBtn(k):ads?.ready?
+       btn('trial-'+k,'观看激励视频，试用 1 分钟',false,ads.busy):'')
    }
    if(shopPage==='guns')return nav+hint(local?soloHint:'每件武器自带一包弹药。街头拾取也能解锁，倒下后保留。'+Pack.txt('高阶首领抵抗轻武器，建议带 AK。',' Elite bosses resist light arms. Bring an AK.'))+
      Object.entries(list).map(([k,[power,,pack,price,cost]])=>card(row(art(k),local&&g.leases?.[k]?'试用中 · '+quote(cost):owns(k)?'已拥有':quote(cost))+
@@ -543,6 +545,7 @@ const FieldNet=(()=>{
      if(op==='gun'||op==='vest'||op==='gear'){askItem={kind:op,k};open(page,true);return}
      if(solo){
        if(op==='trial')return tryWeapon(guard,k,b,()=>open(page,true));
+       if(op==='rmb'&&typeof IapCatalog!=='undefined')return IapCatalog.buyRmb('weapon',k,()=>{if(el.isConnected)open(page,true)});
        if(op==='select'){Pack.shopSelect(k);Online.close();return}
        const order=op==='pay'?askItem:op==='buy'&&k==='aid'?{kind:'aid'}:null;
        if(!order)return;

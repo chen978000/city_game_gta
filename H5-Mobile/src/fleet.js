@@ -1,6 +1,6 @@
 /* @include vehicles/jinjiang-shapes.js */
 const rigs=[
- {name:'山雀越野',hull:141,get hint(){return touchUI?'高速撞开怪群，按住手刹漂移':'高速撞开怪群，空格手刹'},mult:1.12,cd:31},
+ {name:'路虎卫士 110',hull:141,get hint(){return touchUI?'高速撞开怪群，按住手刹漂移':'高速撞开怪群，空格手刹'},mult:1.12,cd:31},
  {name:'破浪快艇',hull:137,hint:'在河道、积水或南湾下水，自带连锁',mult:1.27,cd:26},
  {name:'阿帕奇 · 巡风',hull:146,hint:'悬停支援，附带追踪光弹',mult:1.25,cd:40},
  {name:'隼翼战斗机',hull:164,hint:'高速巡航，命中附带爆破',mult:1.46,cd:48}
@@ -110,8 +110,10 @@ function dispatchOwned(g,index){
  if(!g)return false;
  if(index===0)return !!g.cityGarage?.[4];
  if(index===5)return !!g.cityGarage?.[35];
- if(index===4)return !!g.emberPact;
- if(index>=1&&index<=3)return !!g.cityGarage?.['rig-'+index]||(!g.free&&!!g.rides?.[index]);
+ if(index===4)return !!(g.emberPact||g.iapOwned?.mount_dragon);
+ if(index===2)return !!(g.iapOwned?.air_heli||g.cityGarage?.['rig-2']||(!g.free&&g.rides?.[2]));
+ if(index===3)return !!(g.iapOwned?.air_jet||g.cityGarage?.['rig-3']||(!g.free&&g.rides?.[3]));
+ if(index===1)return !!(g.cityGarage?.['rig-1']||(!g.free&&g.rides?.[1]));
  return false
 }
 function dispatchTrialUntil(index){
@@ -163,7 +165,7 @@ function deploy(i,freeStart=false,btn=null){
  const trialEnd=owned?0:dispatchTrialUntil(index);
  if(!owned&&!trialEnd){
    if(btn&&window.parkRewards?.ready&&!window.parkRewards.busy)return dispatchAdTrial(index,btn,()=>{if(gate==='fleet')openFleet()});
-   toast('未拥有该载具'+(window.parkRewards?.ready?' · 请观看广告试用 3 分钟':''));
+   toast('未拥有该载具'+(window.parkRewards?.ready?' · 请观看广告试用 1 分钟':''));
    return
  }
  if(index===4)return Firefriend.summon(trialEnd);

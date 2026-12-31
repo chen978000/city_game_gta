@@ -1,7 +1,7 @@
 function previewBuild(r){
  const g=guard,a=placeSpot(g,r);
+ if(!a||a.hidden){previewGhost.scale.setScalar(.00001);g.placeHint=a?.err||'';return}
  const {x,y,z,w,d,h,theta,err}=a;
- if(a.hidden){previewGhost.scale.setScalar(.00001);g.placeHint=err;return}
  previewGhost.position.set(x,y+h/2+.06,z);previewGhost.rotation.y=a.kind!=='ride'?theta:-theta;previewGhost.scale.set(w/1.52,h/1.52,d/1.52);
  previewGhost.material.color.setHex(err?0xff5c42:0x4bffd7);
  const d4=a.kind==='plan'&&a.id===1;

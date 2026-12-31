@@ -215,6 +215,8 @@ $('sheet').addEventListener('click',e=>{
  else if(action==='unlocked'&&guard?.lockRetry){usingHud=false;resumeUnlocked()}
  else if(action.startsWith('diff')){difficulty=i;homeScreen()}
  else if(action.startsWith('ride'))deploy(i,false,button);
+ else if(action.startsWith('sport')){if(Solo.prepare())MotorNet.inspect(+action.slice(5))}
+ else if(action.startsWith('iap-dispatch-')&&typeof IapCatalog!=='undefined'){IapCatalog.buyRmb('dispatch',action.slice(13),()=>{if(gate==='fleet')openFleet()})}
  else if(action.startsWith('desk'))officeChoice(i);
  else if(action.startsWith('course'))runRace(i);
  else if(action==='race-menu')startRace();

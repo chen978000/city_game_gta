@@ -1,12 +1,12 @@
 // CYCLEWORKS START — ground styles 15 and 16. Forward is -Z, right is +X.
 // The two colourways share the rack bike's dimensions and accents.
 const cycleSpec={
- name:'锦江共享单车',color:0x1aced3,w:.674,h:1.446,d:1.702,axle:1.052,track:.167,
+ name:'保时捷 Bike RS',color:0x1aced3,w:.674,h:1.446,d:1.702,axle:1.052,track:.167,
  speed:7.78,accel:4.92,steer:1.213,hull:48,mass:.386,r:.32,tyre:.062,
  smokeX:-.114,smokeY:.44,smokeZ:.381,accent:0xffb634
 };
 const scooterSpec={
- name:'桔风电动踏板车',color:0xf15d43,w:.818,h:1.478,d:1.953,axle:1.302,track:.244,
+ name:'宝马 CE 04',color:0xf15d43,w:.818,h:1.478,d:1.953,axle:1.302,track:.244,
  speed:14.22,accel:8.73,steer:1.137,hull:73,mass:.614,r:.266,tyre:.151,
  smokeX:-.16,smokeY:.58,smokeZ:.502,accent:0xffefd5
 };

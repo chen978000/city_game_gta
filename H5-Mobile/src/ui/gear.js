@@ -69,13 +69,19 @@ function shopSolo(kind,k,site){
    refresh(g);
    if(!canGain(g,id,false))return '背包已满，先整理一下'
  }
- if(!(price>0&&Online.spendSolo(price,name)))return '余额不足';
- apply();
- if(id)gained(g,id,kind==='gear');
- if(kind==='vest'){if(g.cityStats){g.cityStats.ward=g.ward;g.cityStats.maxWard=max(g.cityStats.maxWard,g.ward)}Online.storyEvent('vest')}
- if(kind==='gun'){holdWeapon(g,k);Online.storyEvent('gun')}
- syncUI();
- return '购入 '+name
+ if(kind==='gun'&&typeof IapCatalog!=='undefined'&&!IapCatalog.lockCoin('weapon',k))return '该商品正在处理中，请勿重复提交';
+ try{
+  if(!(price>0&&Online.spendSolo(price,name)))return '余额不足';
+  apply();
+  if(kind==='gun')window.parkRewards?.clear?.('weapon',k);
+  if(id)gained(g,id,kind==='gear');
+  if(kind==='vest'){if(g.cityStats){g.cityStats.ward=g.ward;g.cityStats.maxWard=max(g.cityStats.maxWard,g.ward)}Online.storyEvent('vest')}
+  if(kind==='gun'){holdWeapon(g,k);Online.storyEvent('gun')}
+  syncUI();
+  return '购入 '+name
+ }finally{
+  if(kind==='gun'&&typeof IapCatalog!=='undefined')IapCatalog.unlockCoin('weapon',k)
+ }
 }
 function shopSelect(k){
  const g=guard;

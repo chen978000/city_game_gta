@@ -1,10 +1,10 @@
  // Phone apps share a single shell with the rest of Online.
  const flyers={heli:'阿帕奇直升机',jet:'隼翼战斗机',dragon:'烬羽 · 天龙'};
  const titleOf=spec=>flyers[spec.flight]||carNames[spec.style]||'城市座驾';
- const money=n=>'¥'+n.toLocaleString('zh-CN');
+ const money=n=>Online.active?'¥'+Number(n).toLocaleString('zh-CN'):Number(n).toLocaleString('zh-CN')+' 金币';
  const power=s=>({gas:'燃油',dual:'油电',pedal:'脚踏',ev:'纯电',air:'飞行',pact:'骑乘'})[s.power];
  const band=s=>s.flight?5:s.style===15||s.style===16||s.style===20||s.style===21?1:
-   [3,4,7,11,26,30,35].includes(s.style)?3:[2,5,6,29].includes(s.style)?4:2;
+   [3,4,7,11,26,30,35].includes(s.style)?3:[2,5,6,28,29].includes(s.style)?4:2;
  const badge=s=>power(s)+' · '+s.seats+' 座'+(s.range?' · 满'+(s.power==='ev'?'电':'箱')+' '+(s.range/1000).toFixed(1)+' km':'');
  const energy=s=>s.power==='ev'?'电量':s.power==='dual'?'能源':'油量';
  const item=(k,v)=>'<div class="mn-item"><span>'+k+'</span><strong>'+v+'</strong></div>';
@@ -187,12 +187,16 @@
  function storeCars(){
    if(Online.active||!Solo.prepare())return [];
    const ads=window.parkRewards;
-   return [...catalog.values()].filter(s=>s.price).map(s=>({
-     id:String(s.style),name:titleOf(s),price:s.price,owned:!!garage[s.style],
-     trial:!garage[s.style]?ads?.until('vehicle',s.style)||0:0,
-     grade:carGrade(s),art:artwork(s),tag:['全部','两轮','轿车','多用途','跑车','飞行'][band(s)],
-     desc:power(s)+' · '+s.seats+' 座 · '+(garage[s.style]?'车库已收录':'购入含首次送车，支持限时试用')
-   }))
+   return [...catalog.values()].filter(s=>s.price).map(s=>{
+     const meta=typeof IapCatalog!=='undefined'?IapCatalog.vehicle(s.style):null;
+     return {
+       id:String(s.style),name:titleOf(s),price:s.price,owned:!!garage[s.style],
+       productCode:meta?.productCode||null,yuan:meta?.yuan||0,fen:meta?.fen||0,sport:!!meta?.sport,
+       trial:!garage[s.style]?ads?.until('vehicle',s.style)||0:0,
+       grade:carGrade(s),art:artwork(s),tag:['全部','两轮','轿车','多用途','跑车','飞行'][band(s)],
+       desc:power(s)+' · '+s.seats+' 座 · '+(garage[s.style]?'车库已收录':'购入含首次送车，支持限时试用')
+     }
+   })
  }
  function claimDemo(style){
    if(Online.active||!Solo.prepare())return false;
@@ -220,7 +224,7 @@
  function showShop(){
    const choices=['全部','两轮','轿车','多用途','跑车'];if(Online.active)choices.push('飞行');
    let html=carTabs(true)+account()+'<div class="mn-tags">'+choices.map((name,i)=>btn('pick',name,picker===i,i)).join('')+'</div>';
-   html+=tip(picker===5?'请在户外空地召唤。首次免费，之后每次 ¥150。':'首次送车已包含。购买后可在已拥有的车里呼叫和养护。');
+   html+=tip(picker===5?'请在户外空地召唤。首次免费，之后每次 '+money(150)+'。':'首次送车已包含。购买后可在已拥有的车里呼叫和养护。');
    let count=0;
    for(const spec of catalog.values()){
      if(!spec.price||garage[spec.style]||picker&&band(spec)!==picker)continue;
@@ -246,16 +250,27 @@
      '<div data-order-balance>'+orderBalance(price)+'</div>');
    if(air)html+=tip(({heli:'垂直起飞，松开前进键可悬停。',jet:'向前滑跑起飞，也可直接按上升键跃升。',dragon:'振翅升空，向前俯冲可滑翔。'})[s.flight]+'需在开阔处召唤，仅限本人使用。');
    if(blocked())html+=tip(air?'请先下车，再到户外空地召唤。':'请下车并站在路边接车。');
-   html+=btn('order',air?(record?'确认召唤':'确认购买并召唤'):(record?'确认送车':'确认购买并送车'),true,style,blocked()||!!record&&!record.hp,price);
+   const iapSku=!Online.active&&!record&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('vehicle',style)?IapCatalog.vehicle(style):null;
+   const showRmb=!!(iapSku&&IapCatalog.rmbEnabled());
+   const pendingRmb=showRmb&&IapCatalog.isPending(iapSku.productCode);
+   html+=btn('order',air?(record?'确认召唤':'确认购买并召唤'):(record?'确认送车':'确认购买并送车'),true,style,pendingRmb||blocked()||!!record&&!record.hp,price);
+   if(showRmb)html+=btn('rmb',pendingRmb?'支付处理中…':iapSku.yuan+' 元购买',false,style,pendingRmb);
    const ads=window.parkRewards,trial=!Online.active&&!record&&s.price&&ads?.until('vehicle',style);
    if(!Online.active&&!record&&s.price&&(trial||ads?.ready))
-     html+=btn('demo',trial?'领取试用车 · 剩余 '+ceil((trial-Date.now())/1000)+' 秒':'观看激励视频，试用该载具 3 分钟',false,style,blocked()||ads.busy)+tip('按现实时间计时，到期自动下车，试用车不入库。');
+     html+=btn('demo',trial?'领取试用车 · 剩余 '+ceil((trial-Date.now())/1000)+' 秒':'观看激励视频，试用 1 分钟',false,style,blocked()||ads.busy)+tip('按现实时间计时，到期自动下车，试用车不入库。');
    if(style===35)html+=tip('前两排共四座 · 五挡后驱 · 50 L');
    if(style===11)html+=tip(window.parkLanguage?.en?'Release the pedals and steer left or right to pivot on the spot.':
      '松开油门和刹车，'+(touchUI?'左右滑动方向盘':'按 A / D 或左右推摇杆')+'，双履带反向驱动，原地转向。');
    if(record)html+=btn('rates',air?'上门养护':'上门维修与补能',false,style);
    html+=btn(record?'garage':'shop',record?'返回车库':'返回车型列表');
    page(air?titleOf(s):record?'我的爱车':'确认购车',html,cmd=>{
+     if(cmd==='rmb'&&!Online.active&&!record&&typeof IapCatalog!=='undefined'){
+       return IapCatalog.buyRmb('vehicle',style,res=>{
+         if(!body?.isConnected||Online.active)return;
+         inspect(style);
+         if(res&&!res.ok&&res.msg)showIssue(res.msg)
+       })
+     }
      if(cmd==='demo'&&!Online.active&&!record){
        if(blocked()||!pickup(style))return showIssue('请下车并移至开阔处');
        if(ads.until('vehicle',style))return Solo.demo(style,pickup(style));
@@ -294,7 +309,7 @@
        status(s,o)+'<div class="mn-two">'+btn('inspect',(s.flight?'召唤 ':'呼叫送车 ')+quote(s.delivery),true,s.style)+btn('rates',s.flight?'养护':'送修 / 补能',false,s.style)+'</div>'+
        (s.flight||s.fixedSpec?'':btn('workshop',o.mods&&Object.keys(o.mods).length?'改装 · 已安装 '+Object.keys(o.mods).length+' 项':'改装',false,s.style)))
    }
-   if(!n)html+=card('<strong>车库还没有车</strong>'+tip('先在街上接管车辆也能出发。攒够 ¥699，就可以拥有第一辆单车。'));
+   if(!n)html+=card('<strong>车库还没有车</strong>'+tip('先在街上接管车辆也能出发。攒够 '+money(699)+'，就可以拥有第一辆单车。'));
    html+=btn('shop','逛逛天府车行',!n)+tip('车况和剩余能源会保留。叫新车时，之前停放的私家车会送回车库。');
    page('我的载具',html,(cmd,id)=>{
      if(cmd==='rates')rates(catalog.get(id),null);

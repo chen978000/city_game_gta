@@ -31,7 +31,7 @@ function updateQuick(u){
    ?'<section><button data-fast="crime"><strong>🎬 剧情 · '+nextCh.title+'</strong>开始章节　<b>+'+nextCh.budget+'</b></button><button data-fast="dismissCrime">×</button></section>'
    :(row&&!busy&&g.hiddenChapter!==s.i?'<section><button data-fast="track"><strong>街区 '+(s.i%10+1)+'/'+10+' · '+row[0]+(row[2]>1?' <span id="quickProgress">'+floor(s.n)+'</span>/'+row[2]:'')+'</strong>立即前往　<b>+'+row[3]+'</b></button><button data-fast="dismiss">×</button></section>':'');
  bar.innerHTML='<div>'+quickIcons.map(([id,title,path])=>'<button data-fast="'+id+'">'+(id==='task'&&dot?'<i class="taskDot"></i>':'')+'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+title+'</button>').join('')+'</div>'+
-   '<button data-fast="wallet"><b>$</b> '+u.cash.toLocaleString()+'</button>'+taskBanner;
+   '<button data-fast="wallet"><b>币</b> '+u.cash.toLocaleString()+'</button>'+taskBanner;
  if(bar.classList.contains('folded'))bar.querySelector('[data-fast=fold]').lastChild.textContent='展开';
  bar.onclick=e=>{
    const id=e.target.closest('button')?.dataset.fast;
@@ -75,21 +75,26 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
  const item=list.find(a=>a.id===pick)||list[0];
  const btn=(key,v,label,on)=>'<button data-'+key+'="'+v+'" class="'+(on?'sun':'')+'">'+label+'</button>';
  const tier=a=>'<small style="color:'+ItemGrade.hud(a.grade)+'">● '+ItemGrade.name(a.grade)+'</small>';
- const cards=list.map(a=>'<button data-sku="'+a.id+'" style="color:'+ItemGrade.hud(a.grade)+'" class="'+(item===a?'picked':'')+'">'+tier(a)+a.art+'<span>'+a.name+'</span><b>'+(a.trial?'试用中':a.owned?'已拥有':'$ '+fmt(a.price))+'</b></button>').join('');
+ const cards=list.map(a=>'<button data-sku="'+a.id+'" style="color:'+ItemGrade.hud(a.grade)+'" class="'+(item===a?'picked':'')+'">'+tier(a)+a.art+'<span>'+a.name+'</span><b>'+(a.trial?'试用中':a.owned?'已拥有':fmt(a.price)+' 金币')+'</b></button>').join('');
  let detail='';
  if(item){
    const a=item,poor=u.cash<a.price,car=kind==='car',ads=window.parkRewards;
    const equipped=kind==='gun'&&(a.id==='nova'?g.slot===2:g.slot===0&&g.path===a.id);
-   const buy=car?(a.owned?'查看车库':'购车与试驾'):a.owned?(equipped?'已装备':'立即装备'):a.full?'无需补充':poor?'还差 '+fmt(a.price-u.cash)+' 金币':confirm?'确认购买 · '+fmt(a.price):'$ '+fmt(a.price)+'　购买';
+   const iapKind=car?'vehicle':kind==='gun'?'weapon':'';
+   const iapSku=iapKind&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable(iapKind,a.id)?(car?IapCatalog.vehicle(a.id):IapCatalog.weapon(a.id)):null;
+   const showRmb=!!(iapSku&&!a.owned&&IapCatalog.rmbEnabled());
+   const pending=showRmb&&IapCatalog.isPending(iapSku.productCode);
+   const rmbBtn=showRmb?'<button data-rmb class="rmbBtn" '+(pending?'disabled':'')+'>'+(pending?'支付处理中…':iapSku.yuan+' 元购买')+'</button>':'';
+   const buy=car?(a.owned?'查看车库':'购车与试驾'):a.owned?(equipped?'已装备':'立即装备'):a.full?'无需补充':poor?'还差 '+fmt(a.price-u.cash)+' 金币':confirm?'确认购买 · '+fmt(a.price)+' 金币':fmt(a.price)+' 金币购买';
    const trialLeft=car&&a.trial?max(1,ceil((a.trial-Date.now())/1000)):0;
    const trialBtn=a.trial?btn('wear','',car?'领取试用车 · 剩余 '+trialLeft+' 秒':'装备试用'):
-     (kind==='gun'||car)&&!a.owned&&ads?.ready?'<button data-video '+(ads.busy?'disabled':'')+'>'+(car?'观看激励视频，试用该载具 3 分钟':'观看激励视频，试用该武器 3 分钟')+'</button>':'';
+     (kind==='gun'||car)&&!a.owned&&ads?.ready?'<button data-video '+(ads.busy?'disabled':'')+'>观看激励视频，试用 1 分钟</button>':'';
    detail='<div class="showcase" style="color:'+ItemGrade.hud(a.grade)+'">'+a.art+'</div><h3>'+a.name+tier(a)+'</h3><div class="meters">'+(a.stats||[]).map(([label,n,cap])=>'<span>'+label+'<i style="--val:'+min(100,100*n/cap)+'%"></i>'+n+'</span>').join('')+'</div><p>'+(message||a.desc)+'</p><footer>'+
-    (confirm?btn('cancel','','取消'):trialBtn)+
-    '<button data-buy class="sun" '+(!car&&(a.full||(!a.owned&&poor)||a.owned&&equipped)?'disabled':'')+'>'+buy+'</button></footer>'
+    (confirm?btn('cancel','','取消'):trialBtn+rmbBtn)+
+    '<button data-buy class="sun" '+(pending||!car&&(a.full||(!a.owned&&poor)||a.owned&&equipped)?'disabled':'')+'>'+buy+'</button></footer>'
  }
  const old=$('sheet').querySelector('.shopGrid'),scroll=old?.scrollTop||0;
- openSheet('pause','<section class="cityMarket"><header><button data-exit>‹　商城</button><div>'+btn('mode','all','▣ 商品',filter!=='我的装备')+btn('mode','own','我的装备',filter==='我的装备')+'</div><button data-earn><b>$</b> '+fmt(u.cash)+'　<em>＋</em></button></header><nav>'+Object.entries(groups).map(([id,name])=>btn('kind',id,name,kind===id)).join('')+'</nav><div class="marketTabs">'+filters.filter(v=>v!=='我的装备').map(v=>btn('filter',v,v,filter===v)).join('')+'</div><div class="shopGrid">'+(cards||'<p>暂无装备</p>')+'</div><aside>'+detail+'</aside></section>');
+ openSheet('pause','<section class="cityMarket"><header><button data-exit>‹　商城</button><div>'+btn('mode','all','▣ 商品',filter!=='我的装备')+btn('mode','own','我的装备',filter==='我的装备')+'</div><button data-earn>'+fmt(u.cash)+' 金币　<em>＋</em></button></header><nav>'+Object.entries(groups).map(([id,name])=>btn('kind',id,name,kind===id)).join('')+'</nav><div class="marketTabs">'+filters.filter(v=>v!=='我的装备').map(v=>btn('filter',v,v,filter===v)).join('')+'</div><div class="shopGrid">'+(cards||'<p>暂无装备</p>')+'</div><aside>'+detail+'</aside></section>');
  $('sheet').classList.add('storyOpen');
  const root=$('sheet').querySelector('.cityMarket');
  if(pick)root.querySelector('.shopGrid').scrollTop=scroll;
@@ -109,6 +114,9 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
    if('video'in d){
      if(kind==='car')return MotorNet.tryDemo(+k,b,(msg,ok)=>ok?resumeGame():market(kind,filter,k,msg));
      return tryWeapon(g,k,b,msg=>market(kind,filter,k,msg))
+   }
+   if('rmb'in d&&typeof IapCatalog!=='undefined'){
+     return IapCatalog.buyRmb(kind==='car'?'vehicle':'weapon',kind==='car'?+k:k,res=>market(kind,filter,k,res?.msg||''))
    }
    if('buy'in d||'wear'in d){
      if(kind==='car'){
