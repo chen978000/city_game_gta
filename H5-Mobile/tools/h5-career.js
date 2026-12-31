@@ -10,8 +10,11 @@ window.citySaves={
    try{
      const raw=localStorage.getItem('park:iap-orders:v1:'+owner);
      const list=raw?JSON.parse(raw):[];
-     return Array.isArray(list)?list:[]
-   }catch{return []}
+     // Do not overwrite an unreadable ledger with a new empty one.
+     return Array.isArray(list)&&list.every(o=>o&&o.owner===owner&&
+       typeof o.productCode==='string'&&typeof o.cpOrderId==='string'&&o.cpOrderId&&
+       ['pending','unknown','persist_failed'].includes(o.state))?list:null
+   }catch{return null}
  },
  writeOrders(owner,list){
    try{

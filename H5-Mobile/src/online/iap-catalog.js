@@ -69,19 +69,6 @@ const IapCatalog=(()=>{
   const p=lookup(kind,id);
   return !!(p&&p.productCode&&p.yuan>0&&p.fen>0)
  }
- function activeAccount(){
-  if(typeof window==='undefined')return null;
-  const ds=window.park233;
-  const dsAcct=ds?(typeof ds.getAccount==='function'?ds.getAccount():ds.account):null;
-  const iapAcct=typeof window.parkIap?.getAccount==='function'?window.parkIap.getAccount():null;
-  if(dsAcct&&dsAcct.uid!=null&&dsAcct.signedIn!==false){
-   if(iapAcct&&iapAcct.uid!=null&&String(iapAcct.uid)!==String(dsAcct.uid))return null;
-   return dsAcct
-  }
-  if(iapAcct&&iapAcct.uid!=null)return iapAcct;
-  const c=typeof window.parkCareer?.account==='function'?window.parkCareer.account():null;
-  return c&&c.uid!=null?c:null
- }
  function activePayFn(){
   if(typeof window==='undefined')return null;
   if(window.parkIap){
@@ -93,19 +80,20 @@ const IapCatalog=(()=>{
  }
  function resolveSession(g){
   if(typeof window==='undefined')return {ok:false,reason:'disabled'};
+  if(g?.badSave||g?.rushMode||g?.ended||g?.awaitStart)return {ok:false,reason:'no_session'};
   const ds=window.park233;
   const dsAcct=ds?(typeof ds.getAccount==='function'?ds.getAccount():ds.account):null;
   const iapAcct=typeof window.parkIap?.getAccount==='function'?window.parkIap.getAccount():null;
   const hasDs=!!(dsAcct&&dsAcct.uid!=null&&dsAcct.signedIn!==false);
   const hasIap=!!(iapAcct&&iapAcct.uid!=null);
-  if(ds&&!hasDs&&!hasIap)return {ok:false,reason:'not_logged_in'};
+  if(ds&&!hasDs)return {ok:false,reason:'not_logged_in'};
   if(hasDs&&hasIap&&String(dsAcct.uid)!==String(iapAcct.uid))return {ok:false,reason:'account_mismatch'};
   const uid=hasDs?String(dsAcct.uid):hasIap?String(iapAcct.uid):(typeof window.parkCareer?.account==='function'&&window.parkCareer.account()?.uid!=null?String(window.parkCareer.account().uid):'');
   if(!uid)return {ok:false,reason:'not_logged_in'};
   const owner='user:'+uid;
   const saveOwner=typeof window.citySaves?.owner==='function'?window.citySaves.owner():null;
   if(saveOwner&&saveOwner!==owner)return {ok:false,reason:'account_mismatch'};
-  if(g?.profileOwner&&g.profileOwner!==owner)return {ok:false,reason:'account_mismatch'};
+  if(g&&(g.profileOwner||saveOwner)&&g.profileOwner!==owner)return {ok:false,reason:'account_mismatch'};
   return {ok:true,uid,owner}
  }
  function rmbEnabled(){
@@ -124,7 +112,7 @@ const IapCatalog=(()=>{
   const key=currentOwnerKey(owner);
   if(typeof window!=='undefined'&&typeof window.citySaves?.readOrders==='function'){
    const list=window.citySaves.readOrders(key);
-   if(Array.isArray(list)){memOrders.set(key,list.slice());return list.slice()}
+   return Array.isArray(list)?list:null
   }
   return (memOrders.get(key)||[]).slice()
  }
@@ -138,19 +126,22 @@ const IapCatalog=(()=>{
   return true
  }
  function upsertOrder(owner,rec){
-  const list=loadOrders(owner).filter(o=>o.cpOrderId!==rec.cpOrderId);
+  const list=loadOrders(owner)?.filter(o=>o.cpOrderId!==rec.cpOrderId);
+  if(!list)return false;
   list.push(rec);
   return saveOrders(owner,list)
  }
  function removeOrder(owner,cpOrderId){
-  const list=loadOrders(owner).filter(o=>o.cpOrderId!==cpOrderId);
+  const list=loadOrders(owner)?.filter(o=>o.cpOrderId!==cpOrderId);
+  if(!list)return false;
   return saveOrders(owner,list)
  }
  function findUnresolved(productCode,owner){
-  return loadOrders(owner).find(o=>o.productCode===productCode&&(o.state==='pending'||o.state==='unknown'||o.state==='persist_failed'))||null
+  return loadOrders(owner)?.find(o=>o.productCode===productCode&&(o.state==='pending'||o.state==='unknown'||o.state==='persist_failed'))||null
  }
+ const flightKey=(code,owner)=>currentOwnerKey(owner)+'/'+code;
  function orderState(code,owner){
-  if(inFlight.has(code))return 'inflight';
+  if(inFlight.has(flightKey(code,owner)))return 'inflight';
   const rec=findUnresolved(code,owner);
   return rec?rec.state:null
  }
@@ -164,7 +155,7 @@ const IapCatalog=(()=>{
   return 'p233_'+Date.now()+'_'+hex
  }
  function isPending(code,owner){
-  return inFlight.has(code)||coinLocks.has(code)||!!findUnresolved(code,owner)
+  return coinLocks.has(code)||!!orderState(code,owner)
  }
  function lockCoin(kind,id){
   const p=lookup(kind,id),code=p?.productCode;
@@ -258,20 +249,16 @@ const IapCatalog=(()=>{
    window.parkRewards?.clear?.('weapon',i);
    return
   }
-  window.parkRewards?.clear?.('vehicle',i);
-  if(k==='dispatch'){
-   if(typeof clearDispatchTrial==='function')clearDispatchTrial(i);
-   return
-  }
   if(typeof clearDispatchTrial==='function')clearDispatchTrial(i);
-  if(typeof MotorNet!=='undefined'&&typeof MotorNet.promoteDemo==='function'&&Number.isFinite(Number(i)))MotorNet.promoteDemo(Number(i))
+  if(k==='vehicle'&&typeof MotorNet!=='undefined')MotorNet.promoteDemo?.(Number(i));
+  window.parkRewards?.clear?.('vehicle',i)
  }
  // Only called after verified digital code 0 / server receipt confirmation.
  function recordVerifiedPurchase(opts){
   const {g,productCode,expectedOwner,currentOwner,persist,onStory,clearTrial,orderId=''}=opts||{};
   const p=byProductCode(productCode);
   if(!g||!p)return {ok:false,reason:'invalid_product',msg:'商品不存在或已下架'};
-  if(expectedOwner&&currentOwner&&expectedOwner!==currentOwner){
+  if(expectedOwner&&expectedOwner!==currentOwner){
    pendingOrders.push({productCode,expectedOwner,orderId,at:Date.now()});
    upsertOrder(expectedOwner,{cpOrderId:orderId||makeOrderId(),productCode,owner:expectedOwner,state:'persist_failed',at:Date.now()});
    return {ok:false,reason:'account_mismatch',msg:'账号已切换，订单已保留待原账号核验'}
@@ -304,9 +291,15 @@ const IapCatalog=(()=>{
   const session=resolveSession(g);
   if(!session.ok||session.owner!==g.profileOwner)return false;
   const list=loadOrders(g.profileOwner);
+  if(!list)return false;
   let changed=false;
   for(const rec of list){
-   if(rec.owner!==g.profileOwner||rec.state!=='persist_failed')continue;
+   if(rec.owner!==g.profileOwner)continue;
+   // A crash between saving the entitlement and removing the ledger row is safe.
+   if(g.iapOwned?.[rec.productCode]&&isOwned(g,rec.productCode)){
+    removeOrder(rec.owner,rec.cpOrderId);continue
+   }
+   if(rec.state!=='persist_failed')continue;
    const r=recordVerifiedPurchase({
     g,
     productCode:rec.productCode,
@@ -322,6 +315,11 @@ const IapCatalog=(()=>{
   return changed
  }
  function buyRmb(kind,id,onDone){
+  const res=startPayment(kind,id,onDone);
+  if(!res.pending&&res.msg&&typeof toast==='function')toast(res.msg,2.6);
+  return res
+ }
+ function startPayment(kind,id,onDone){
   const p=lookup(kind,id);
   if(!p||!p.productCode||p.yuan<=0)return {ok:false,reason:'blocked',msg:'该物品仅限金币购买或试用'};
   const payFn=activePayFn();
@@ -334,103 +332,64 @@ const IapCatalog=(()=>{
    const cell=typeof weaponCell==='function'?weaponCell(p.id):(p.id==='nova'?'slot-2':'path-'+p.id);
    if(!Pack.canGain(g,cell,false))return {ok:false,reason:'bag_full',msg:'背包已满，请先腾出空位后再购买'}
   }
-  const unresolved=findUnresolved(p.productCode,session.owner);
-  if(inFlight.has(p.productCode)||coinLocks.has(p.productCode)||unresolved){
-   return {ok:false,reason:'pending',msg:unresolved?'该商品有待核验订单，请勿重复支付':'该商品正在处理中，请勿重复提交'}
-  }
-  const cpOrderId=makeOrderId();
-  if(!upsertOrder(session.owner,{cpOrderId,productCode:p.productCode,owner:session.owner,state:'pending',at:Date.now()})){
-   return {ok:false,reason:'persist_failed',msg:'订单状态无法保存，已取消唤起支付'}
-  }
-  const expectedG=g,expectedOwner=session.owner,expectedUid=session.uid;
-  inFlight.add(p.productCode);
-  let settled=false;
+  const {owner,uid}=session,code=p.productCode,key=flightKey(code,owner);
+  if(isPending(code,owner))return {ok:false,reason:'pending',msg:'该商品正在处理或待核验，请勿重复支付'};
+  const cpOrderId=makeOrderId(),order={cpOrderId,productCode:code,owner,state:'pending',at:Date.now()};
+  if(!upsertOrder(owner,order))return {ok:false,reason:'persist_failed',msg:'订单状态无法保存，未发起支付'};
+  inFlight.add(key);
+  let expired=false;
+  const sameSession=()=>guard===g&&resolveSession(g).owner===owner;
+  const defer=state=>upsertOrder(owner,{...order,state});
   const timer=setTimeout(()=>{
-   if(settled)return;
-   upsertOrder(expectedOwner,{cpOrderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
-   finish({ok:false,reason:'timeout',msg:'支付响应超时，订单已记录待核验，请勿重复支付'},false)
+   // A deadline only changes the UI. The SDK can still report a final result.
+   expired=true;
+   inFlight.delete(key);
+   defer('unknown');
+   if(sameSession()&&typeof toast==='function')toast('支付结果待核验，请勿重复支付',3)
   },60000);
-  const finish=(res,notify=true)=>{
-   if(settled)return;
-   settled=true;
-   clearTimeout(timer);
-   inFlight.delete(p.productCode);
-   const sameCtx=(typeof guard==='undefined'||guard===expectedG);
-   if(notify&&sameCtx&&typeof toast==='function'&&res?.msg)toast(res.msg,2.6);
-   if(sameCtx&&typeof syncUI==='function')syncUI();
-   onDone?.(res)
-  };
-  try{
-   Promise.resolve(payFn({
-    cpOrderId,
-    productCode:p.productCode,
-    productName:p.name,
-    price:p.fen,
-    amount:p.fen,
-    cpExtra:('solo:'+expectedUid).slice(0,128),
-    currency:'CNY',
-    expectedUid,
-    uid:expectedUid
-   })).then(resp=>{
-    if(settled)return;
-    const code=typeof resp==='number'?resp:resp?.code;
-    const orderId=resp?.orderId||resp?.order_id||cpOrderId;
-    const nowSession=resolveSession(typeof guard!=='undefined'?guard:null);
-    const sameGuard=(typeof guard==='undefined'||guard===expectedG);
-    const sameOwner=sameGuard&&nowSession.ok&&nowSession.owner===expectedOwner&&nowSession.uid===expectedUid;
-    if(!sameOwner){
-     if(orderId!==cpOrderId)removeOrder(expectedOwner,cpOrderId);
-     upsertOrder(expectedOwner,{cpOrderId:orderId,productCode:p.productCode,owner:expectedOwner,state:code===0?'persist_failed':'unknown',at:Date.now()});
-     finish({ok:false,reason:'account_mismatch',msg:'账号已切换，订单已保留待原账号核验'},false);
-     return
-    }
-    if(typeof code!=='number'){
-     if(orderId!==cpOrderId)removeOrder(expectedOwner,cpOrderId);
-     pendingOrders.push({productCode:p.productCode,expectedOwner,orderId,at:Date.now()});
-     upsertOrder(expectedOwner,{cpOrderId:orderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
-     finish({ok:false,reason:'unknown',msg:'支付结果未知，订单已保留待核验，请勿重复支付'});
-     return
-    }
-    if(code===10){
-     removeOrder(expectedOwner,cpOrderId);
-     finish({ok:false,reason:'cancelled',msg:'已取消支付'});
-     return
-    }
-    if(code===8){
-     removeOrder(expectedOwner,cpOrderId);
-     finish({ok:false,reason:'failed',msg:'支付失败，未扣费发货'});
-     return
-    }
-    if(code!==0){
-     if(orderId!==cpOrderId)removeOrder(expectedOwner,cpOrderId);
-     pendingOrders.push({productCode:p.productCode,expectedOwner,orderId,at:Date.now()});
-     upsertOrder(expectedOwner,{cpOrderId:orderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
-     finish({ok:false,reason:'unknown',msg:'支付结果未知，订单已保留待核验，请勿重复支付'});
-     return
-    }
-    const r=recordVerifiedPurchase({
-     g:expectedG,
-     productCode:p.productCode,
-     expectedOwner,
-     currentOwner:nowSession.owner,
-     orderId,
-     clearTrial:clearItemTrial,
-     onStory:realStory,
-     persist:realPersist
-    });
-    if(r.ok)removeOrder(expectedOwner,cpOrderId);
-    finish(r)
-   }).catch(()=>{
-    if(settled)return;
-    pendingOrders.push({productCode:p.productCode,expectedOwner,orderId:cpOrderId,at:Date.now()});
-    upsertOrder(expectedOwner,{cpOrderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
-    finish({ok:false,reason:'error',msg:'支付状态未知，订单已记录，请勿重复支付'})
-   })
-  }catch{
-   pendingOrders.push({productCode:p.productCode,expectedOwner,orderId:cpOrderId,at:Date.now()});
-   upsertOrder(expectedOwner,{cpOrderId,productCode:p.productCode,owner:expectedOwner,state:'unknown',at:Date.now()});
-   finish({ok:false,reason:'error',msg:'收银台启动失败，订单已记录待核验，请勿重复支付'})
+  function settle(resp){
+   const result=typeof resp==='number'?resp:resp?.code;
+   const returnedId=resp?.orderId||resp?.order_id;
+   if(resp?.started===false||result===10||result===8){
+    // Preflight, cancellation and explicit failure release only the original owner's order.
+    removeOrder(owner,cpOrderId);
+    if(resp?.started===false)return {ok:false,reason:resp.reason,msg:'未发起支付，请检查 233 登录状态后重试'};
+    return result===10?{ok:false,reason:'cancelled',msg:'已取消支付'}:
+     {ok:false,reason:'failed',msg:'支付失败，未发货'}
+   }
+   if(result!==0||(returnedId&&returnedId!==cpOrderId)){
+    defer('unknown');
+    return {ok:false,reason:'unknown',msg:'支付结果待核验，请勿重复支付。订单号 '+cpOrderId}
+   }
+   // Only an explicit, matching numeric 0 can enter the recoverable paid state.
+   defer('persist_failed');
+   if(!sameSession())return {ok:false,reason:'account_mismatch',msg:'请回到原账号恢复已购权益'};
+   const r=recordVerifiedPurchase({
+    g,productCode:code,expectedOwner:owner,currentOwner:owner,orderId:cpOrderId,
+    clearTrial:clearItemTrial,onStory:realStory,persist:realPersist
+   });
+   if(r.ok)removeOrder(owner,cpOrderId);
+   return r
   }
+  function finish(resp){
+   clearTimeout(timer);
+   inFlight.delete(key);
+   const res=settle(resp);
+   if(sameSession()){
+    if(typeof toast==='function'&&res.msg)toast(res.msg,3);
+    if(typeof syncUI==='function')syncUI()
+   }
+   onDone?.(res)
+  }
+  let request;
+  try{
+   request=payFn({
+    cpOrderId,productCode:code,productName:p.name,price:p.fen,amount:p.fen,
+    cpExtra:('solo:'+uid).slice(0,128),currency:'CNY',expectedUid:uid,uid,
+    canStart:()=>!expired&&sameSession()&&!hasPermanent(g,p.kind,p.id)
+   })
+  }catch{request=null}
+  Promise.resolve(request).then(finish,()=>finish(null));
   return {ok:true,pending:true,product:p,cpOrderId}
  }
  function _resetLocks(){inFlight.clear();coinLocks.clear();pendingOrders.length=0;memOrders.clear()}

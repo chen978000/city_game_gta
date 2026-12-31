@@ -21,7 +21,10 @@ function persistCareer(){
     daily:ensureDaily(g),titles:ensureTitles(g),trophyClaimed:ensureTrophyClaims(g),chests:ensureChests(g),
     ...(typeof Striker!=='undefined'?{striker:Striker.record(g)}:{}),
     achievements:StreetTrophy.snapshot(),preferences:{sensitivity,soundOn,fold:$('quickCity').classList.contains('folded'),look:localLook,boost:soloBoostChoice}});
-   if(lastSave!==json){api.write(g.profileOwner,json);lastSave=json;saveError=false}
+   if(lastSave!==json){
+    if(api.write(g.profileOwner,json)===false){saveWarning();return false}
+    lastSave=json;saveError=false
+   }
    return !saveError
  }catch{saveWarning();return false}
 }
@@ -33,15 +36,15 @@ function saveSoon(){
 function attachCareer(g){
  const api=window.citySaves;
  if(!api||g===currentCareer)return;
- currentCareer=g;lastSave='';saveClock=0;
+ currentCareer=g;lastSave='';saveClock=0;saveError=false;
  if(g.profileOwner)return;
  g.profileOwner=api.owner();
  try{
    const data=api.read(g.profileOwner);
    if(!data){
     g.daily=restoreDaily(null);g.titles=ensureTitles(g);g.trophyClaimed=ensureTrophyClaims(g);g.chests=restoreChests(null);
-    $('quickCity').classList.remove('folded');quickStamp='';return
-   }
+    $('quickCity').classList.remove('folded');quickStamp='';
+   }else{
    if(data.version!==1||!Number.isSafeInteger(data.cash)||data.cash<0||!data.ledger||!Array.isArray(data.homes))throw Error();
    g.teaChips=data.cash;g.mainLedger=data.ledger;g.cityGarage=data.garage||{};g.cityHomes=data.homes;
    g.iapOwned=data.iapOwned&&typeof data.iapOwned==='object'?{...data.iapOwned}:{};
@@ -77,9 +80,18 @@ function attachCareer(g){
    if(typeof p.boost==='boolean')soloBoostChoice=p.boost;
    $('quickCity').classList.toggle('folded',!!p.fold);quickStamp='';
    StreetTrophy.restore(data.achievements||[]);syncTitles(g);Pack.refresh(g);
-   if(typeof IapCatalog!=='undefined'&&IapCatalog.reconcilePending?.(g))healed=true;
    if(healed)saveSoon()
- }catch{g.badSave=true;saveWarning()}
+   }
+ }catch{g.badSave=true;saveWarning();return}
+ // A first purchase can precede the first career save. Order recovery is
+ // independent of validating the save and must never mark it as corrupt.
+ recoverPurchases(g)
+}
+function recoverPurchases(g){
+ if(!g||g!==guard||g!==currentCareer||g.badSave||me||inArena||g.rushMode)return;
+ try{
+   if(IapCatalog.reconcilePending(g)){Pack.refresh(g);syncUI()}
+ }catch{saveWarning()}
 }
 function careerTick(g,dt){
  if(g!==currentCareer)attachCareer(g);
@@ -94,4 +106,4 @@ function careerTick(g,dt){
  persistCareer()
 }
 window.addEventListener('pagehide',persistCareer);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)persistCareer();else if(guard===currentCareer){ensureDaily(guard);syncTitles(guard)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persistCareer();else if(guard&&guard===currentCareer){ensureDaily(guard);syncTitles(guard);recoverPurchases(guard)}});

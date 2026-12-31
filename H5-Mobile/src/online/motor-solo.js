@@ -183,7 +183,11 @@ const Solo=(()=>{
     if(buy)window.parkRewards?.clear?.('vehicle',s.style);
     collectDemo(s.style);
     const car=deliver(s.style,m,buy);
-    if(car&&freeFirst&&garage[s.style]){delete garage[s.style].pendingDelivery;Online.saveSoon?.()}
+    if(car&&freeFirst&&garage[s.style]){
+     delete garage[s.style].pendingDelivery;
+     if(owned?.c===car)delete owned.data.pendingDelivery;
+     Online.saveSoon?.()
+    }
     if(buy)Online.storyEvent('car');
     ok('车辆已送达 · '+titleOf(s)+' · '+(freeFirst?'首次送车免费':price.toLocaleString('zh-CN')+' 金币'))
    }finally{
