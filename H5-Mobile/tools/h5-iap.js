@@ -12,6 +12,17 @@
   var authEpoch = 0;
   var loginPromise = null;
   var readyPromise = null;
+  var status = 'loading';
+
+  function emitIapStatus() {
+    try {
+      if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('park233-iap', {
+          detail: { ready: initialized && !!(window.H5MetaApi && typeof window.H5MetaApi.pay === 'function'), status: status }
+        }));
+      }
+    } catch (e) {}
+  }
 
   function randomHex(len) {
     var out = '';
@@ -69,17 +80,44 @@
 
   function initSdk() {
     if (readyPromise) return readyPromise;
+    status = 'loading';
     readyPromise = waitForSdk(12000).then(function (api) {
-      if (!api || !CONFIG || !CONFIG.appKey || !CONFIG.cpId) return false;
+      if (!CONFIG || !CONFIG.appKey || !CONFIG.cpId) {
+        status = 'missing_config';
+        emitIapStatus();
+        return false;
+      }
+      if (!api) {
+        status = 'missing_sdk';
+        emitIapStatus();
+        return false;
+      }
       return Promise.resolve().then(function () { return api.init(CONFIG.appKey, CONFIG.cpId); }).then(function () {
         initialized = true;
+        status = 'ready';
+        emitIapStatus();
         return true;
-      }).catch(function () {
+      }).catch(function (err) {
         initialized = false;
+        var code = err && err.code;
+        var msg = err && err.msg ? String(err.msg) : (err && err.message ? String(err.message) : '');
+        status = (code === 6002 || /not executing on the client/i.test(msg)) ? 'no_client' : 'init_failed';
+        emitIapStatus();
         return false;
       });
     });
     return readyPromise;
+  }
+
+  function refresh() {
+    if (initialized && window.H5MetaApi && typeof window.H5MetaApi.pay === 'function') {
+      status = 'ready';
+      return Promise.resolve(true);
+    }
+    readyPromise = null;
+    var p = initSdk();
+    if (window.parkIap) window.parkIap.readyPromise = p;
+    return p;
   }
 
   function gameUid() {
@@ -159,11 +197,14 @@
 
   window.parkIap = {
     get ready() { return initialized && !!(window.H5MetaApi && typeof window.H5MetaApi.pay === 'function'); },
+    get status() { return status; },
     get signedIn() { return !!(account && account.uid != null); },
-    readyPromise: initSdk(),
+    readyPromise: null,
     getAccount: function () { return account ? Object.assign({}, account) : null; },
     clearAccount: clearAccount,
     ensureLogin: ensureLogin,
+    refresh: refresh,
     pay: pay
   };
+  window.parkIap.readyPromise = initSdk();
 })();

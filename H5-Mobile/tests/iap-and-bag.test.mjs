@@ -599,4 +599,149 @@ test('P0/P1 regressions: h5-iap account switch, parkIap ready=false, bag-full pr
   assert.equal(rewardCtx.window.parkRewards.ready, false);
 });
 
+test('233 clickability fixes: h5-rewards refresh/data variants, h5-iap no_client/refresh, IapCatalog diagnose/promptLocked, and clickable locked UI', async () => {
+  // 1. h5-rewards late CHECK_ENV retry via refresh() + CustomEvent + boolean/string data
+  let adSupportCalls = 0;
+  let supportResp = { code: 0, adType: 1, data: 0 };
+  const dispatched = [];
+  const docListeners = new Map();
+  class FakeEvent { constructor(type, init) { this.type = type; this.detail = init?.detail; } }
+  const rCtx = {
+    window: {
+      addEventListener() {},
+      dispatchEvent: ev => dispatched.push(ev),
+      park233: { getAccount: () => ({ uid: '99' }) },
+      MetaH5Ad: {
+        isAdSupport: (_t, cb) => { adSupportCalls++; cb(supportResp); },
+        showAd: () => {}
+      }
+    },
+    CustomEvent: FakeEvent,
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    document: {
+      hidden: false,
+      addEventListener: (ev, fn) => docListeners.set(ev, fn),
+      head: { appendChild: el => el.onload?.() },
+      createElement: () => ({})
+    },
+    crypto: { getRandomValues: arr => arr },
+    Date,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    console
+  };
+  vm.runInNewContext(read('tools/h5-rewards.js'), rCtx);
+  assert.equal(rCtx.window.parkRewards.ready, false);
+  assert.equal(rCtx.window.parkRewards.status, 'unsupported');
+
+  supportResp = { code: 0, adType: 1, data: true };
+  let probedOk = null;
+  rCtx.window.parkRewards.refresh(ok => { probedOk = ok; });
+  assert.equal(probedOk, true);
+  assert.equal(rCtx.window.parkRewards.ready, true);
+  assert.equal(rCtx.window.parkRewards.status, 'ready');
+  assert.ok(adSupportCalls >= 2);
+  assert.ok(dispatched.some(e => e.type === 'park233-rewards' && e.detail.ready === true));
+
+  // 2. h5-iap surfaces code 6002 no_client and recovers cleanly via refresh()
+  const iapDispatched = [];
+  let shouldReject6002 = true;
+  const iCtx = {
+    window: {
+      addEventListener() {},
+      dispatchEvent: ev => iapDispatched.push(ev),
+      H5MetaApi: {
+        init: async () => {
+          if (shouldReject6002) throw { code: 6002, msg: 'Currently not executing on the client' };
+        },
+        login: async () => ({ uid: 'u99' }),
+        pay: async () => ({ code: 0 })
+      }
+    },
+    CustomEvent: FakeEvent,
+    crypto: { getRandomValues: arr => arr },
+    setInterval,
+    clearInterval,
+    Date,
+    Promise,
+    console
+  };
+  vm.runInNewContext(read('tools/h5-iap.js').replace('/*@platform-config*/null', JSON.stringify({ appKey: 'ak', cpId: 'cp' })), iCtx);
+  const ok1 = await iCtx.window.parkIap.readyPromise;
+  assert.equal(ok1, false);
+  assert.equal(iCtx.window.parkIap.ready, false);
+  assert.equal(iCtx.window.parkIap.status, 'no_client');
+
+  shouldReject6002 = false;
+  const ok2 = await iCtx.window.parkIap.refresh();
+  assert.equal(ok2, true);
+  assert.equal(iCtx.window.parkIap.ready, true);
+  assert.equal(iCtx.window.parkIap.status, 'ready');
+  assert.ok(iapDispatched.some(e => e.type === 'park233-iap' && e.detail.ready === true));
+
+  // 3. IapCatalog.diagnose() & promptLocked()
+  const origWindow = globalThis.window;
+  const origGuard = globalThis.guard;
+  try {
+    IapCatalog._resetLocks();
+    globalThis.guard = { profileOwner: 'guest', cityGarage: {}, unlocked: {}, leases: {}, iapOwned: {} };
+
+    // Plain web build (no park233 / no parkIap)
+    globalThis.window = {};
+    assert.equal(IapCatalog.diagnose(globalThis.guard).code, 'no_platform');
+
+    // Non-client MetaX environment
+    globalThis.window = { park233: { getAccount: () => ({ uid: null, signedIn: false }) }, parkIap: { ready: false, status: 'no_client' } };
+    assert.equal(IapCatalog.diagnose(globalThis.guard).code, 'no_client');
+
+    // Ready client but logged out -> opens 233 login dialog without creating any order
+    let openedLogin = 0;
+    let noticed = '';
+    let redrawn = 0;
+    globalThis.window = {
+      park233: {
+        getAccount: () => ({ uid: null, signedIn: false }),
+        openAccountPanel: async () => { openedLogin++; return true; }
+      },
+      parkIap: { ready: true, status: 'ready', pay: async () => 0 }
+    };
+    const diag = IapCatalog.promptLocked(m => { noticed = m; }, () => { redrawn++; });
+    assert.equal(diag.code, 'not_logged_in');
+    assert.equal(diag.action, 'login');
+    assert.equal(openedLogin, 1);
+    assert.match(noticed, /登录 233 账号/);
+    await new Promise(r => setImmediate(r));
+    assert.equal(redrawn, 1);
+    assert.equal(IapCatalog.pendingOrders.length, 0);
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.guard = origGuard;
+    IapCatalog._resetLocks();
+  }
+
+  // 4. All 5 UI modules keep .rmbLocked clickable (never disabled/aria-disabled) and invoke probe/prompt helpers
+  for (const file of [
+    'src/online/market.js',
+    'src/online/motor-phone.js',
+    'src/online/encounters.js',
+    'src/panels.js',
+    'src/firefriend.js'
+  ]) {
+    const src = read(file);
+    assert.doesNotMatch(src, /class="[^"]*rmbLocked[^"]*"[^>]*disabled/, `${file} must not block clicks on .rmbLocked`);
+    assert.match(src, /rmbLocked/, `${file} must keep .rmbLocked visual class`);
+  }
+  assert.match(read('src/online/market.js'), /probeAdSupport/);
+  assert.match(read('src/online/market.js'), /promptLocked/);
+  assert.match(read('src/online/motor-phone.js'), /probeAdSupport/);
+  assert.match(read('src/online/motor-phone.js'), /promptLocked/);
+  assert.match(read('src/online/encounters.js'), /probeAdSupport/);
+  assert.match(read('src/online/encounters.js'), /promptLocked/);
+  assert.match(read('src/fleet.js'), /probeAdSupport/);
+  assert.match(read('src/fleet.js'), /showFleetIssue/);
+  assert.match(read('src/panels.js'), /fleetIssue/);
+  assert.match(read('src/screens.js'), /promptLocked/);
+  assert.match(read('src/online/career.js'), /park233-account/);
+});
+
 

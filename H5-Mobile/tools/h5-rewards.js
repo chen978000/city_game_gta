@@ -61,12 +61,58 @@
    }
    try{window.MetaH5Ad.showAd(video,callback)}catch{finish(false,'广告不可用')}
  }
- window.parkRewards={get ready(){return ready},get busy(){return !!pending},until,clear,play};
+ let status='loading',loaded=false,probeId=0,retryCount=0;
+ const retryDelays=[800,2500,6000];
+ function notify(){
+   try{
+     if(typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function'){
+       window.dispatchEvent(new CustomEvent('park233-rewards',{detail:{ready,status}}))
+     }
+   }catch{}
+ }
+ function setReady(nextReady,nextStatus){
+   const changed=ready!==nextReady||status!==nextStatus;
+   ready=nextReady;status=nextStatus;
+   if(changed)notify()
+ }
+ function probe(cb){
+   const ad=window.MetaH5Ad;
+   if(!ad||typeof ad.isAdSupport!=='function'||typeof ad.showAd!=='function'){
+     setReady(false,loaded?'unavailable':'loading');
+     cb?.(false);
+     return
+   }
+   const id=++probeId;
+   let settled=false;
+   const finish=ok=>{
+     if(settled)return;
+     settled=true;
+     clearTimeout(timer);
+     if(id!==probeId){cb?.(ready);return}
+     setReady(ok,ok?'ready':'unsupported');
+     if(!ok&&loaded&&retryCount<retryDelays.length){
+       const wait=retryDelays[retryCount++];
+       setTimeout(()=>{if(!ready)probe()},wait)
+     }
+     cb?.(ok)
+   };
+   const timer=setTimeout(()=>finish(false),3000);
+   try{
+     ad.isAdSupport(video,r=>{
+       const typeOk=r&&(r.adType==null||Number(r.adType)===video);
+       const dataOk=!!(r&&(r.data===1||r.data===true||r.data==='1'));
+       finish(!!(r&&r.code===0&&typeOk&&dataOk&&typeof window.MetaH5Ad?.showAd==='function'))
+     })
+   }catch{finish(false)}
+ }
+ function refresh(cb){retryCount=0;probe(cb)}
+ window.parkRewards={get ready(){return ready},get busy(){return !!pending},get status(){return status},until,clear,play,refresh};
+ if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&!ready)probe()})
+ }
  const script=document.createElement('script');
  script.async=true;script.src='https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js';
- script.onload=()=>{
-   try{window.MetaH5Ad.isAdSupport(video,r=>{ready=r?.code===0&&r.adType===video&&r.data===1&&typeof window.MetaH5Ad.showAd==='function'})}
-   catch{ready=false}
- };
+ script.onload=()=>{loaded=true;probe()};
+ script.onerror=()=>{loaded=true;setReady(false,'unavailable')};
  document.head.appendChild(script)
 })();

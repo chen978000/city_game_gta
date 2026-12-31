@@ -5,7 +5,8 @@ const Firefriend=(()=>{
  function card(g){
     const owned=dispatchOwned(g,4),trial=owned?0:dispatchTrialUntil(4),ads=window.parkRewards;
     const active=vehicle?.wyrm,adReady=!!ads?.ready;
-    const can=!active&&(owned||trial>0||adReady&&!ads.busy);
+    const hardDisabled=active||(!owned&&!trial&&!!ads?.busy);
+    const adLocked=!owned&&!trial&&!adReady&&!ads?.busy;
     const hint=owned?(padActive?'召唤到身边 · Y 骑乘 · 按住 RT 喷火':touchUI?'召唤后靠近骑乘 · 按住攻击喷火':'召唤到身边 · 靠近骑乘 · 按住左键喷火'):
       trial?'试用中 · '+(padActive?'召唤后按 Y 骑乘':'召唤后靠近骑乘 · 按住攻击喷火'):
       adReady?'未拥有 · 观看激励视频可试用 1 分钟':'未拥有 · 观看激励视频可试用 1 分钟（需 233 乐园端）';
@@ -14,8 +15,8 @@ const Firefriend=(()=>{
     const rmbOn=!!(sku&&IapCatalog.rmbEnabled());
     const pState=rmbOn?(IapCatalog.orderState?.(sku.productCode)||(IapCatalog.isPending(sku.productCode)?'pending':null)):null;
     const rmbBtn=sku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-dragon" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':sku.yuan+' 元购买')+'</button>':
-      '<button class="rmbBtn rmbLocked" disabled>'+sku.yuan+' 元 · 233 内购</button>'):'';
-    return '<button class="ride skyPact" data-go="ride4" '+(can?'':'disabled')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>'+rmbBtn
+      '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-dragon">'+sku.yuan+' 元 · 233 内购</button>'):'';
+    return '<button class="ride skyPact'+(adLocked?' adLocked':'')+'" data-go="ride4" '+(hardDisabled?'disabled':'')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>'+rmbBtn
  }
  function bestSpot(){
     let best=null,cost=Infinity;

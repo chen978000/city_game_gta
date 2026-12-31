@@ -170,7 +170,7 @@ function dispatchAdTrial(index,btn,redraw){
    if(Online.active)return;
    if(ok&&dispatchTrialUntil(index)&&gate==='fleet'){deploy(index);toast(msg);return}
    if(typeof redraw==='function')redraw();
-   toast(msg)
+   if(gate==='fleet')showFleetIssue(msg);else toast(msg)
  })
 }
 function deploy(i,freeStart=false,btn=null){
@@ -182,8 +182,10 @@ function deploy(i,freeStart=false,btn=null){
  const trialEnd=owned?0:dispatchTrialUntil(index);
  if(!owned&&!trialEnd){
    if(btn&&window.parkRewards?.ready&&!window.parkRewards.busy)return dispatchAdTrial(index,btn,()=>{if(gate==='fleet')openFleet()});
-   toast('未拥有该载具'+(window.parkRewards?.ready?' · 请观看广告试用 1 分钟':''));
-   return
+   return probeAdSupport(msg=>showFleetIssue(msg),()=>{
+     if(gate==='fleet'&&btn?.isConnected&&window.parkRewards?.ready&&!window.parkRewards.busy)return dispatchAdTrial(index,btn,()=>{if(gate==='fleet')openFleet()});
+     if(gate==='fleet')openFleet()
+   },btn)
  }
  if(index===4)return Firefriend.summon(trialEnd);
  const van=index===5;if(van)i=0;

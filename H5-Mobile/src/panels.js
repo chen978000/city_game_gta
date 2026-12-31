@@ -113,19 +113,24 @@ function homeScreen(){
  '<div class="monsterTag"><i></i> 终极挑战 <strong>烬羽 · 天龙</strong></div>')
 }
 let fleetTrialTimer=0;
+function showFleetIssue(msg){
+ const box=$('sheet')?.querySelector('.fleetBox .fleetIssue');
+ if(box){box.textContent=msg||'';if(msg)box.scrollIntoView({block:'nearest'})}
+ if(msg)toast(msg,3)
+}
 function openFleet(){
  if(Online.active)return MotorNet.open('garage');
  const g=guard||libre,ads=window.parkRewards,adReady=!!ads?.ready;
  clearInterval(fleetTrialTimer);
- let html='<div class="window fleetBox"><div class="eyebrow">FLEET　 /　 天府支援站</div><h2>调度载具</h2><p>仅可调度已拥有载具，其他载具需观看广告试用 1 分钟。受损载具会自动维修。</p><div class="garage">';
+ let html='<div class="window fleetBox"><div class="eyebrow">FLEET　 /　 天府支援站</div><h2>调度载具</h2><p>仅可调度已拥有载具，其他载具需观看广告试用 1 分钟。受损载具会自动维修。</p><div class="fleetIssue" role="status"></div><div class="garage">';
  let hasTrial=false;
  function offer(i,van=false){
   const index=van?5:i,def=van?{name:carNames[35],hint:'五挡后驱，和越野车共用调度时间'}:rigs[i];
   const owned=dispatchOwned(g,index),trial=owned?0:dispatchTrialUntil(index);
   if(trial)hasTrial=true;
   const active=vehicle?.support===i&&!vehicle.wyrm,rest=g.ready[i]>0;
-  const canTry=!owned&&!trial&&adReady&&!ads.busy;
-  const disabled=active||rest&& (owned||trial>0)||(!owned&&!trial&&!canTry);
+  const hardDisabled=active||rest&&(owned||trial>0)||(!owned&&!trial&&!!ads?.busy);
+  const adLocked=!owned&&!trial&&!adReady&&!ads?.busy;
   const state=active?(i===0&&van!==(vehicle.style===35)?'调度中':owned?'驾驶中':'试用中'):
     owned?(rest?ceil(g.ready[i])+'s':'调度 →'):
     trial?(rest?ceil(g.ready[i])+'s':'试用调度 · <span data-trial-cd="'+index+'">'+ceil((trial-Date.now())/1000)+'</span>s'):
@@ -136,8 +141,8 @@ function openFleet(){
   const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
   const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
   const rmbBtn=iapSku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku.yuan+' 元购买')+'</button>':
-    '<button class="rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>'):'';
-  html+='<button class="ride" data-grade="'+grade+'" data-go="ride'+index+'" '+(disabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'+rmbBtn
+    '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-'+dKey+'">'+iapSku.yuan+' 元 · 233 内购</button>'):'';
+  html+='<button class="ride'+(adLocked?' adLocked':'')+'" data-grade="'+grade+'" data-go="ride'+index+'" '+(hardDisabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'+rmbBtn
  }
  for(let i=0;i<4;i++)offer(i);
  if(guard&&!guard.free){
@@ -163,6 +168,11 @@ function openFleet(){
      }
      if(expired){clearInterval(fleetTrialTimer);openFleet()}
    },1000)
+ }
+}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+ for(const ev of ['park233-rewards','park233-iap','park233-account']){
+  window.addEventListener(ev,()=>{if(gate==='fleet'&&!$('sheet').hidden)openFleet()})
  }
 }
 function resultScreen(){

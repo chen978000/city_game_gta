@@ -100,6 +100,54 @@ const IapCatalog=(()=>{
   const g=typeof guard!=='undefined'?guard:null;
   return !!(activePayFn()&&resolveSession(g).ok)
  }
+ function diagnose(g=typeof guard!=='undefined'?guard:null){
+  if(typeof window==='undefined')return {code:'disabled',action:'none',msg:'当前环境不支持内购'};
+  const session=resolveSession(g);
+  if(session.reason==='no_session')return {code:'no_session',action:'none',msg:'请先进入单人街区后使用内购'};
+  const payFn=activePayFn();
+  if(!payFn){
+   const iap=window.parkIap;
+   if(!iap){
+    if(!window.park233)return {code:'no_platform',action:'none',msg:'当前为普通网页包，缺少 233 平台组件（测试内购请用 build:platform 构建）'};
+    return {code:'no_platform',action:'none',msg:'当前构建未包含 233 内购模块'}
+   }
+   const st=iap.status||'loading';
+   if(st==='no_client')return {code:'no_client',action:'none',msg:'请在 233 乐园 App 客户端内打开以体验内购（当前为非客户端环境）'};
+   if(st==='missing_config')return {code:'missing_config',action:'none',msg:'233 内购配置缺失（appKey / cpId）'};
+   if(st==='missing_sdk')return {code:'missing_sdk',action:'retry',msg:'233 内购组件加载中，正在重试…'};
+   if(st==='loading')return {code:'loading',action:'retry',msg:'233 支付组件正在初始化，请稍后再试'};
+   return {code:'init_failed',action:'retry',msg:'233 支付组件未就绪，请重试或重启 233 客户端'}
+  }
+  if(!session.ok){
+   if(session.reason==='not_logged_in')return {code:'not_logged_in',action:'login',msg:'请先登录 233 账号后再使用人民币购买'};
+   if(session.reason==='account_mismatch')return {code:'account_mismatch',action:'none',msg:'233 账号已切换，请回到模式选择重进存档'};
+   return {code:session.reason,action:'none',msg:'当前账号状态暂不可发起内购'}
+  }
+  return {code:'ok',action:'none',msg:''}
+ }
+ function promptLocked(onNotice,onRedraw){
+  const g=typeof guard!=='undefined'?guard:null;
+  const d=diagnose(g);
+  if(d.action==='login'&&typeof window.park233?.openAccountPanel==='function'){
+   onNotice?.(d.msg);
+   Promise.resolve(window.park233.openAccountPanel()).then(()=>onRedraw?.());
+   return d
+  }
+  if(d.action==='retry'&&typeof window.parkIap?.refresh==='function'){
+   onNotice?.(d.msg);
+   window.parkIap.refresh().then(ok=>{
+    if(ok)onRedraw?.();
+    else{
+     const next=diagnose(typeof guard!=='undefined'?guard:null);
+     onNotice?.(next.msg||d.msg);
+     onRedraw?.()
+    }
+   });
+   return d
+  }
+  onNotice?.(d.msg||'请在 233 乐园登录后使用人民币购买');
+  return d
+ }
  const memOrders=new Map();
  function currentOwnerKey(owner){
   if(owner)return String(owner);
@@ -325,7 +373,7 @@ const IapCatalog=(()=>{
   const payFn=activePayFn();
   const g=typeof guard!=='undefined'?guard:null;
   const session=resolveSession(g);
-  if(!payFn||!session.ok)return {ok:false,reason:session.ok?'disabled':session.reason,msg:session.reason==='account_mismatch'?'账号状态已变更，请重新登录核对':'请在 233 乐园登录后使用人民币购买'};
+  if(!payFn||!session.ok)return {ok:false,reason:session.ok?'disabled':session.reason,msg:diagnose(g).msg};
   if(!g)return {ok:false,reason:'no_session',msg:'请先进入单人街区'};
   if(hasPermanent(g,p.kind,p.id))return {ok:true,alreadyOwned:true,product:p,msg:'已永久拥有'};
   if(p.kind==='weapon'&&!g.unlocked?.[p.id]&&typeof Pack!=='undefined'&&typeof Pack.canGain==='function'){
@@ -396,7 +444,7 @@ const IapCatalog=(()=>{
  return {
   SPORT_STYLES,VEHICLES,DISPATCH,WEAPONS,
   allProducts,byProductCode,vehicle,dispatch,weapon,carName,weaponCoinPrice,
-  isSportStyle,isRmbSellable,rmbEnabled,isPending,orderState,lockCoin,unlockCoin,
+  isSportStyle,isRmbSellable,rmbEnabled,diagnose,promptLocked,isPending,orderState,lockCoin,unlockCoin,
   hasPermanent,isOwned,recordVerifiedPurchase,reconcilePending,buyRmb,pendingOrders,loadOrders,_resetLocks
  }
 })();

@@ -216,7 +216,10 @@ $('sheet').addEventListener('click',e=>{
  else if(action.startsWith('diff')){difficulty=i;homeScreen()}
  else if(action.startsWith('ride'))deploy(i,false,button);
  else if(action.startsWith('sport')){if(MotorNet.prepare())MotorNet.inspect(+action.slice(5))}
- else if(action.startsWith('iap-dispatch-')&&typeof IapCatalog!=='undefined'){IapCatalog.buyRmb('dispatch',action.slice(13),()=>{if(gate==='fleet')openFleet()})}
+ else if(action.startsWith('iap-dispatch-')&&typeof IapCatalog!=='undefined'){
+   if(!IapCatalog.rmbEnabled())IapCatalog.promptLocked(msg=>showFleetIssue(msg),()=>{if(gate==='fleet')openFleet()});
+   else IapCatalog.buyRmb('dispatch',action.slice(13),res=>{if(gate==='fleet')openFleet();if(res&&!res.ok&&res.msg)showFleetIssue(res.msg)})
+ }
  else if(action.startsWith('desk'))officeChoice(i);
  else if(action.startsWith('course'))runRace(i);
  else if(action==='race-menu')startRace();

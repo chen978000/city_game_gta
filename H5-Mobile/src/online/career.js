@@ -107,3 +107,14 @@ function careerTick(g,dt){
 }
 window.addEventListener('pagehide',persistCareer);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persistCareer();else if(guard&&guard===currentCareer){ensureDaily(guard);syncTitles(guard);recoverPurchases(guard)}});
+window.addEventListener('park233-account',()=>{
+ const g=guard;
+ if(g&&g===currentCareer&&!g.badSave&&!me&&!inArena&&!g.rushMode&&!g.awaitStart&&window.citySaves&&g.profileOwner!==window.citySaves.owner()){
+   persistCareer();
+   if(typeof showHome==='function'){showHome();if(typeof toast==='function')toast('233 账号已切换，请继续进入街区',2.8);return}
+ }
+ if(g&&g===currentCareer)recoverPurchases(g);
+ if(typeof syncUI==='function')syncUI()
+});
+window.addEventListener('park233-rewards',()=>{if(typeof syncUI==='function')syncUI()});
+window.addEventListener('park233-iap',()=>{if(guard&&guard===currentCareer)recoverPurchases(guard);if(typeof syncUI==='function')syncUI()});

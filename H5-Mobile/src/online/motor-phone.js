@@ -20,7 +20,12 @@
  const nearby=(p,q)=>blip(actor(),p)-blip(actor(),q);
  const routeTo=s=>btn('pin',s.name+'　'+StreetNav.metres(blip(actor(),s)),false,s.id);
  const safe=s=>Online.esc(String(s??''));
- let picker=0,body=null;
+ let picker=0,body=null,inspectView=null;
+ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  for(const ev of ['park233-rewards','park233-iap','park233-account']){
+   window.addEventListener(ev,()=>{if(inspectView&&typeof Online!=='undefined'&&!Online.active&&Online.page&&body?.isConnected)inspectView()})
+  }
+ }
  function artwork(s,large=false){
    const kind=band(s),colour='#'+s.color.toString(16).padStart(6,'0');
    const cx=kind===1?41:32,rx=kind===1?14:12;
@@ -259,15 +264,16 @@
    const pendingRmb=!!pState;
    const rmbText=pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku?.yuan+' 元购买';
    html+=btn('order',air?(record?'确认召唤':'确认购买并召唤'):(record?'确认送车':'确认购买并送车'),true,style,pendingRmb||blocked()||!!record&&!record.hp,price);
+   inspectView=()=>inspect(style);
    if(iapSku){
      html+=rmbOn?btn('rmb',rmbText,false,style,pendingRmb):
-       '<button class="onBtn mn-btn rmbBtn rmbLocked" disabled>'+iapSku.yuan+' 元 · 233 内购</button>';
+       '<button class="onBtn mn-btn rmbBtn rmbLocked" data-mn="rmb" data-ref="'+style+'">'+iapSku.yuan+' 元 · 233 内购</button>';
    }
    const ads=window.parkRewards,trial=!Online.active&&!record&&s.price&&ads?.until('vehicle',style);
    if(!Online.active&&!record&&s.price){
      html+=trial?btn('demo','领取试用车 · 剩余 '+ceil((trial-Date.now())/1000)+' 秒',false,style,blocked()||ads.busy):
        ads?.ready?btn('demo','观看激励视频，试用 1 分钟',false,style,blocked()||ads.busy):
-       btn('demo','观看激励视频，试用 1 分钟（需 233 端）',false,style,true);
+       '<button class="onBtn mn-btn adLocked" data-mn="demo" data-ref="'+style+'"'+(ads?.busy?' disabled':'')+'>观看激励视频，试用 1 分钟（需 233 端）</button>';
      html+=tip('按现实时间计时，到期自动下车，试用车不入库。');
    }
    if(style===35)html+=tip('前两排共四座 · 五挡后驱 · 50 L');
@@ -277,6 +283,7 @@
    html+=btn(record?'garage':'shop',record?'返回车库':'返回车型列表');
    page(air?titleOf(s):record?'我的爱车':'确认购车',html,cmd=>{
      if(cmd==='rmb'&&!Online.active&&!record&&typeof IapCatalog!=='undefined'){
+       if(!IapCatalog.rmbEnabled())return IapCatalog.promptLocked(msg=>{showIssue(msg);Online.notice?.(msg)},()=>{if(body?.isConnected&&!Online.active)inspect(style)});
        return IapCatalog.buyRmb('vehicle',style,res=>{
          if(!body?.isConnected||Online.active)return;
          inspect(style);
@@ -284,10 +291,16 @@
        })
      }
      if(cmd==='demo'&&!Online.active&&!record){
-       if(blocked()||!pickup(style))return showIssue('请下车并移至开阔处');
-       if(ads.until('vehicle',style))return Solo.demo(style,pickup(style));
+       if(ads?.until?.('vehicle',style)){
+         if(blocked()||!pickup(style))return showIssue('请下车并移至开阔处');
+         return Solo.demo(style,pickup(style))
+       }
        const panel=body,b=body.querySelector('[data-mn=demo]');
-       if(!ads.ready||ads.busy||!b)return;
+       if(!ads?.ready){
+         return probeAdSupport(msg=>{showIssue(msg);Online.notice?.(msg)},()=>{if(panel.isConnected&&!Online.active)inspect(style)},b)
+       }
+       if(blocked()||!pickup(style))return showIssue('请下车并移至开阔处');
+       if(ads.busy||!b)return;
        b.disabled=true;b.textContent='视频播放中…';
        return ads.play('vehicle',style,(ok,msg)=>{
          if(!panel.isConnected||Online.active)return;
