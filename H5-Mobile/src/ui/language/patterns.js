@@ -41,6 +41,10 @@
    if((m=t.match(/^(\d+) \/ (\d+) 击退$/)))return m[1]+'/'+m[2]+' KOs';
    if((m=t.match(/^(\d+) 分$/)))return m[1]+(m[1]==='1'?' pt':' pts');
    if((m=t.match(/^(.*?)挑战\s*(\d+)\s*级\s*(?:(\d+)\s*秒后自动开启)?$/)))return (m[1]?compose(m[1])+' ':'')+'Wave '+m[2]+(m[3]?' in '+m[3]+'s':'');
+   if((m=t.match(/^(.*?)挑战\s*(\d+)\s*级\s*(\d+)\s*秒后异动$/)))return (m[1]?compose(m[1])+' ':'')+'Wave '+m[2]+' in '+m[3]+'s';
+   if((m=t.match(/^(.*?)挑战\s*(\d+)\s*级\s*异动已就绪$/)))return (m[1]?compose(m[1])+' ':'')+'Wave '+m[2]+' ready';
+   if((m=t.match(/^(.*?)开启无尽\s*(\d+)\s*秒后异动$/)))return (m[1]?compose(m[1])+' ':'')+'Endless in '+m[2]+'s';
+   if((m=t.match(/^(.*?)开启无尽\s*异动已就绪$/)))return (m[1]?compose(m[1])+' ':'')+'Endless ready';
    if((m=t.match(/^(.+?)\s*秒后自动开启$/)))return compose(m[1])+'s to start';
    if((m=t.match(/^前往\s*(.*?)\s*→$/)))return 'Go to '+m[1]+' →';
    if((m=t.match(/^(\d+)\s*组\s+(\d+)\s*\/\s*3\s*次/)))return 'Sets '+m[1]+' · '+m[2]+'/3 reps';
@@ -67,6 +71,8 @@
    if(matchLabels.has(t))return matchLabels.get(t);
    let m;
    const item=name=>matchLabels.get(name)||name;
+   if(t==='异动已就绪')return 'Wave ready';
+   if((m=t.match(/^异动 (\d+)s$/)))return 'Wave in '+m[1]+'s';
    if((m=t.match(/^精灵球 \+(\d+)\s*·\s*(.+)$/))){
      const total=m[2].match(/^现有 (\d+) 个$/);
      return 'Capture orbs +'+m[1]+' · '+(total?total[1]+' in bag':en(m[2]))

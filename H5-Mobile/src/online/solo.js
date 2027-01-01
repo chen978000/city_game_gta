@@ -86,8 +86,8 @@ function soloTick(dt){
  updateQuick(u);CrownWalk.hud(u);
  if(u)careerTick(guard,dt);
  if(!u)return;
+ if(!paused&&!gate&&typeof Police!=='undefined')Police.tick(dt);
  MotorNet.tick(dt);soloWorkTick(u,dt);
- CrimeStory.tick(dt);
  const hide=!!gate||!u.hp||!!race||mutedUI||!!viewer||!!director||!!shootout||Subway.active()||Takeover.active()||RiverSport.active();
  if($('onMobile').hidden!==hide)$('onMobile').hidden=hide;
  lifeTick()

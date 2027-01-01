@@ -1,15 +1,17 @@
+// might 为该武器单发总威力（散射含全部弹丸），按售价从低到高严格递增。
+// 售价见 pack.js 的 soloGuns：pulse 300 → orbit 962600；裂隙重炮有独立充能机制，不在此列。
 const arsenal={
- pulse:{lo:1,hi:3,names:['微光手枪','磷火手枪','双晶手枪'],tag:'轻型',tip:'容易控制，适合小目标和逐块拆墙',color:0xffbd44},
- rapid:{lo:2,hi:7,names:['蜂鸣冲锋枪','骤雨冲锋枪','天河双流'],tag:'速射',tip:'短距离连发，连续命中后加速',color:0xff9673},
- storm:{lo:4,hi:10,names:['风暴突击步枪','极昼机枪','日蚀 · 星河'],tag:'风暴',tip:'稳定连射，第五击引爆目标周围',color:0xffcf5d},
- fan:{lo:2,hi:10,names:['火种散射器','日冕散射炮','白昼 · 焰潮'],tag:'扇面',tip:'近距离多束重叠，打散正面兽群',color:0xff7354},
- bolt:{lo:2,hi:10,names:['轻羽弩','极光重弩','霜纹 · 穿云'],tag:'穿透',tip:'贯穿成排目标，附带短暂冰缓',color:0x66efa4},
- rail:{lo:2,hi:10,names:['棱镜激光枪','虹桥聚能束','北辰 · 流明'],tag:'聚能',tip:'持续照射同一只异兽，光束逐渐增幅',color:0x56ddff},
- glaze:{lo:3,hi:10,names:['薄霜投射器','雪幕涌流','凛冬 · 雪崩'],tag:'控场',tip:'冰晶爆开，短暂冻结范围内的异兽',color:0x9eeaff},
- arc:{lo:4,hi:10,names:['电弧线圈','连环闪电','九天 · 雷池'],tag:'弹射',tip:'电弧在周围多个目标间跳跃',color:0xaeb3ff},
- shell:{lo:4,hi:10,names:['星落迫击炮','超新星迫击炮','终焉 · 超重星'],tag:'爆破',tip:'弧线落地，炸开大范围掩体',color:0xcb91ff},
- rift:{lo:6,hi:10,names:['奇点发生器','坍缩引擎','深渊 · 黑洞'],tag:'引力',tip:'牵引异兽和建筑碎片，收缩时爆发',color:0xcd83ff},
- orbit:{lo:6,hi:10,names:['双子引星仪','彗星列阵','熔星 · 天降'],tag:'星落',tip:'两道陨星跟随目标，延迟命中',color:0xffaa38}
+ pulse:{lo:1,hi:3,might:10,names:['微光手枪','磷火手枪','双晶手枪'],tag:'轻型',tip:'容易控制，适合小目标和逐块拆墙',color:0xffbd44},
+ rapid:{lo:2,hi:7,might:20,names:['蜂鸣冲锋枪','骤雨冲锋枪','天河双流'],tag:'速射',tip:'短距离连发，连续命中后加速',color:0xff9673},
+ storm:{lo:4,hi:10,might:70,names:['风暴突击步枪','极昼机枪','日蚀 · 星河'],tag:'风暴',tip:'稳定连射，第五击引爆目标周围',color:0xffcf5d},
+ fan:{lo:2,hi:10,might:35,names:['火种散射器','日冕散射炮','白昼 · 焰潮'],tag:'扇面',tip:'近距离多束重叠，打散正面兽群',color:0xff7354},
+ bolt:{lo:2,hi:10,might:50,names:['轻羽弩','极光重弩','霜纹 · 穿云'],tag:'穿透',tip:'贯穿成排目标，附带短暂冰缓',color:0x66efa4},
+ rail:{lo:2,hi:10,might:95,names:['棱镜激光枪','虹桥聚能束','北辰 · 流明'],tag:'聚能',tip:'持续照射同一只异兽，光束逐渐增幅',color:0x56ddff},
+ glaze:{lo:3,hi:10,might:160,names:['薄霜投射器','雪幕涌流','凛冬 · 雪崩'],tag:'控场',tip:'冰晶爆开，短暂冻结范围内的异兽',color:0x9eeaff},
+ arc:{lo:4,hi:10,might:125,names:['电弧线圈','连环闪电','九天 · 雷池'],tag:'弹射',tip:'电弧在周围多个目标间跳跃',color:0xaeb3ff},
+ shell:{lo:4,hi:10,might:205,names:['星落迫击炮','超新星迫击炮','终焉 · 超重星'],tag:'爆破',tip:'弧线落地，炸开大范围掩体',color:0xcb91ff},
+ rift:{lo:6,hi:10,might:265,names:['奇点发生器','坍缩引擎','深渊 · 黑洞'],tag:'引力',tip:'牵引异兽和建筑碎片，收缩时爆发',color:0xcd83ff},
+ orbit:{lo:6,hi:10,might:340,names:['双子引星仪','彗星列阵','熔星 · 天降'],tag:'星落',tip:'两道陨星跟随目标，延迟命中',color:0xffaa38}
 };
 const bountyGrade=[1,4,5,7,9,10],trainingCap=[3,5,6,8,9,10];
 const dpsCurve=[0,53,72,95,136,178,232,307,406,537,698];
@@ -43,7 +45,7 @@ function gearStats(k,level,grade=0,g=guard||{power:1,mag:1,rate:1,holster:1}){
    rift:[1.46-.272*q,3+rank*.21,1.19,1.26],
    orbit:[1.05-.393*q,4+rank*.338,1.27,1.136]
  }[k];
- let base=dpsCurve[rank]*weight*step*(g.rushMode?1.6:1);
+ let base=a.might*(g.rushMode?1.6:1);
  return {...a,k,rank,tier,name:(k==='storm'&&g.streetAK?'AK · ':'')+rankName(a,rank),hit:max(1,round(base*g.power/pellets)),interval:step/g.rate,cap:round(rounds*g.mag),reload:max(.49,reload*g.holster),pellets,crowns}
 }
 function novaRank(g){return g.rushMode?10:g.novaLevel||4}

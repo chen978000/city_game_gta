@@ -3,18 +3,19 @@
 function scheduleChallenge(g){
  g.nextIn=g.free?null:g.done===0?30:g.done===1?60:180;
 }
+// 异动倒计时只提示可迎战窗口；倒计时归零后停在就绪状态，等玩家点击（或按 J）才开战。
 function countChallenge(g,dt){
  if(g.touring||g.nextIn==null||g.ended||g.free||g.phase!=='ready'&&g.phase!=='loot')return;
  if(gate||director||race||Circuits.practice()||shootout||Leisure.current()||hudPause||paused||Subway.active()||document.hidden&&!capturing)return;
  g.nextIn=max(0,g.nextIn-dt);
- if(g.nextIn<1e-6&&g.phase==='ready')acceptChallenge(true)
 }
 function challengeLabel(g){
  if(g.touring)return (padActive?'LB+↑　':touchUI?'':'J　')+(window.parkLanguage.en?'Tour · Start challenge':'漫游中 · 开启挑战');
  const name=(padActive?'LB+↑　':touchUI?'':'J　')+(g.done>=captains.length?'开启无尽':'挑战 '+(g.done+1)+' 级');
  if(g.nextIn==null)return name+'　›';
  const left=ceil(max(0,g.nextIn-1e-6));
- return name+'　'+(W<=(padActive?990:760)?left+' 秒后开战':left+' 秒后自动开启')
+ if(left<=0)return name+'　异动已就绪　›';
+ return name+'　'+left+' 秒后异动';
 }
 const captains=[
  ['web','绒夜蛛后',GiantArt.size('web'),157,'蛛群母体 · 留意蓄力扑咬'],

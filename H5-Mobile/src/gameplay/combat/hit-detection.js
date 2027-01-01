@@ -142,6 +142,11 @@ function pulseGuard(){
  const c=vehicle||player,p=V(c.x,c.y+1,c.z);
  const R=8.2;g.pulse=7*g.coolFactor;g.safe=max(.89,g.safe);
  blastAt(p,26+g.level*4.6,R,0x70eaff,'pulse');
+ if(typeof Police!=='undefined')for(const o of crowd){
+  if(o.seated||o.streetDown||o.down>0||hypot(o.x-c.x,o.z-c.z)>R||abs(o.y-c.y)>2.6)continue;
+  if(RaceProtection.inside(o)||SchoolGuard.target(o))continue;
+  if(o.policeAI)Police.officerHit(o,'special');else Police.report(o,'special',{x:c.x,z:c.z})
+ }
  for(const n of monsters){
    if(n.dead||blip(n,c)>R+n.radius||n.kind==='king'||SchoolGuard.target(n))continue;
    const d=max(.1,blip(n,c));

@@ -2,7 +2,7 @@ function warnAt(n,x,y,z,r,t,damage,kind='impact',offset=0){
  const boss=n.kind==='king',loud=kind==='flare'||boss,src=enemyCenter(n);
  // Keep the record for the callers that attach a block or a dragon muzzle.
  const dead=SchoolGuard.crossing(src,{x,z});
- hazards.push({n,x,y,z,r,t,life:t,left:t+offset,damage,kind,boss,loud,dead,src,c:boss?0xff434d:kind==='spore'?0xff8c34:0xff6657})
+ hazards.push({n,x,y,z,r,t,life:t,left:t+offset,damage:damage*monsterDamageScale,kind,boss,loud,dead,src,c:boss?0xff434d:kind==='spore'?0xff8c34:0xff6657})
 }
 function windUp(n,t){
  if(ac&&soundOn)TownSound.wind(n);n.windTotal=n.wind=t;n.atk++;n.act='wait';
@@ -245,7 +245,7 @@ function creatureMotion(n,t,c){
     }
     const reach=giant?n.height*.989:2.28;
     if(c===(vehicle||player)&&!n.hitDash&&dist<reach+(vehicle?1:0)&&!airTarget&&(!giant||abs(dx*cos(n.a)-dz*sin(n.a))<4.64)){
-       n.hitDash=true;hurtHero(16,n.x,n.z,k)
+       n.hitDash=true;hurtHero(16*monsterDamageScale,n.x,n.z,k)
     }
     if(giant&&dist<giant.stop*.774)n.turn=0;
     hurtPeople(x,z,1.6,1);

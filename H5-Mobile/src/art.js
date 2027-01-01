@@ -1,4 +1,6 @@
 // The 8 invaders share hit feedback, but have their own silhouettes and motion.
+// 怪兽伤害总倍率：只放大怪物造成的伤害（不改变玩家武器、坠落等来源）。
+const monsterDamageScale=3;
 const fauna={
  web:['斑点蛛',29,2.5,1.15,.78,1.78,6,6,0x33215b,0x8246c0,0xff66cb],
  pup:['棘背兽',46,3.78,1.53,.81,2.12,8,8,0x19363c,0x18af8e,0xc8ff67],

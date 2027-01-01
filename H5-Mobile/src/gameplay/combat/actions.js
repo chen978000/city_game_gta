@@ -61,8 +61,9 @@ function fireGuard(x,y){
        trace(emit,spot,a.color,.135,.042);return
      }
    }
-   if(alarm&&!rival)CityLife.alarmHit(alarm,shooter);
+   if(alarm&&!rival){CityLife.alarmHit(alarm,shooter);if(typeof Police!=='undefined')Police.gunHit(alarm,shooter)}
    if(stop){trace(emit,spot,a.color,.095,.04);return}
+   if(!rival&&!front&&wall.o&&typeof Police!=='undefined')Police.gunWall(wall.p,shooter);
    if(lead&&typeof catchOnRay==='function'&&catchOnRay(origin,dir,front?.d||wall.d,a,emit))return;
    if(!front&&!wall.o){
       if(!weight)trace(emit,spot,a.color,.158,.065);

@@ -116,6 +116,10 @@ const StreetDamage=(()=>{
    if(c?.type==='citizen'&&hypot(c.x-at.x,c.z-at.z)<1.36&&abs(c.y+.9-at.y)<1.6){
       // The nova cast already checked line of sight and protected actors.
       // Its delayed impact must not repeat or override that decision.
+      if(!c.streetDown&&typeof Police!=='undefined'){
+       if(c.policeAI)Police.officerHit(c,'special');
+       else Police.report(c,'special',{x:a.origin.x,z:a.origin.z})
+      }
       if(!a.nova&&!c.streetDown)knock(c,{x:c.x-a.origin.x,z:c.z-a.origin.z},true);
       return true
    }

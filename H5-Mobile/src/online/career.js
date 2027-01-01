@@ -20,6 +20,7 @@ function persistCareer(){
     weapons,kit:g.kit,...(normal.cityStats||cityStats(normal)),
     daily:ensureDaily(g),titles:ensureTitles(g),trophyClaimed:ensureTrophyClaims(g),chests:ensureChests(g),
     ...(typeof Striker!=='undefined'?{striker:Striker.record(g)}:{}),
+    police:typeof Police!=='undefined'?Police.snapshot():null,
     achievements:StreetTrophy.snapshot(),preferences:{sensitivity,soundOn,fold:$('quickCity').classList.contains('folded'),look:localLook,boost:soloBoostChoice}});
    if(lastSave!==json){
     if(api.write(g.profileOwner,json)===false){saveWarning();return false}
@@ -28,7 +29,7 @@ function persistCareer(){
    return !saveError
  }catch{saveWarning();return false}
 }
-function leaveCareer(){if(typeof CrimeStory!=='undefined')CrimeStory.cleanup();persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
+function leaveCareer(){if(typeof Police!=='undefined')Police.reset(true);persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
 function saveSoon(){
  if(queuedSave||savingBatch)return;
  queuedSave=true;queueMicrotask(()=>{queuedSave=false;persistCareer()})
@@ -62,6 +63,7 @@ function attachCareer(g){
    ensureTrophyClaims(g);
    g.chests=restoreChests(data.chests);
    if(typeof Striker!=='undefined')g.striker=Striker.restore(data.striker);
+   if(typeof Police!=='undefined')Police.restore(data.police);
    const normal=g.rushMode&&reserve?.g||g;
    for(const k of Object.keys(cityStats(normal))){
      if(Number.isFinite(data[k]))(normal.cityStats||normal)[k]=data[k]

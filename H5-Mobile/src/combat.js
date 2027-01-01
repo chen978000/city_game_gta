@@ -66,7 +66,7 @@ function hurtHero(value,x,z,kind){
  if(vehicle){damageHull(vehicle,damage);return}
  const absorbed=min(round(damage*.5),g.ward);g.ward-=absorbed;
  g.hp=max(0,round(g.hp-(damage-absorbed)));
- if(g.hp<=0)g.ended='lost'
+ if(g.hp<=0){if(kind==='police'&&typeof Police!=='undefined'&&Police.active()&&Police.playerDown())return;g.ended='lost'}
 }
 function hurtPeople(x,z,r,amount){
  for(const n of crowd){

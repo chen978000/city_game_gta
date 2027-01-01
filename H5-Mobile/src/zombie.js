@@ -370,7 +370,7 @@ function ztyrant(n,t,c){
      const p=V(n.x,n.y+2.3,n.z);for(let i=0;i<12;i++)spark(p,rr(2,6.5),0xffc86a);
      sfx('impact',.8);shaking=max(shaking,.13);ring(p,7,0xffb347,.3)
    }else{n.x=nx;n.z=nz}
-   if(!n.zhit&&hypot(c.x-n.x,c.z-n.z)<2.3+n.radius*.4){n.zhit=1;hurtHero(def[6]*.8,n.x,n.z,'tyrant')}
+   if(!n.zhit&&hypot(c.x-n.x,c.z-n.z)<2.3+n.radius*.4){n.zhit=1;hurtHero(def[6]*.8*monsterDamageScale,n.x,n.z,'tyrant')}
    if(n.zt<=0){n.zst='';n.zhit=0;n.zt=1.5}
    return
  }

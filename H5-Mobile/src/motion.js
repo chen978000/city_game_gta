@@ -707,9 +707,11 @@ function bop(target=null){
     return
   }
   if(n===buddy){buddy=null;until=0}
-  n.follow=false;n.panic=0;n.angry=5.4;say(n,pick(['嘿！','看招！','我可要还手了！']),1.21);n.down=.985;n.vx=sin(a)*6.61;n.vz=cos(a)*6.61;n.vy=3.57;
+  if(n.policeAI){if(typeof Police!=='undefined')Police.officerHit(n,'melee')}
+  else if(typeof Police!=='undefined')Police.report(n,'melee',{x:player.x,z:player.z});
+  n.follow=false;n.panic=2.4;n.angry=0;say(n,n.policeAI?'袭警！呼叫支援！':pick(['哎哟！','打人啦！','别动手！']),1.21);n.down=.985;n.vx=sin(a)*6.61;n.vz=cos(a)*6.61;n.vy=3.57;
   n.wait=0;n.look=0;n.wave=0;stats.punch++;
-  sfx('bonk');shaking=.074;ring(V(n.x,n.y+1.29,n.z),1.4,0xffe8ae,.28);award(140,'近身击退');return
+  sfx('bonk');shaking=.074;ring(V(n.x,n.y+1.29,n.z),1.4,0xffe8ae,.28);return
  }
  if(n&&blip(n,player)>=5.96){toast('再靠近一些');return}
  const ray=scanRay(camera.position,camera.getWorldDirection(V()),3.68+(modeCam?camera.position.distanceTo(V(player.x,player.y+1.727,player.z)):0));
@@ -727,7 +729,14 @@ function hitActors(pos,r,f,directHit=null){
     continue
   }
   o.heading=atan2(x,z);o.panic=rr(2.3,4.5);o.wave=o.look=o.wait=0;
-  if(d<r)StreetDamage.knock(o,{x,z},true);
+  if(d<r){
+   const hit=StreetDamage.canFall(o);
+   StreetDamage.knock(o,{x,z},true);
+   if(hit&&typeof Police!=='undefined'){
+    if(o.policeAI)Police.officerHit(o,'explosion');
+    else Police.report(o,'explosion',{x:pos.x,z:pos.z})
+   }
+  }
  }
  for(let c of cars){
    if(c.dead)continue;

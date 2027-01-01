@@ -1,0 +1,10 @@
+#policeHud{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:36;min-width:210px;max-width:86vw;padding:7px 14px 8px;border-radius:12px;background:rgba(10,18,36,.82);border:1px solid rgba(112,184,255,.5);color:#eaf4ff;font:600 13px/1.35 system-ui,-apple-system,"Microsoft YaHei",sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+#policeHud b{display:block;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#policeHud .pbar{display:block;height:7px;margin-top:5px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
+#policeHud .pbar i{display:block;height:100%;background:linear-gradient(90deg,#6fd0ff,#ffd166);border-radius:4px;transition:width .08s linear}
+#policeHud .pbar em{position:absolute;inset:0;font-style:normal;font-size:10px;line-height:7px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#policeSurrender{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:38;padding:11px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(26,44,84,.9);color:#f4f8ff;font:700 14px/1 system-ui,-apple-system,"Microsoft YaHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#policeSurrender.on{background:#ffcf5c;color:#1b2436;border-color:#fff2c4}
+body.quickMode #policeSurrender{right:16px}
+#policeFade{position:fixed;inset:0;background:#05070d;opacity:0;transition:opacity .3s ease;pointer-events:none;z-index:72}
+#policeFade.on{opacity:1}

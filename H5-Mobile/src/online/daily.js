@@ -294,7 +294,6 @@ function growthHeader(active,u,g){
  const chestDot=hasChestAlert(g)?'<i class="tabDot"></i>':'';
  const z=g.zombie;
  return '<header><button data-back>‹</button>任务'+
-  (z?'':'<button data-tab="crime" class="'+(active==='crime'?'gold':'')+'">🎬 剧情</button>')+
   '<button data-tab="story" class="'+(active==='story'?'gold':'')+'">街区成长</button>'+
   '<button data-tab="live" '+(storyState(g).i===(z?siegeChapters:streetChapters).length?'disabled':'')+' class="'+(active==='live'?'gold':'')+'">进行中</button>'+
   (z?'':'<button data-tab="daily" class="'+(active==='daily'?'gold':'')+'">每日'+dailyDot+'</button>')+
@@ -397,8 +396,7 @@ function handleGrowthNav(b){
  const tab=b.dataset.tab;
  if(!tab)return false;
  if(typeof clearChestTimer==='function')clearChestTimer();
- if(tab==='crime')CrimeStory.openBoard();
- else if(tab==='story')storyMenu();
+ if(tab==='story')storyMenu();
  else if(tab==='live')storyMenu(storyState(guard).i,true);
  else if(tab==='daily')openDailySheet();
  else if(tab==='chests')openChestsSheet();

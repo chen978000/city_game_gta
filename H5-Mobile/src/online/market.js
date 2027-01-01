@@ -10,23 +10,20 @@ const quickIcons=[
 let quickStamp='';
 function updateQuick(u){
  const bar=$('quickCity'),g=guard;
- const hide=!u?.hp||!!gate||!!race||!!viewer||!!director||!!shootout||mutedUI||g.zombie||Subway.active()||RiverSport.active()||Takeover.active()||(typeof CrimeStory!=='undefined'&&CrimeStory.active());
+ const hide=!u?.hp||!!gate||!!race||!!viewer||!!director||!!shootout||mutedUI||g.zombie||Subway.active()||RiverSport.active()||Takeover.active();
  if(bar.hidden!==hide){bar.hidden=hide;document.body.classList.toggle('quickMode',!hide)}
  if(hide)return;
  const s=storyState(g),row=streetChapters[s.i],busy=playing(g)||!!u.workTarget||g.phase==='loot';
  const dot=hasGrowthDot(g);
- const camp=typeof CrimeStoryData!=='undefined'?CrimeStoryData.ensureCampaign(g):null;
- const nextCh=camp&&typeof CrimeStoryData!=='undefined'?CrimeStoryData.nextUnfinishedChapter(camp):null;
- const showCrime=!!nextCh&&!busy&&g.hiddenCrime!==nextCh.id&&!(camp?.clearedChapters||[]).includes('ch01');
- const stamp=s.i+':'+u.cash+':'+busy+':'+Number(dot)+':'+(showCrime?nextCh.id:'')+':'+g.done+':'+Math.floor(g.nextIn||0)+':'+g.touring;
+ const stamp=s.i+':'+u.cash+':'+busy+':'+Number(dot)+':'+g.done+':'+Math.floor(g.nextIn||0)+':'+g.touring;
  if(stamp===quickStamp){
-   if(row&&row[2]>1&&!busy&&!showCrime){
+   if(row&&row[2]>1&&!busy){
      const meter=$('quickProgress');
      if(meter&&meter.textContent!==String(floor(s.n)))meter.textContent=floor(s.n)
    }
    const waveLbl=$('quickWaveLabel');
    if(waveLbl){
-     const txt=g.touring?'漫游挑战':g.done>=captains.length?'无尽来袭':g.nextIn!=null?'异动 '+ceil(max(0,g.nextIn-1e-6))+'s':'挑战 '+nextStage(g)+' 级';
+     const txt=g.touring?'漫游挑战':g.done>=captains.length?'无尽来袭':g.nextIn!=null?(g.nextIn>1e-6?'异动 '+ceil(max(0,g.nextIn-1e-6))+'s':'异动已就绪'):'挑战 '+nextStage(g)+' 级';
      if(waveLbl.textContent!==txt)waveLbl.textContent=txt;
      const waveBtn=waveLbl.closest('button');
      if(waveBtn)waveBtn.classList.toggle('imminent',!g.touring&&g.nextIn!=null&&g.nextIn<=5);
@@ -34,14 +31,12 @@ function updateQuick(u){
    return
  }
  quickStamp=stamp;
- const taskBanner=showCrime
-   ?'<section><button data-fast="crime"><strong>🎬 剧情 · '+nextCh.title+'</strong>开始章节　<b>+'+nextCh.budget+'</b></button><button data-fast="dismissCrime">×</button></section>'
-   :(row&&!busy&&g.hiddenChapter!==s.i?'<section><button data-fast="track"><strong>街区 '+(s.i%10+1)+'/'+10+' · '+row[0]+(row[2]>1?' <span id="quickProgress">'+floor(s.n)+'</span>/'+row[2]:'')+'</strong>立即前往　<b>+'+row[3]+'</b></button><button data-fast="dismiss">×</button></section>':'');
- const waveText=g.touring?'漫游挑战':g.done>=captains.length?'无尽来袭':g.nextIn!=null?'异动 '+ceil(max(0,g.nextIn-1e-6))+'s':'挑战 '+nextStage(g)+' 级';
+ const taskBanner=row&&!busy&&g.hiddenChapter!==s.i?'<section><button data-fast="track"><strong>街区 '+(s.i%10+1)+'/'+10+' · '+row[0]+(row[2]>1?' <span id="quickProgress">'+floor(s.n)+'</span>/'+row[2]:'')+'</strong>立即前往　<b>+'+row[3]+'</b></button><button data-fast="dismiss">×</button></section>':'';
+ const waveText=g.touring?'漫游挑战':g.done>=captains.length?'无尽来袭':g.nextIn!=null?(g.nextIn>1e-6?'异动 '+ceil(max(0,g.nextIn-1e-6))+'s':'异动已就绪'):'挑战 '+nextStage(g)+' 级';
  const imminent=!g.touring&&g.nextIn!=null&&g.nextIn<=5;
  const waveBtnHtml='<button data-fast="wave" class="'+(imminent?'imminent':'')+'"><svg viewBox="0 0 24 24"><path d="M12 2c-4 0-7 3-7 7 0 2 1 4 3 6l-2 5h12l-2-5c2-2 3-4 3-6 0-4-3-7-7-7z"/></svg><span id="quickWaveLabel">'+waveText+'</span></button>';
  bar.innerHTML='<div>'+quickIcons.map(([id,title,path])=>'<button data-fast="'+id+'">'+(id==='task'&&dot?'<i class="taskDot"></i>':'')+'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+title+'</button>').join('')+waveBtnHtml+'</div>'+
-   '<button data-fast="wallet"><b>币</b> '+u.cash.toLocaleString()+'</button>'+taskBanner;
+   '<button data-fast="wallet"><b>$</b> '+u.cash.toLocaleString()+'</button>'+taskBanner;
  if(bar.classList.contains('folded'))bar.querySelector('[data-fast=fold]').lastChild.textContent='展开';
  bar.onclick=e=>{
    const id=e.target.closest('button')?.dataset.fast;
@@ -52,9 +47,7 @@ function updateQuick(u){
      bar.querySelector('[data-fast=fold]').setAttribute('aria-expanded',String(!folded));
      bar.querySelector('[data-fast=fold]').lastChild.textContent=folded?'展开':'折叠';return
    }
-   if(id==='dismissCrime'){bar.querySelector('section').hidden=true;if(nextCh)g.hiddenCrime=nextCh.id;return}
    if(id==='dismiss'){bar.querySelector('section').hidden=true;g.hiddenChapter=s.i;return}
-   if(id==='crime'&&nextCh)return CrimeStory.startChapter(nextCh.id);
    if(id==='track'&&row)return goChapter(row[1]);
    if(id==='menu')openMenu();
    if(id==='cam'){cycleCamera();syncGuard()}
@@ -84,7 +77,7 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
    return {id,name:weaponLabel(id),price:soloGuns[id][4],art:glyph(id),grade:heavy?4:ItemGrade.of(id),tag:tag[id],
      owned:!!g.unlocked[id]&&!g.leases?.[id],trial:g.leases?.[id],
      desc:(tag[id]==='重火力'?'可破坏建筑':'不可破坏建筑')+' · '+(heavy?'无限充能':id==='pulse'?'后坐力小，便于瞄准':arsenal[id].tip),
-     stats:a?[['威力',round(a.hit*a.pellets),300],['射速',round(10/a.interval)/10,15],['弹匣',a.cap,50],['换弹',round(a.reload*10)/10,3]]:[]}
+     stats:a?[['威力',a.might,400],['射速',round(10/a.interval)/10,15],['弹匣',a.cap,50],['换弹',round(a.reload*10)/10,3]]:[]}
  }):kind==='vest'?OutfitData.vests.map(([name,n,price],i)=>({id:String(i),name,price,art:glyph('vest'),grade:i+1,tag:'护甲',desc:'购买后立即穿戴 · 护甲提升至 '+n,full:g.ward>=n})):
  Object.entries(OutfitData.catalog).filter(([,v])=>!v.stall&&!v.bound).map(([id,v])=>({id,name:Pack.itemName(id),price:v.price,art:glyph('wear'+v.slot),grade:ItemGrade.outfit(id),tag:v.slot==='bag'?'背包':v.slot==='aid'?'补给':'服饰',desc:Pack.description(id)}));
  if(kind==='gear')all.unshift({id:'aid',name:'急救包',price:25,art:glyph('firstAid'),grade:1,tag:'补给',desc:'立即恢复 32 点生命，冷却 15 秒',full:g.hp>=g.maxHP});

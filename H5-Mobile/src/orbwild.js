@@ -133,7 +133,7 @@ const OrbWild=(()=>{
        if(n.air)trace(from,p,0xffb04e,.21,.064);
        ring(p,1.08,0xffc369,.22);
        if(canSee&&hypot(c.x-n.tx,c.z-n.tz)<1.38&&d<reach+.87&&sight(from,p)){
-         hurtHero(def(n.kind)[6],n.x,n.z,n.kind);
+         hurtHero(def(n.kind)[6]*monsterDamageScale,n.x,n.z,n.kind);
          if(!guard||guard.free){shaking=max(shaking,.038);sfx('bonk',.33)}
        }
      }

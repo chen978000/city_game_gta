@@ -102,6 +102,10 @@
      }
      else if(n.walkId){if(!WalkNet.car(n,c,u,w,hero))return}
      else push(n,u,w);
+     if(hero&&typeof Police!=='undefined'){
+      if(n.policeAI)Police.officerHit(n,'vehicle');
+      else Police.report(n,'vehicle',{x:c.x,z:c.z})
+     }
      hits++;
      if(hero)sfx('bonk',clamp(.19+v*.018,.22,.79),n)
    }

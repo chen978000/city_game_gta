@@ -6,6 +6,7 @@ function walkTown(delta){
  budget.walkN=0;
  for(let n of crowd){
   if(n.seated||n.streetDown){if(n.skate)n.skate=null;continue}
+  if(n.policeAI)continue;
   if(n.walkId&&!ZoneNet.local(n.walkId))continue;
   let t=delta;
   const ds=(view.x-n.x)**2+(view.z-n.z)**2;
@@ -149,6 +150,7 @@ function carMotion(dt){
   if(dist2<farAI*farAI||hero)budget.carN++;
   if(CDRoads.traffic.owns(c)||typeof AutoFlow!=='undefined'&&AutoFlow.owns(c))continue;
   if(Takeover.hold(c))continue;
+  if(c.policeAI){stepRoadCar(c,t,false,dist2,c.pilot);continue}
   if(!hero&&c.dynamics){
     if(abs(c.dynamics.tilt||0)>=PI*.5)Tyres.park(c);
     c.dynamics=c.wheels=null

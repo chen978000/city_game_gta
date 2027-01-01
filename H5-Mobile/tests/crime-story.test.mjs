@@ -122,38 +122,54 @@ test('branching choices drive consequences, Ch08 2x2 dynamic route spots, and al
   assert.equal(endSpots.size, 3);
 });
 
-test('H5-Mobile wiring integrates CrimeStory cleanly without disturbing existing systems', () => {
+test('H5-Mobile wiring drops only the crime story plot, keeps the main task system and wires the city police', () => {
   const onlineSrc = fs.readFileSync(path.join(root, 'src/online.js'), 'utf8');
-  assert.match(onlineSrc, /@include online\/crime-story-data\.js/);
-  assert.match(onlineSrc, /@include online\/crime-story\.js/);
-  assert.match(onlineSrc, /\bCrimeStory\b/);
-
-  const cssSrc = fs.readFileSync(path.join(root, 'src/new.css'), 'utf8');
-  assert.match(cssSrc, /@include ui\/styles\/crime-story\.css/);
+  assert.doesNotMatch(onlineSrc, /@include online\/crime-story/);
+  assert.doesNotMatch(onlineSrc, /\bCrimeStory\b/);
+  assert.match(onlineSrc, /@include online\/story\.js/);
+  assert.match(onlineSrc, /storyMenu,storyEvent/);
 
   const soloSrc = fs.readFileSync(path.join(root, 'src/online/solo.js'), 'utf8');
-  assert.match(soloSrc, /CrimeStory\.tick\(dt\)/);
+  assert.doesNotMatch(soloSrc, /CrimeStory\.tick/);
+  assert.match(soloSrc, /Police\.tick\(dt\)/);
 
   const careerSrc = fs.readFileSync(path.join(root, 'src/online/career.js'), 'utf8');
-  assert.match(careerSrc, /CrimeStory\.cleanup\(\)/);
+  assert.match(careerSrc, /Police\.snapshot\(\)/);
 
   const dailySrc = fs.readFileSync(path.join(root, 'src/online/daily.js'), 'utf8');
-  assert.match(dailySrc, /data-tab="crime"/);
-  assert.match(dailySrc, /街区成长/);
-  assert.match(dailySrc, /CrimeStory\.openBoard\(\)/);
+  assert.doesNotMatch(dailySrc, /data-tab="crime"/);
+  assert.doesNotMatch(dailySrc, /CrimeStory/);
+  assert.match(dailySrc, /data-tab="story"[^>]*>街区成长/);
+  assert.match(dailySrc, /data-tab="live"[^>]*>进行中/);
+  assert.match(dailySrc, /if\(tab==='story'\)storyMenu\(\);/);
 
   const storySrc = fs.readFileSync(path.join(root, 'src/online/story.js'), 'utf8');
-  assert.match(storySrc, /CrimeStory\.active\(\)/);
+  assert.match(storySrc, /function storyEvent\(kind,qty=1,dedupeKey=''\)\{\n const g=guard;/);
+  assert.match(storySrc, /function goChapter\(type\)\{/);
+  assert.match(storySrc, /function storyMenu\(index,filter=false\)\{/);
+  assert.match(storySrc, /typeof CrimeStory!=='undefined'&&CrimeStory\.active\(\)/);
 
   const marketSrc = fs.readFileSync(path.join(root, 'src/online/market.js'), 'utf8');
-  assert.match(marketSrc, /CrimeStory\.active\(\)/);
-  assert.match(marketSrc, /data-fast="crime"/);
+  assert.doesNotMatch(marketSrc, /\bCrimeStory\b/);
+  assert.doesNotMatch(marketSrc, /data-fast="crime"/);
+  assert.doesNotMatch(marketSrc, /dismissCrime/);
+  assert.match(marketSrc, /<b>\$<\/b>/);
+  assert.match(marketSrc, /\['task','任务'/);
+  assert.match(marketSrc, /data-fast="track"/);
+  assert.match(marketSrc, /if\(id==='task'\)storyMenu\(\);/);
+  assert.match(marketSrc, /if\('earn'in d\)return storyMenu\(\);/);
+
+  assert.match(fs.readFileSync(path.join(root, 'src/ui/pause-menu.js'), 'utf8'), /data-go="story"/);
+  assert.match(fs.readFileSync(path.join(root, 'src/zombie.js'), 'utf8'), /data-go="story"/);
+  assert.match(fs.readFileSync(path.join(root, 'src/screens.js'), 'utf8'), /action==='story'\).*Online\.storyMenu\(\)/);
+  assert.match(fs.readFileSync(path.join(root, 'src/online/chests.js'), 'utf8'), /return storyMenu\(\);/);
+
+  const orderSrc = fs.readFileSync(path.join(root, 'src/order.txt'), 'utf8');
+  assert.match(orderSrc, /^police$/m);
+  const policeSrc = fs.readFileSync(path.join(root, 'src/police.js'), 'utf8');
+  assert.match(policeSrc, /const Police=/);
 
   const runtimeSrc = fs.readFileSync(path.join(root, 'src/online/crime-story.js'), 'utf8');
-  assert.doesNotMatch(runtimeSrc, /updateStageMarker\(\)[\s\S]{0,400}locate\(/, 'updateStageMarker must not pop open the full-screen atlas map');
-  assert.match(runtimeSrc, /MapLanding\.mark/);
-  assert.match(runtimeSrc, /sharedBandGeo/);
-
   const threeBundle = fs.readFileSync(path.join(root, 'vendor/three.min.js'), 'utf8');
   const exportBlock = threeBundle.slice(threeBundle.indexOf('Kc(cm,{'), threeBundle.indexOf('});var ', threeBundle.indexOf('Kc(cm,{')));
   const exportedNames = new Set([...exportBlock.matchAll(/([A-Za-z0-9_]+):\(\)=>/g)].map(m => m[1]));
