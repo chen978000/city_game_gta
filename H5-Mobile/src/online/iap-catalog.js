@@ -1,10 +1,10 @@
-// Single-source 33-item single-player IAP catalog (20 sellable vehicles, 3 dispatch perks, 10 sellable weapons).
+// Single-source 31-item single-player IAP catalog (18 sellable vehicles, 3 dispatch perks, 10 sellable weapons).
 // Keep bag car-15/16/17 (boat/heli/jet) strictly separate from mall style 15/16 (bike/scooter).
 const IapCatalog=(()=>{
  const SPORT_STYLES=[2,5,6,28,29];
  const VEHICLES=[
-  {id:15,productCode:'car_15',name:'保时捷 Bike RS',coins:699,yuan:1,fen:100,sport:false},
-  {id:16,productCode:'car_16',name:'宝马 CE 04',coins:2999,yuan:1,fen:100,sport:false},
+  {id:15,productCode:null,name:'自行车',coins:699,yuan:0,fen:0,sport:false},
+  {id:16,productCode:null,name:'摩托车',coins:2999,yuan:0,fen:0,sport:false},
   {id:35,productCode:'car_35',name:'奔驰 V 级',coins:48800,yuan:2,fen:200,sport:false},
   {id:28,productCode:'car_28',name:'保时捷 Taycan',coins:219900,yuan:6,fen:600,sport:true},
   {id:27,productCode:'car_27',name:'宝马 i4',coins:235500,yuan:3,fen:300,sport:false},
@@ -22,7 +22,7 @@ const IapCatalog=(()=>{
   {id:5,productCode:'car_5',name:'兰博基尼 Aventador',coins:6739673,yuan:6,fen:600,sport:true},
   {id:25,productCode:'car_25',name:'劳斯莱斯幻影',coins:9860000,yuan:8,fen:800,sport:false},
   {id:11,productCode:'car_11',name:'Ripsaw EV2',coins:18000000,yuan:8,fen:800,sport:false},
-  {id:6,productCode:'car_6',name:'布加迪 Veyron',coins:25000000,yuan:6,fen:600,sport:true}
+  {id:6,productCode:'car_6',name:'布加迪 Veyron',coins:25000000,yuan:8,fen:800,sport:true}
  ];
  const DISPATCH=[
   {id:'rig-2',productCode:'air_heli',name:'阿帕奇 · 巡风',yuan:8,fen:800,desc:'可重复调度直升机，支持悬停'},
@@ -47,7 +47,7 @@ const IapCatalog=(()=>{
  const dispatchById=new Map(DISPATCH.map(d=>[d.id,{...d,kind:'dispatch'}]));
  const weaponById=new Map(WEAPONS.map(w=>[w.id,{...w,kind:'weapon'}]));
  const byCode=new Map();
- for(const v of carById.values())byCode.set(v.productCode,v);
+ for(const v of carById.values())if(v.productCode)byCode.set(v.productCode,v);
  for(const d of dispatchById.values())byCode.set(d.productCode,d);
  for(const w of weaponById.values())if(w.productCode)byCode.set(w.productCode,w);
  const inFlight=new Set(),coinLocks=new Set(),pendingOrders=[];

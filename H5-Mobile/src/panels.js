@@ -142,7 +142,8 @@ function openFleet(){
   const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
   const rmbBtn=iapSku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku.yuan+' 元购买')+'</button>':
     '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-'+dKey+'">'+iapSku.yuan+' 元 · '+IapCatalog.lockedLabel()+'</button>'):'';
-  html+='<button class="ride'+(adLocked?' adLocked':'')+'" data-grade="'+grade+'" data-go="ride'+index+'" '+(hardDisabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'+rmbBtn
+  const rideBtn='<button class="ride'+(adLocked?' adLocked':'')+'" data-grade="'+grade+'" data-go="ride'+index+'" '+(hardDisabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>';
+  html+=rmbBtn?'<div class="fleetRow">'+rideBtn+rmbBtn+'</div>':rideBtn
  }
  for(let i=0;i<4;i++)offer(i);
  if(guard&&!guard.free){
@@ -154,9 +155,15 @@ function openFleet(){
    const sku=typeof IapCatalog!=='undefined'?IapCatalog.vehicle(style):null;
    const name=sku?.name||carNames[style]||'跑车';
    const owned=!!g.cityGarage?.[style];
-   return '<button class="ride" data-grade="4" data-go="sport'+style+'"><div class="rideIcon" style="color:'+ItemGrade.hud(4)+'">'+glyph('car')+'</div><div><b style="color:'+ItemGrade.hud(4)+'">'+name+'</b><p>'+(owned?'已入库 · 点击查看或送车':'跑车 · '+(sku?.yuan||6)+' 元 / 支持试用 1 分钟')+'</p></div><span>'+(owned?'已拥有':(sku?.yuan||6)+' 元 / 详情 →')+'</span></button>'
+   const rmbSellable=!owned&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('vehicle',style)&&sku;
+   const rmbOn=!!(rmbSellable&&IapCatalog.rmbEnabled());
+   const pState=rmbOn?(IapCatalog.orderState?.(sku.productCode)||(IapCatalog.isPending(sku.productCode)?'pending':null)):null;
+   const rmbBtn=rmbSellable?(rmbOn?'<button class="rmbBtn" data-go="iap-vehicle-'+style+'" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':sku.yuan+' 元购买')+'</button>':
+     '<button class="rmbBtn rmbLocked" data-go="iap-vehicle-'+style+'">'+sku.yuan+' 元 · '+IapCatalog.lockedLabel()+'</button>'):'';
+   const rideBtn='<button class="ride" data-grade="4" data-go="sport'+style+'"><div class="rideIcon" style="color:'+ItemGrade.hud(4)+'">'+glyph('car')+'</div><div><b style="color:'+ItemGrade.hud(4)+'">'+name+'</b><p>'+(owned?'已入库 · 点击查看或送车':'跑车 · '+(sku?.yuan||6)+' 元 / 支持试用 1 分钟')+'</p></div><span>'+(owned?'已拥有':'详情 / 试用 →')+'</span></button>';
+   return rmbBtn?'<div class="fleetRow">'+rideBtn+rmbBtn+'</div>':rideBtn
  }).join('');
- openSheet('fleet',html+'</div><div class="subNote">跑车（每款 6 元 · 233 内购）</div><div class="garage">'+sportRow+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 试用按现实时间计时，到期自动收回</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>');
+ openSheet('fleet',html+'</div><div class="subNote">跑车（6–8 元 · 233 内购）</div><div class="garage">'+sportRow+'</div><div class="subNote">快艇优先在附近水域下水　 ·　 试用按现实时间计时，到期自动收回</div><button class="back" data-go="resume">返回游戏'+(padActive?'　B':touchUI?'':'　Esc')+'</button></div>');
  if(hasTrial){
    fleetTrialTimer=setInterval(()=>{
      if(gate!=='fleet'||$('sheet').hidden){clearInterval(fleetTrialTimer);return}

@@ -228,6 +228,10 @@ $('sheet').addEventListener('click',e=>{
    if(!IapCatalog.rmbEnabled())IapCatalog.promptLocked(msg=>showFleetIssue(msg),()=>{if(gate==='fleet')openFleet()});
    else IapCatalog.buyRmb('dispatch',action.slice(13),res=>{if(gate==='fleet')openFleet();if(res&&!res.ok&&res.msg)showFleetIssue(res.msg)})
  }
+ else if(action.startsWith('iap-vehicle-')&&typeof IapCatalog!=='undefined'){
+   if(!IapCatalog.rmbEnabled())IapCatalog.promptLocked(msg=>showFleetIssue(msg),()=>{if(gate==='fleet')openFleet()});
+   else IapCatalog.buyRmb('vehicle',+action.slice(12),res=>{if(gate==='fleet')openFleet();if(res&&!res.ok&&res.msg)showFleetIssue(res.msg)})
+ }
  else if(action.startsWith('desk'))officeChoice(i);
  else if(action.startsWith('course'))runRace(i);
  else if(action==='race-menu')startRace();

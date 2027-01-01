@@ -15,10 +15,13 @@ body.quickMode #battle #raidNav{top:10px!important;right:clamp(114px,15vw,230px)
 body.quickMode #battle #boss{top:85px}
 @media(max-width:780px){body.quickMode #battle #raidNav{display:none!important}}
 @media(max-width:600px){body.quickMode #battle #rest #nextWave{top:100px!important}}
+body.quickMode #battle #rest #nextWave{display:none!important}
+#quickCity [data-fast=wave] svg{stroke:#ffb74d}
+#quickCity [data-fast=wave].imminent svg{stroke:#ff5252;background:#321016e6}
+#quickCity [data-fast=wave].imminent span{color:#ff8a8a}
 #quickCity.folded [data-fast=fold] svg{transform:rotate(180deg)}
 body.quickMode #battle :is(#driveNow,#learn,#raidNav>button,#gameVersion),body.quickMode #onLayer #onMobile{display:none!important}
 body.quickMode #battle #rest{position:fixed!important;top:50px!important;left:auto!important;right:10px!important;transform:none!important;width:auto!important}
-body.quickMode #battle #rest #nextWave{position:fixed!important;inset:48px 10px auto auto!important;transform:none!important;font-size:12px!important;padding:6px 9px!important}
 @media(max-width:730px){#quickCity{left:94px}#quickCity div{gap:2px}#quickCity section{margin-left:0}}
 #sheet .cityMarket{position:fixed;inset:0;display:grid;grid-template-columns:9% 1fr 30%;grid-template-rows:auto auto minmax(0,1fr);gap:1.3vh .8vw;padding:2vh 1.3vw;background:linear-gradient(135deg,#393444fa,#17161cf5 60%,#281f1bf7);font:700 clamp(12px,1.55vw,20px)/1.3 system-ui,sans-serif;color:#fff;text-align:left;pointer-events:auto}
 #sheet .cityMarket button{background:transparent;color:#e5e2e9;border:0;box-shadow:none;text-shadow:none;font:inherit;padding:.65em .85em;border-radius:10px;min-height:35px;height:auto;white-space:nowrap}
@@ -59,8 +62,17 @@ body.quickMode #battle #rest #nextWave{position:fixed!important;inset:48px 10px 
 .adLocked{border:1px dashed #ffffff44!important;opacity:.84;cursor:pointer}
 .cityMarket .shopGrid .iapTag{font-style:normal;font-size:.72em;line-height:1.1;color:#ffd6a0;background:#ff7a1f33;border:1px solid #ff9c4266;border-radius:5px;padding:1px 6px}
 .fleetBox .rmbBtn{margin:-2px 0 4px;padding:7px 12px;font-size:12px;justify-self:end;width:auto}
+.fleetBox .fleetRow{display:flex;align-items:stretch;gap:8px;min-width:0}
+.fleetBox .fleetRow>.ride{flex:1;min-width:0}
+.fleetBox .fleetRow>.ride>span{flex:0 0 auto;text-align:right;white-space:nowrap}
+.fleetBox .fleetRow>.rmbBtn{margin:0;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 13px;font-size:12px;line-height:1.25;white-space:nowrap}
 .fleetIssue{margin:0 0 10px;padding:8px 11px;border-radius:9px;background:#ffc36b1a;border:1px solid #ffb57344;color:#ffcb99;font-size:12px;line-height:1.45;text-align:center}
 .fleetIssue:empty{display:none}
+@media(max-width:480px){
+ .fleetBox .fleetRow{gap:6px}
+ .fleetBox .fleetRow>.ride{gap:7px;padding:9px 8px}
+ .fleetBox .fleetRow>.rmbBtn{padding:6px 10px;font-size:11px}
+}
 @media(max-height:440px){
  #sheet .cityMarket{gap:6px 8px;padding:8px 10px;font-size:clamp(11px,1.45vw,14px);line-height:1.22}
  #sheet .cityMarket header>button{padding:.25em .65em;min-height:30px;font-size:1.05em}

@@ -16,7 +16,8 @@ const Firefriend=(()=>{
     const pState=rmbOn?(IapCatalog.orderState?.(sku.productCode)||(IapCatalog.isPending(sku.productCode)?'pending':null)):null;
     const rmbBtn=sku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-dragon" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':sku.yuan+' 元购买')+'</button>':
       '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-dragon">'+sku.yuan+' 元 · '+IapCatalog.lockedLabel()+'</button>'):'';
-    return '<button class="ride skyPact'+(adLocked?' adLocked':'')+'" data-go="ride4" '+(hardDisabled?'disabled':'')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>'+rmbBtn
+    const rideBtn='<button class="ride skyPact'+(adLocked?' adLocked':'')+'" data-go="ride4" '+(hardDisabled?'disabled':'')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>';
+    return rmbBtn?'<div class="fleetRow">'+rideBtn+rmbBtn+'</div>':rideBtn
  }
  function bestSpot(){
     let best=null,cost=Infinity;

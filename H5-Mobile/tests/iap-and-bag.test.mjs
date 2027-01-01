@@ -11,35 +11,39 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const IapCatalog = require(path.join(root, 'src/online/iap-catalog.js'));
 
-test('33-item unified catalog: exact counts, unique codes, prices, sport union, and pulse/rapid blocked', () => {
+test('31-item unified catalog: exact counts, unique codes, prices, sport union, and pulse/rapid/bikes blocked', () => {
   const all = IapCatalog.allProducts();
   assert.equal(IapCatalog.VEHICLES.length, 20);
   assert.equal(IapCatalog.DISPATCH.length, 3);
   assert.equal(IapCatalog.WEAPONS.length, 12);
-  assert.equal(all.length, 33);
+  assert.equal(all.length, 31);
 
   const codes = new Set(all.map(p => p.productCode));
-  assert.equal(codes.size, 33);
+  assert.equal(codes.size, 31);
 
   for (const p of all) {
     assert.equal(p.fen, p.yuan * 100, `fen mismatch for ${p.productCode}`);
-    assert.ok(p.yuan > 0 && Number.isInteger(p.fen));
+    assert.ok(p.yuan >= 0 && Number.isInteger(p.fen));
   }
 
   assert.deepEqual([...IapCatalog.SPORT_STYLES].sort((a, b) => a - b), [2, 5, 6, 28, 29]);
-  for (const style of [2, 5, 6, 28, 29]) {
+  for (const style of [2, 5, 28, 29]) {
     const v = IapCatalog.vehicle(style);
     assert.ok(v && v.sport && v.yuan === 6 && v.fen === 600);
   }
+  const bugatti = IapCatalog.vehicle(6);
+  assert.ok(bugatti && bugatti.sport && bugatti.yuan === 8 && bugatti.fen === 800);
 
   assert.equal(IapCatalog.isRmbSellable('weapon', 'pulse'), false);
   assert.equal(IapCatalog.isRmbSellable('weapon', 'rapid'), false);
+  assert.equal(IapCatalog.isRmbSellable('vehicle', 15), false);
+  assert.equal(IapCatalog.isRmbSellable('vehicle', 16), false);
   assert.equal(IapCatalog.weapon('pulse').coins, 300);
   assert.equal(IapCatalog.weapon('rapid').coins, 4800);
   assert.equal(IapCatalog.weapon('shell').coins, 399600);
   assert.equal(IapCatalog.weapon('nova').coins, 1493000);
-  assert.equal(IapCatalog.vehicle(15).name, '保时捷 Bike RS');
-  assert.equal(IapCatalog.vehicle(16).name, '宝马 CE 04');
+  assert.equal(IapCatalog.vehicle(15).name, '自行车');
+  assert.equal(IapCatalog.vehicle(16).name, '摩托车');
   assert.equal(IapCatalog.dispatch('rig-2').yuan, 8);
   assert.equal(IapCatalog.dispatch('rig-3').yuan, 18);
   assert.equal(IapCatalog.dispatch('dragon').yuan, 28);
@@ -697,7 +701,11 @@ test('233 clickability fixes: h5-rewards refresh/data variants, h5-iap no_client
   assert.match(read('src/fleet.js'), /probeAdSupport/);
   assert.match(read('src/fleet.js'), /showFleetIssue/);
   assert.match(read('src/panels.js'), /fleetIssue/);
+  assert.match(read('src/panels.js'), /fleetRow/);
+  assert.match(read('src/panels.js'), /iap-vehicle-/);
+  assert.match(read('src/firefriend.js'), /fleetRow/);
   assert.match(read('src/screens.js'), /promptLocked/);
+  assert.match(read('src/screens.js'), /iap-vehicle-/);
   assert.match(read('src/online/career.js'), /park233-account/);
 });
 

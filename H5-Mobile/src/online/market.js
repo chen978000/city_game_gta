@@ -18,11 +18,18 @@ function updateQuick(u){
  const camp=typeof CrimeStoryData!=='undefined'?CrimeStoryData.ensureCampaign(g):null;
  const nextCh=camp&&typeof CrimeStoryData!=='undefined'?CrimeStoryData.nextUnfinishedChapter(camp):null;
  const showCrime=!!nextCh&&!busy&&g.hiddenCrime!==nextCh.id&&!(camp?.clearedChapters||[]).includes('ch01');
- const stamp=s.i+':'+u.cash+':'+busy+':'+Number(dot)+':'+(showCrime?nextCh.id:'');
+ const stamp=s.i+':'+u.cash+':'+busy+':'+Number(dot)+':'+(showCrime?nextCh.id:'')+':'+g.done+':'+Math.floor(g.nextIn||0)+':'+g.touring;
  if(stamp===quickStamp){
    if(row&&row[2]>1&&!busy&&!showCrime){
      const meter=$('quickProgress');
      if(meter&&meter.textContent!==String(floor(s.n)))meter.textContent=floor(s.n)
+   }
+   const waveLbl=$('quickWaveLabel');
+   if(waveLbl){
+     const txt=g.touring?'漫游挑战':g.done>=captains.length?'无尽来袭':g.nextIn!=null?'异动 '+ceil(max(0,g.nextIn-1e-6))+'s':'挑战 '+nextStage(g)+' 级';
+     if(waveLbl.textContent!==txt)waveLbl.textContent=txt;
+     const waveBtn=waveLbl.closest('button');
+     if(waveBtn)waveBtn.classList.toggle('imminent',!g.touring&&g.nextIn!=null&&g.nextIn<=5);
    }
    return
  }
@@ -30,7 +37,10 @@ function updateQuick(u){
  const taskBanner=showCrime
    ?'<section><button data-fast="crime"><strong>🎬 剧情 · '+nextCh.title+'</strong>开始章节　<b>+'+nextCh.budget+'</b></button><button data-fast="dismissCrime">×</button></section>'
    :(row&&!busy&&g.hiddenChapter!==s.i?'<section><button data-fast="track"><strong>街区 '+(s.i%10+1)+'/'+10+' · '+row[0]+(row[2]>1?' <span id="quickProgress">'+floor(s.n)+'</span>/'+row[2]:'')+'</strong>立即前往　<b>+'+row[3]+'</b></button><button data-fast="dismiss">×</button></section>':'');
- bar.innerHTML='<div>'+quickIcons.map(([id,title,path])=>'<button data-fast="'+id+'">'+(id==='task'&&dot?'<i class="taskDot"></i>':'')+'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+title+'</button>').join('')+'</div>'+
+ const waveText=g.touring?'漫游挑战':g.done>=captains.length?'无尽来袭':g.nextIn!=null?'异动 '+ceil(max(0,g.nextIn-1e-6))+'s':'挑战 '+nextStage(g)+' 级';
+ const imminent=!g.touring&&g.nextIn!=null&&g.nextIn<=5;
+ const waveBtnHtml='<button data-fast="wave" class="'+(imminent?'imminent':'')+'"><svg viewBox="0 0 24 24"><path d="M12 2c-4 0-7 3-7 7 0 2 1 4 3 6l-2 5h12l-2-5c2-2 3-4 3-6 0-4-3-7-7-7z"/></svg><span id="quickWaveLabel">'+waveText+'</span></button>';
+ bar.innerHTML='<div>'+quickIcons.map(([id,title,path])=>'<button data-fast="'+id+'">'+(id==='task'&&dot?'<i class="taskDot"></i>':'')+'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+title+'</button>').join('')+waveBtnHtml+'</div>'+
    '<button data-fast="wallet"><b>币</b> '+u.cash.toLocaleString()+'</button>'+taskBanner;
  if(bar.classList.contains('folded'))bar.querySelector('[data-fast=fold]').lastChild.textContent='展开';
  bar.onclick=e=>{
@@ -52,6 +62,7 @@ function updateQuick(u){
    if(id==='store')market();
    if(id==='phone')home();
    if(id==='wallet')localWallet();
+   if(id==='wave')return acceptChallenge();
    if(id==='race'){if(playing(g)||g.phase==='loot')return notice('请先完成当前挑战并领取奖励');$('driveNow').click()}
  }
 }
@@ -65,7 +76,7 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
  const u=soloUser(),g=guard;
  if(!u?.hp||me||inArena)return;
  marketView=()=>market(kind,filter,pick,'',confirm);
- const groups={gun:'武器',vest:'护甲',gear:'随身',...(g.zombie?{}:{car:'载具'})};
+ const groups={gun:'武器',...(g.zombie?{}:{car:'载具'}),vest:'护甲',gear:'随身'};
  const fmt=n=>n.toLocaleString();
  const tag={pulse:'短枪',rapid:'速射',storm:'速射',fan:'散射',bolt:'精准',rail:'精准',arc:'能量',glaze:'能量',shell:'重火力',rift:'重火力',orbit:'重火力',nova:'重火力'};
  const all=kind==='car'?MotorNet.storeCars():kind==='gun'?Object.keys(soloGuns).map(id=>{

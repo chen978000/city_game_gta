@@ -23,6 +23,6 @@ const riverFork=[...byMap(94,[702,52,149],[676,70,192],[642,96,202],[598,125,184
 
 // East bank branch which separates Shibabu island from the Zhonghe neighbourhood.
 const eastBranch=byMap(90,[492,282,31],[505,286,30],[520,288.5,26],[532,289,26],[544,296,26],[552,306,28],[557,317,29],[557,331,26],[553,348,26],[551,361,27],[552.2,371,25],[558,386,26],[567,396,27],[577,408,33]);
-const courtStart={x:-165.18,y:.08,z:191.83,a:1.58,p:.255};
+const courtStart={x:-165.18,y:.08,z:191.83,a:0,p:0};
 const welcomeStart={x:-159.87,z:188.87,wait:1.87,wave:1.46,a:-1.053,goal:1};
 
