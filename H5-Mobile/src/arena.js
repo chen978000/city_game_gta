@@ -110,7 +110,7 @@ const Arena=(()=>{
      if(roofClock!==s){
        roofClock=s;
        board.innerHTML='<div class="arPilot">'+badge(Online.me)+Online.icons(Online.me.avatar)+'<b>'+safe(Online.me.name)+'</b></div>'+
-         '<div>乐狗天台　<b>'+n+' / 30</b>　<strong>'+(state.endsAt?mm(secs):'等待第 2 位玩家')+'</strong></div>'+
+         '<div>233乐园天台　<b>'+n+' / 30</b>　<strong>'+(state.endsAt?mm(secs):'等待第 2 位玩家')+'</strong></div>'+
          '<small>'+(state.endsAt?'倒计时结束后，AI 补齐 30 人':'两名真人开始 2 分钟倒计时，满员即飞')+'</small>'
      }
    }
@@ -126,7 +126,7 @@ const Arena=(()=>{
  }
  function hud(){
    const gear=ArenaKit.kit?.gear;
-   put('roundLabel',lobby()?'乐狗天台 · 单排':'吃鸡战场 · 单排');
+   put('roundLabel',lobby()?'233乐园天台 · 单排':'吃鸡战场 · 单排');
    put('roundName',placeName(player));put('killcount','× '+(state.kills||0));
    put('record','异兽 '+(state.monsters||0));put('runTime',round(Online.latency)+' ms');
    put('shieldNumber','护甲 '+(gear?.vest?.hp||0));put('helmetLabel','头盔');put('helmetValue',gear?.helmet?'耐久 '+gear.helmet.hp:'未装备');

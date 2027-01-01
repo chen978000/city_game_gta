@@ -150,7 +150,7 @@ const AtlasPlaces=(()=>{
      const pool=p.kind==='billiard';
      const d=extra(1100+station++,pool?'pool':'ping',p.title,p.title.replace('中庭','').replace(' · ',' '),
        p.x,p.z,p.px,p.pz,pool?'D4 西厅 · 面向球桌出杆':'走到球台旁 · 面向球网发球',()=>liveStop(p),p.py||0);
-     if(pool){d.name='乐狗 · '+p.title;d.short=p.title.replace('D4 · ','乐狗西厅 · ').replace('台球桌','桌');d.hint='D4 一楼西厅 · 面向球桌出杆'}
+     if(pool){d.name='233乐园 · '+p.title;d.short=p.title.replace('D4 · ','233乐园西厅 · ').replace('台球桌','桌');d.hint='D4 一楼西厅 · 面向球桌出杆'}
      d.target=p.o
    }
    SportsHalls.mount(extra);

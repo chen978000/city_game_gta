@@ -17,6 +17,7 @@ const phoneShelf=(()=>{
      ['campusCS',()=>CampusCS.open(home),online],
      ['weekend',()=>Saturday.open(home)],['ping',chooseVenue],['beach',chooseVenue],
      ['tennis',chooseVenue],['parkRides',chooseVenue],['rowing',chooseVenue],
+     ['news',()=>Jingzhou.openNews()],['room',()=>Jingzhou.openRoom()],
      ['tower',()=>PhoneTower.open()],['friends',()=>friends(),online]
    ],
    dock:[['dialer',()=>arrears()],['messages',()=>messages()],['photos',()=>photoRoll()],['camera',()=>cameraApp()]],

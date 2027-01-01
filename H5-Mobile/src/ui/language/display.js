@@ -91,7 +91,7 @@
    if(key==='value'&&el.matches('.arHero>b,.arPilot>b,#onNames>span,body.arMode .pauseTop>span'))return raw;
    // Circuit names stay Chinese on the map, but a sender label in Messages
    // uses the same localized club name as the race menu.
-   if((raw==='乐狗卡丁车场'||raw==='十陵 · 超音速卡丁车场')&&
+   if((raw==='233乐园卡丁车场'||raw==='十陵 · 超音速卡丁车场')&&
      el.matches('.ios-thread strong,.ios-letter #iosLink strong,.onPhone>header>strong,.onPhone'))return labels.get(raw);
    if(raw==='天府软件园'&&el.matches('#pfChart header span,#arScores header b'))return 'Software Park';
    if(raw.trim()==='人'&&el.matches('.onWait'))return ' ';

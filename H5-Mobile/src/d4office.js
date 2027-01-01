@@ -177,13 +177,14 @@ function officeMural(id,g,rand,rect){
      rect(-1.4,-192,2.8,19,iron);
      if(!(i%3))disk(0,-181,3.3,'#c19966')
    }
-   g.font='900 31px Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle=iron;
-   for(const [word,k] of [['G A M E S',1],['L E G O U',-1]]){
-     for(let j=0;j<word.length;j+=2){
-       g.save();
-       g.rotate(k>0?(j-4)*.293:[1.204,.702,.211,-.423,-1.062][j/2]);g.fillText(word[j],0,-k*137);g.restore()
+   g.font='900 31px "Microsoft YaHei UI","Microsoft YaHei",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=iron;
+   const around=(word,angles,radius)=>{
+     for(let j=0;j<word.length;j++){
+       g.save();g.rotate(angles[j]);g.fillText(word[j],0,radius);g.restore()
      }
-   }
+   };
+   around('GAMES',[-1.172,-.879,-.586,-.293,0],-137);
+   around('233乐园',[1.02,.34,-.34,-1.02],137);
    for(const s of [-1,1]){
      disk(s*134,12,6.8,iron);
      ring(s*134,12,10.6,bronze,1.7)

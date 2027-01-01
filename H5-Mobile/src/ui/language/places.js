@@ -85,7 +85,7 @@ D4 一楼西厅 · 面向球桌出杆|D4 west hall, 1F · Face the pool table to
 街边乒乓球|Street ping-pong
 一号桌|Table 1
 二号桌|Table 2
-乐狗西厅|乐狗 West Hall
+233乐园西厅|233乐园 West Hall
 走到球台旁 · 面向球网发球|Stand by the table and face the net.
 茶府一层左侧 · 面向牌桌入座|Ground floor, left room · Face a table to sit.
 已摆放的牌桌 · 靠近后入座或收回|Walk up to sit or collect your table.

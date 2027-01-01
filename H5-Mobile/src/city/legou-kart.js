@@ -27,7 +27,7 @@ function legouStart(q){
    const pillar=piece(null,'pillar',x,y+h/2,z+span*sign,1.13,h,1.04,navy);
    form(pillar,x-.043,y+h/2,z+span*sign,.905,h,1.075,q.accent,7);
    form(board,x+sign*.597,y+h+.04,z,.06,1.28,span*1.99,navy);
-   banner(board,'乐狗   /   KARTING',x+sign*.652,y+h,z,span*1.52,1.12,sign*HPI,q.accent)
+   banner(board,'233乐园   /   KARTING',x+sign*.652,y+h,z,span*1.52,1.12,sign*HPI,q.accent)
  }
  form(board,x,y+h+.746,z,1.276,.143,span*2.083,q.accent,7);
  q.signals=[];
@@ -91,7 +91,7 @@ function legouPaddock(q){
    const post=piece(null,'pillar',px,lip+1.615,pz,.123,3.23,.134,navy);
    form(post,px,lip+1.19,pz,.174,1.069,.18,q.accent)
  }
- banner(pit,'乐狗卡丁车场',cx,roofY-.066,cz-2.212,4.368,.726,PI,q.accent);
+ banner(pit,'233乐园卡丁车场',cx,roofY-.066,cz-2.212,4.368,.726,PI,q.accent);
  plaza(x+32,z+9.3,y,16.2,5.42,q.key);
  for(const px of [x+27,x+37])legouPier(px,y,z+9.3,HPI,4.75)
 }

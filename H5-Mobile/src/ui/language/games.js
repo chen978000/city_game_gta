@@ -109,20 +109,20 @@ Online|Online
 选装页长时间无操作，已返回模式选择|Loadout timed out. Choose a mode again.
 吃鸡战场|Survival Match
 吃鸡战场 · 单排|Survival Match · Solo
-乐狗天台 · 单排|Legou Roof · Solo
+233乐园天台 · 单排|233 Leyuan Roof · Solo
 单排|Solo
 30 人 · 软件园|30 players · Software Park
 单排　/　30 人|Solo / 30 players
 开局武器|Starting weapon
 个人战绩|Match history
-乐狗天台|Legou Rooftop
-匹配中，请在乐狗天台等候|Matchmaking · Wait on the Legou rooftop
+233乐园天台|233 Leyuan Rooftop
+匹配中，请在233乐园天台等候|Matchmaking · Wait on the 233 Leyuan rooftop
 本场比赛已开始，请重新匹配|This match has started. Join a new one.
 进入天台…|Joining…
 等待第 2 位玩家|Waiting for player 2
 倒计时结束后，AI 补齐 30 人|Bots fill empty seats at takeoff.
 两名真人开始 2 分钟倒计时，满员即飞|2 min countdown at 2 players. Takeoff at 30.
-匹配后到乐狗楼顶集合。2 人开始倒计时，满 30 人立即起飞。|Legou roof · Timer at 2, takeoff at 30.
+匹配后到233乐园楼顶集合。2 人开始倒计时，满 30 人立即起飞。|233 Leyuan roof · Timer at 2, takeoff at 30.
 不戴帽|None
 棒球帽|Cap
 渔夫帽|Bucket hat
@@ -351,7 +351,7 @@ lex(`
 开局武器|Starting weapon
 开始匹配|Find match
 个人战绩|Match record
-乐狗天台|Legou Rooftop
+233乐园天台|233 Leyuan Rooftop
 等待第 2 位玩家|Waiting for one more player
 单排　/　30 人|Solo / 30 players
 上衣|Shirt

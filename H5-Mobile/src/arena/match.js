@@ -44,7 +44,7 @@
    openSheet('auth','<section class="arPanel" id="arLocker">'+head('吃鸡战场','单排　/　30 人')+
      '<div class="arColumns"><div class="arHero"><div class="arAvatar" id="arModel"></div><b>'+safe(survey.name)+'</b><button id="arForget" type="button">切换账号</button></div><div class="arBuild">'+
      rankBox(h)+list('上衣','shirt',h.shirts)+list('帽子','hat',h.hats,hatNames)+list('开局武器','weapon',h.starters,tools)+'</div></div>'+
-     '<footer><div class="arCopy">匹配后到乐狗楼顶集合。2 人开始倒计时，满 30 人立即起飞。</div>'+
+     '<footer><div class="arCopy">匹配后到233乐园楼顶集合。2 人开始倒计时，满 30 人立即起飞。</div>'+
      '<button type="button" id="arRecord">个人战绩</button><button type="button" id="arStart" class="arGold">开始匹配</button></footer></section>');
    const paint=()=>{
      $('arModel').innerHTML=ArenaKit.portrait({...chosen,avatar:survey.avatar,look:survey.look});

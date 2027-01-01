@@ -73,7 +73,7 @@
     }
  }
  function metro(x,z,a,k=124,name='',ext='C2'){
-   const b=site(name||(k===95?'世纪城':k===124?'天府三街':k===125?'天府五街':'成都地铁')+'站',x,z,6.4,12.6,3.92,1,a,'station');
+   const b=site(name||(k===95?'世纪城':k===124?'天府三街':k===125?'天府五街':'京州地铁')+'站',x,z,6.4,12.6,3.92,1,a,'station');
    const d=local(b,0,0),{p,f}=d;
    for(let s of [-1,1])for(let i=0;i<4;i++){
       const z=-4.65+3.1*i;

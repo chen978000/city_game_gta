@@ -1,12 +1,12 @@
 // Lead with the activity so a short preview still explains what to do.
 const mailPreviews={
  group:['加入新建的微信玩家群，欢迎反馈、建议和脑洞！','Join our new WeChat group and share your ideas!'],
- legou:['乐狗卡丁车场，沿 D4 南边的坡道入场，来跑三圈。','Legou Karts. Take the ramp south of D4 for three laps.'],
+ legou:['233乐园卡丁车场，沿 D4 南边的坡道入场，来跑三圈。','233 Leyuan Karts. Take the ramp south of D4 for three laps.'],
  kart:['卡丁车开赛，来十陵跑三圈，看看你能超几台车。','Go-karts in Shiling. Race three laps and see how many karts you can pass.'],
  fish:['锦江河钓，去马蹄莲桥边找个钓位，抛竿等鱼上钩。','Fish the Jin River. Cast a line by Calla Lily Bridge and wait for a bite.'],
  hunt:['世界 Boss 悬赏，先看赏金和掉落，再挑目标开打。','World Boss bounties. Check the rewards and loot before picking a target.'],
  home:['买房看房，挑套喜欢的房子，约中介带你去看。','Homes for sale. Pick a listing and ask an agent for a tour.'],
- pool:['台球约局，来乐狗西厅一号桌，瞄准袋口开一杆。','Pool at table one. Line up a shot in Legou West Hall.'],
+ pool:['台球约局，来233乐园西厅一号桌，瞄准袋口开一杆。','Pool at table one. Line up a shot in 233 Leyuan West Hall.'],
  tea:['麻将、斗地主，来浣溪茶府挑张桌子坐下开局。','Mahjong or Dou Dizhu? Take a seat at Huanxi Teahouse to start a game.'],
  hire:['电话销售招人，每打完一通赚5元，点这里跟着箭头开工。','Telesales pays ¥5 a call. Follow the arrows to the company line and finish a call to get paid.'],
  gp:['天府赛道竞速，报名跑两圈，和七名车手争第一。','Race at Tianfu Circuit. Sign up for two laps against seven other drivers.'],
@@ -27,7 +27,7 @@ const mailPreviews={
  uestc:['成电校园漫步，沿银杏路走走，回头拍张主楼照。','Tour UESTC. Walk under the ginkgo trees and look back for a shot of the main building.'],
  scu:['川大校园漫步，逛望江明德楼、华西钟楼和江安长桥。','Tour Sichuan University. Visit Mingde Hall at Wangjiang, the clock tower at Huaxi or the long bridge at Jiang’an.'],
  sat:['抢星期六，追上调休车拿回日历，送到双塔灯箱。','Take Saturday Back. Chase the truck, recover the calendar and deliver it to the Twin Towers sign.'],
- shift:['折纸飞机，去乐狗三楼打印机取张废稿，飞过两排工位。','Fly a paper plane. Fold a draft from the third-floor printer and aim between the desks.'],
+ shift:['折纸飞机，去233乐园三楼打印机取张废稿，飞过两排工位。','Fly a paper plane. Fold a draft from the third-floor printer and aim between the desks.'],
  subway:['地铁出行，沿入口台阶进站，等列车到站再上车。','Ride the metro. Take the stairs to the platform and wait for the train.'],
  service:['车辆改装，开进改装店，沿标线停稳就能挑车色。','Customize your car. Park inside the marked bay at a tuning shop to pick a new color.'],
  trip:['街头竞速，选条附近的赛道，开进发光起点参赛。','Street racing. Choose a nearby course and drive into its glowing start zone.'],

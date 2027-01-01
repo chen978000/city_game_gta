@@ -13,7 +13,7 @@ const Circuits=(()=>{
    entry:[8155,-11738,.08],arrival:[8133,-11660,.28],box:[8140,-11696.42,.28],
    bounds:[7862,-11838,8176,-11577],apron:[8128.22,-11712,8144,-11646],
    turns:[78,178,238,335,404,526,602,796,902,983,1135,1196,1266,1287]};
- const legou={key:'legou',name:'乐狗卡丁车场',short:'乐狗卡丁车',title:'LEGOU   /   KART CLUB',width:3.55,run:1.48,
+ const legou={key:'legou',name:'233乐园卡丁车场',short:'233乐园卡丁车',title:'233乐园   /   KART CLUB',width:3.55,run:1.48,
    ox:-200,oz:353,level:.72,steps:2.3,accent:0xffb52e,laps:3,field:7,choices:[23,32,33],
    entry:[-204,278,.13],arrival:[-193,344.79,.72],box:[-217.42,341.12,.72],shore:270,accessWidth:10.4,
    bounds:[-247,270,-129,416],apron:[-229.5,338.6,-184.5,348.1],turns:[53,79,106,138,168,190,226,254]};
@@ -212,7 +212,7 @@ const Circuits=(()=>{
      const [x,z,y]=q.arrival;q.pin=districts.length;
      districts.push({id:q.pin,name:q.name,short:q.short,activity:true,venue:q.key,x:q.ox,z:q.oz,a:x,b:z,h:y+1.3,side:-1,
        u:invU(q.ox),v:invV(q.oz),feet:y,
-       aliases:q===legou?['乐狗卡丁车','D4卡丁车','软件园卡丁车','水上卡丁车','Legou Karts']:
+       aliases:q===legou?['233乐园卡丁车','D4卡丁车','软件园卡丁车','水上卡丁车','233 Leyuan Karts']:
          q===gp?['F1','天府国际赛车场','成都赛车场','方程式','大奖赛','简阳赛车场','大车赛道','天府赛道','黄楝坪路888号','黄楠坪路888号','汽车赛道']:['超音速国际卡丁车公园','十陵卡丁车场','成洛路700号','龙泉驿卡丁车','卡丁车赛道'],
        shot:q===legou?[-267,291,55.72,-195,377,2.72,55]:q===gp?[34155,5293,707,34391,5335,8,63]:[8245,-11457,185,8008,-11701,0,53],
        hint:'步行或驾车靠近起点，按提示选择赛车'});

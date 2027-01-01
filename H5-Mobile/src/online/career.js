@@ -18,6 +18,7 @@ function persistCareer(){
    const json=JSON.stringify({version:1,cash:Mahjong.money(g),ledger:g.mainLedger,garage:g.cityGarage,homes:g.cityHomes,
     iapOwned:g.iapOwned||{},emberPact:!!g.emberPact,
     weapons,kit:g.kit,...(normal.cityStats||cityStats(normal)),
+    jingzhou:g.jz||null,
     daily:ensureDaily(g),titles:ensureTitles(g),trophyClaimed:ensureTrophyClaims(g),chests:ensureChests(g),
     ...(typeof Striker!=='undefined'?{striker:Striker.record(g)}:{}),
     police:typeof Police!=='undefined'?Police.snapshot():null,
@@ -29,7 +30,7 @@ function persistCareer(){
    return !saveError
  }catch{saveWarning();return false}
 }
-function leaveCareer(){if(typeof Police!=='undefined')Police.reset(true);persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
+function leaveCareer(){if(typeof Guide!=='undefined')Guide.reset();if(typeof Police!=='undefined')Police.reset(true);persistCareer();currentCareer=lastG=null;CrownWalk.clear()}
 function saveSoon(){
  if(queuedSave||savingBatch)return;
  queuedSave=true;queueMicrotask(()=>{queuedSave=false;persistCareer()})
@@ -62,6 +63,7 @@ function attachCareer(g){
    g.trophyClaimed=Array.isArray(data.trophyClaimed)?data.trophyClaimed.filter(x=>typeof x==='string'):[];
    ensureTrophyClaims(g);
    g.chests=restoreChests(data.chests);
+   if(typeof Jingzhou!=='undefined')Jingzhou.restore(g,data.jingzhou);
    if(typeof Striker!=='undefined')g.striker=Striker.restore(data.striker);
    if(typeof Police!=='undefined')Police.restore(data.police);
    const normal=g.rushMode&&reserve?.g||g;

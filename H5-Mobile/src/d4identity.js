@@ -21,20 +21,34 @@ const D4Identity=(()=>{
   g.quadraticCurveTo(13,75,8,62);g.closePath();g.fill();
   g.fillStyle=negative?ink:gold;g.beginPath();g.moveTo(37,46);g.lineTo(46,42);g.lineTo(43,47);g.fill();g.restore()
  }
- const letters='M127 7V62H169 M231 7H188 M188 34H225 M188 62H231 M302 16A28 28 0 1 0 304 51V35H282 M351 5A29.5 29.5 0 1 1 350.9 5 M400 7V40C400 72 454 72 454 40V7';
+ const wordmark=['233乐园'];
+ const glyphFont='900 76px "Microsoft YaHei UI","Microsoft YaHei",Arial,sans-serif';
+ const glyphSmall='bold 26px Arial, sans-serif';
+ function paintWord(g,x,y,w,color,glow=0){
+  g.save();g.font=glyphFont;g.textAlign='left';g.textBaseline='middle';
+  if(glow){
+   g.shadowColor='#ff8b00';g.shadowBlur=9;g.lineJoin='round';g.strokeStyle='#ffae12';g.lineWidth=11;
+   g.strokeText(wordmark[0],x,y,w);
+   g.shadowBlur=0;g.strokeStyle='#fff6bf';g.lineWidth=7;g.strokeText(wordmark[0],x,y,w);
+   g.fillStyle='#fff6bf';g.fillText(wordmark[0],x,y,w)
+  }else{
+   g.fillStyle=color;g.fillText(wordmark[0],x,y,w)
+  }
+  g.restore()
+ }
+ function paintGames(g,x,y){
+  g.save();g.font=glyphSmall;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;
+  for(let k=0;k<5;k++)g.fillText('GAMES'[k],x+k*81,y);
+  g.restore()
+ }
  function label(g,x,y,w,neon=false){
   g.save();g.translate(x,y);g.scale(w/470,w/470);
   // Rounded sign lettering, individually spaced ▸ wall, window, canopy.
   if(!neon)badge(g,0,0,100);
-  const p=new Path2D(letters);
-  g.lineWidth=12.3;g.lineJoin='round';g.lineCap='square';g.strokeStyle=ink;
-  if(neon){
-   g.translate(-118,15);g.shadowColor='#ff8b00';g.shadowBlur=9;g.strokeStyle='#ffae12';g.lineWidth=16;g.stroke(p);g.shadowBlur=0;g.strokeStyle='#fff6bf';g.lineWidth=10;
-  }
-  g.stroke(p);
-  if(!neon){
-   g.fillStyle=ink;g.font='bold 26px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';
-   for(let k=0;k<5;k++)g.fillText('GAMES'[k],129+k*81,90);
+  if(neon)paintWord(g,8,44,336,'#fff6bf',1);
+  else{
+   paintWord(g,102,44,362,ink);
+   paintGames(g,129,104)
   }
   g.restore()
  }
@@ -88,24 +102,27 @@ const D4Identity=(()=>{
   return true
  }
  // Raised letters follow the blue glass return. Keep the gaps transparent.
+ const bits=[
+  '.#####./##...#./.....#./....##./...##../..##.../.##..../##...../#######',
+  '.#####./##...#./.....#./...###./.....#./.....#./.....#./##...#./.#####.',
+  '.#####./##...#./.....#./...###./.....#./.....#./.....#./##...#./.#####.',
+  '...#.../..#..../.######/...#.../...#.../...#.../..#.#../.#..#../#...#..',
+  '#######/#.....#/#.###.#/#.....#/#.###.#/#..#..#/#.#.#.#/#.....#/#######'
+ ];
  function raised(d,o,x,y,w){
   const k=w/475,F=(u,v,a,b,col=0x171a1b,r=0,t=5)=>d.f(o,x+(u-237)*k,y+(51-v)*k,.356,a*k,b*k,.187,col,t,0,0,r);
   F(52,50,101,101,0x1c1b1a);
   d.f(o,x-185*k,y+k,.459,100*k,100*k,.033,0xffffff,549);
-  function arc(u,v,r0,first,last,r=26,th=11){
-   let n=Math.ceil((last-first)*r/10);
-   for(let j=0;j<n;j++){
-    const a=first+(j+.5)*(last-first)/n;
-    F(u+r*cos(a),v+r*sin(a),(r+th*.48)*(last-first)/n+.52,th,r0,HPI-a)
-   }
-  }
-  F(128,31,12,62);F(149,57,43,12);
-  F(189,31,12,62);
-  for(let j=0;j<3;j++)F(210,6+j*25.5,j===1?31:44,11);
-  arc(278,31,undefined,.68,TAU-.65);F(293,34,29,10);F(302,42,10,17);
-  arc(352,31,undefined,0,TAU);
-  for(let i of [400,452])F(i,19,11,37);
-  arc(426,36,undefined,0,PI);
+  // 233乐园 as raised block lettering on the same west wall.
+  const cw=11.4,ch=6.8,gap=8,charW=cw*7,start=122;
+  bits.forEach((glyph,i)=>{
+   const ox=start+i*(charW+gap);
+   glyph.split('/').forEach((row,j)=>{
+    for(const m of row.matchAll(/1+/g)){
+     F(ox+(m.index+m[0].length*.5)*cw,62-(j+.5)*ch,m[0].length*cw-1.2,ch-1,0x171a1b,0,5)
+    }
+   })
+  });
   // The smaller, widely tracked GAMES line uses individual narrow strokes.
   const glyphs=['01110/10000/10111/10001/01110','00100/01010/11111/10001/10001','10001/11011/10101/10001/10001','11111/10000/11110/10000/11111','01111/10000/01110/00001/11110'];
   glyphs.forEach((g,i)=>g.split('/').forEach((line,j)=>{
@@ -124,13 +141,12 @@ const D4Identity=(()=>{
    const g=sheet(1536,448);
    g.translate(768,224);g.scale(2.645,2.645);g.translate(-230,-50);
    badge(g,0,0,100,false,true);
-   g.strokeStyle='#fffefa';g.lineWidth=12.1;g.lineCap='square';g.lineJoin='round';
-   g.stroke(new Path2D(letters+' M188 34V62'));
+   paintWord(g,102,42,360,'#fffefa');
    g.textAlign='center';g.textBaseline='middle';g.font='bold 29px Arial,sans-serif';g.fillStyle='#fffefa';
-   g.lineWidth=1.32;
+   g.lineWidth=1.32;g.strokeStyle='#fffefa';
    for(let i=0;i<5;i++){
      const x=132+79.5*i;
-     g.strokeText('GAMES'[i],x,91);g.fillText('GAMES'[i],x,91)
+     g.strokeText('GAMES'[i],x,114);g.fillText('GAMES'[i],x,114)
    }
    const b=sheet(576,168);
    b.shadowColor='#fffefa';

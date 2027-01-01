@@ -4,7 +4,7 @@ lex(`
 晚风|Evening Breeze
 晚风舞厅|Evening Breeze Dance Hall
 商场一楼 · 穿过灯带，走到舞伴身边按提示加入|Ground floor · Walk past the lights and follow the prompt beside your dance partner
-乐狗卡丁车 · 园区车友会|Legou Kart Club · Park Run
+233乐园卡丁车 · 园区车友会|233 Leyuan Kart Club · Park Run
 卡丁车手说，园区穿梭只缺你一个。|The kart crew is one driver short.
 小车手们今天换场地。D4 出发，穿过拓新东街跑到滨河路。开车到发光的起点，按提示就能参加五人赛。|New route today! Start at D4 and take Tuoxin East Street to Binhe Road. Follow the prompt at the glowing start line to enter the five-driver race.
 公园网球搭子|Tennis Club
@@ -46,7 +46,7 @@ lex(`
 涮火锅，毛肚肥牛随你夹，香菜放不放？|Hotpot! Tripe or beef? Want cilantro in the sauce?
 街边摊、公园小锅和一楼店里都有座。挑毛肚或肥牛下锅，绿格提起，蘸油碟再吃。试试毛肚七上八下，老板有彩蛋！|Grab a stool at a cart, in a park or in a ground-floor restaurant. Dip tripe or beef, lift in the green zone and try your sauce. Eight dips with seven lifts in between unlock a tripe bonus!
 标记附近的火锅桌|Mark a nearby hotpot table
-乐狗招募组|Legou Careers
+233乐园招募组|233 Leyuan Careers
 工位给你留着，今天来试一天？|We've saved you a desk. Try a shift today?
 先看看离办公室有多远。到软件园 D4 打卡，找张空工位坐下，把手上的活儿做完再领工资。|Check your commute, clock in at Software Park D4, take a free desk and finish the work to get paid.
 贺记蛋烘糕|Heji Egg Cake
@@ -87,7 +87,7 @@ lex(`
 周末自救会|Weekend Rescue
 有人把星期六装上车了。|They put Saturday on a truck.
 先加入抢星期六，追上调休车拿回日历。刮掉「班」字，把日历送到双塔灯箱。|Chase the red truck for the calendar. Scrape off the work stamp and put the page in the Twin Towers lightbox.
-乐狗楼上同事|Upstairs at D4
+233乐园楼上同事|Upstairs at D4
 刚才那张废稿你还要不？|Still need that draft?
 来三楼打印机旁拿张纸，试试从两排工位间飞过去。别折太高，第一版也有第一版的好处。|Pick up a sheet by the printer on floor three. Try to fly it between the desks without folding the wings too high.
 地铁出行小贴士|Metro Guide
@@ -293,7 +293,7 @@ D 区绿道出没了一队异兽。它们现在还不知道你在哪儿。先看
 抚琴的老小区也有顶楼。想住得再高点，就来金融城看看。想省脚力，约个中介带你逛一圈。|Even the old blocks in 抚琴 have top floors. For extra height, try 金融城. Save yourself the steps and book a guided tour.
 中介带看 · 先看房，再决定|Guided tours · Visit before you buy
 打开在售房源|Browse listings
-乐狗西厅球友会|Legou Pool Club
+233乐园西厅球友会|233 Leyuan Pool Club
 一号桌空了。最后一杆，打了半个小时。|Table 1 is free. That last shot took half an hour.
 说好打完这杆就回去。现在一号桌空了，白球进了三次，需求还没进排期。来不来？|We said one more shot. Table 1 is free, the cue ball's gone in three times, and the feature still hasn't made the sprint. Coming?
 标记一号球桌|Pin table 1
@@ -462,13 +462,13 @@ lex(`
 
 // English UI · Commuting and clock-in
 lex(`
-乐狗 · 研发部　/　D4|Legou · R&D / D4
+233乐园 · 研发部　/　D4|233 Leyuan · R&D / D4
 AI 写代码，你开会。|AI codes. You go to meetings.
 ¥100 / 班|¥100 / shift
 直达三楼工位，坐下就能操作电脑。AI 工作时可以离座，回来接着做。|Go straight to your 3F desk. Work continues while you step away.
 三楼工位正在抢修，暂不可上班。|3F desks are under repair. Shifts paused.
 车费按距离计算，确认后直接到座|Distance fare. Go straight to your desk.
-已在乐狗楼内，本次免车费|Inside Legou. No fare.
+已在233乐园楼内，本次免车费|Inside 233 Leyuan. No fare.
 立刻打车上班|Taxi to work now
 立刻上班|Start work now
 已调到附近空位|Moved to a nearby desk
@@ -479,21 +479,21 @@ AI 写代码，你开会。|AI codes. You go to meetings.
 重新估价|New quote
 正在计算通勤费用…|Calculating fare…
 请稍后再打开估价|Reopen for a quote shortly
-距乐狗西门|Legou West Gate
+距233乐园西门|233 Leyuan West Gate
 车费|Fare
 余额|Balance
 打车上班|Taxi to work
 工位已损坏，未扣款|Desk damaged. No charge.
 通勤取消 · 退回车费|Commute cancelled · Fare refunded
-乐狗三楼正在抢修，暂不能到岗|Legou 3F is under repair
+233乐园三楼正在抢修，暂不能到岗|233 Leyuan 3F is under repair
 位置已变化，请重新估价|You moved. Get a fresh quote.
 余额不足，未叫车|Insufficient funds. Taxi not booked.
-打车上班 · 乐狗 D4|Taxi to work · Legou D4
+打车上班 · 233乐园 D4|Taxi to work · 233 Leyuan D4
 D4 · 3F 设计工位|D4 · 3F Design
 D4 · 3F 协作工位|D4 · 3F Team desk
 D4 · 3F 美术工位|D4 · 3F Art
 电脑工位|Workstation
-乐狗门禁　·　模拟扫脸|Legou · Face scan simulation
+233乐园门禁　·　模拟扫脸|233 Leyuan · Face scan simulation
 汪！打卡成功|Woof! Clocked in
 系统分不清你是来上班，还是还没走。|Are you early, or did you never leave?
 你到了，咖啡还在路上。|You're here. Your coffee isn't.
@@ -504,7 +504,7 @@ D4 · 3F 美术工位|D4 · 3F Art
 尚未送出，请检查网络连接。|Not sent. Check your connection.
 已记录。|Recorded.
 已交给 Codex。你可以离座，过会儿回来。|Codex has it. You can step away and come back.
-乐狗电子工资单　/　本班结清|Legou payslip / Paid
+233乐园电子工资单　/　本班结清|233 Leyuan payslip / Paid
 耗时|Time
 下班按钮测试通过。测试同学点完就走了，报告你来写。|Clock-out button passed. QA clicked it and went home. You get to write the report.
 去飞书看消息|Check Feishu
@@ -514,7 +514,7 @@ D4 · 3F 美术工位|D4 · 3F Art
 签收工资|Collect pay
 你已经被封号了。|Your account has been banned.
 改用 Codex|Switch to Codex
-乐狗  /  研发部|Legou / R&D
+233乐园  /  研发部|233 Leyuan / R&D
 展开|Expand
 看工位|Desk view
 离座|Get up

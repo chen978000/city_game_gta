@@ -191,8 +191,8 @@ function financialRow(){
  tower(355,411,5.6,15.4,11,67,'皇庭商业街',{frame:0xc6b49e,roof:false});
  tower(341,426,20,10,26.96,66,'环球时代中心',{side:0,frame:0x859bab});
  tower(363,425,14,12.1,29.26,65,'环球时代中心',{side:0,frame:0x829299});
- const a=spire(379,390,15.3,15.8,34.74,79,'成都地铁大厦 A 座',{sign:89,side:1,frame:0x9cbbcd,kind:'metro'});
- const b=spire(379,410,15.4,13.3,27.8,79,'成都地铁大厦 B 座',{sign:89,side:0,frame:0xb0c9d3});
+ const a=spire(379,390,15.3,15.8,34.74,79,'京州地铁大厦 A 座',{sign:89,side:1,frame:0x9cbbcd,kind:'metro'});
+ const b=spire(379,410,15.4,13.3,27.8,79,'京州地铁大厦 B 座',{sign:89,side:0,frame:0xb0c9d3});
  for(let m of [a,b])for(let s of [-1,1]){
    for(let l=0;l<m.levels;l++){
     let o=m.all.find(o=>o.type==='wall'&&o.l===l);if(o)band(m,o,m.w*.5+.22,m.step*(l+.5),s*(m.d*.5-.88),.51,m.step+.04,.85,0xc4d4d8,4);

@@ -18,7 +18,7 @@ function parkingPins(extra){
  if(!b?.southGate)return;
  for(const [i,name,u,v,ramp] of [[0,'西侧',gate,garageZ,b.entrance.garage],[1,'南楼',southStart,southZ,b.southGate]]){
    const x=b.x+u,z=b.z+v;
-   extra(1070+i,'parking','乐狗 D4 · '+name+'车库','D4 '+name+'车库',x,z,x-3.8,z+1.76,
+   extra(1070+i,'parking','233乐园 D4 · '+name+'车库','D4 '+name+'车库',x,z,x-3.8,z+1.76,
      'B1 双向通行 · 靠右入库，可从另一侧驶出',()=>b.active&&!ramp.dead&&!ramp.falling)
  }
 }

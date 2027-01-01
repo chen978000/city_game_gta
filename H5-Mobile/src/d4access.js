@@ -339,7 +339,7 @@ const D4Access=(()=>{
    g.strokeStyle='#fff2ca';g.shadowColor='#ffbe77';g.shadowBlur=9;
    g.beginPath();g.roundRect(187,38,138,179,34);g.stroke();
    g.stroke(new Path2D('M198 147 L225 132 244 111 236 78 260 99 278 66 302 168 Q272 129 227 168 L200 170Z'));
-   g.font='800 102px Arial';g.lineWidth=3.2;g.strokeText('LEGOU',256,309,424);
+   g.font='900 96px "Microsoft YaHei UI","Microsoft YaHei",Arial,sans-serif';g.lineWidth=3.2;g.strokeText('233乐园',256,309,424);
    g.fillStyle='#ffefcc';g.font='bold 31px Arial';g.fillText('G    A    M    E    S',256,394)
  }
  return {lots,at,inside,open,surface,approach,lobby,spawn,populate,skin,sync,reset,garageSkin,arms,parkingPins,garageLabel,limit:masks.value.length}

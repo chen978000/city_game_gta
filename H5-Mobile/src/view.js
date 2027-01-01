@@ -94,7 +94,7 @@ function drawMarkers(){
    const [x,z]=g.bossPos,p=projected(x,g.dragonWave?max(c.y,terrainDeck(x,z))+25:terrainDeck(x,z)+5.31,z);
    if(p.in)worldText('▼ '+g.activeChampion[1]+' · 入侵点',p.x,p.y,'#ff8573',14);else offPin({x,z},c,'#ff8465',.86,g.activeChampion[1])
  }
- Firefriend.mark();serviceTags();
+ Firefriend.mark();serviceTags();if(typeof Online!=='undefined'&&Online.guide)Online.guide.mark(d);
  OrbWild.hud();OrbTeam.marks(c);if(lastArrival===18)harborMarks();
  if(Online.active)FieldNet.marks(c);
  let near=[];

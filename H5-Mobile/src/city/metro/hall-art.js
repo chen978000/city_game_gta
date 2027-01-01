@@ -28,7 +28,7 @@ const ticketHall=(()=>{
  // Screen: the positions relate to the green touch target on the fascia.
  label('payment',512,368);
  const ui=board('payment','#d8e9ec');
- ui.rect(0,0,512,58,bl);ui.text('成都地铁   ·   自助购票',252,29,30);
+ ui.rect(0,0,512,58,bl);ui.text('京州地铁   ·   自助购票',252,29,30);
  for(let j=0;j<4;j++){
    const t=['#2680c7','#e98b32','#34a77c','#955d9a'][j];
    ui.rect(31+j*76,87,10,194,t);ui.rect(31+j*76,83+j*52,279-j*76,10,t);

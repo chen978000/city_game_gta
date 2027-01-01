@@ -169,7 +169,7 @@
      if(i%12===9)rod(panel(19.591,b,rim),panel(19.591,b,rim+1.076),.066,slate);
      if(i%12===5){
        const d=panel(19.4,t,2.466);
-       sign(['天府广场站','锦城里','茶铺','成都地铁'][Math.floor(i/12)],d[0],d[1],d[2],2.292,.396,cream,t+Math.PI/2)
+       sign(['天府广场站','锦城里','茶铺','京州地铁'][Math.floor(i/12)],d[0],d[1],d[2],2.292,.396,cream,t+Math.PI/2)
      }
    }
    for(let i=0;i<4;i++){

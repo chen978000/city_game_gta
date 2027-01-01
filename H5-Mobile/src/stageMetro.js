@@ -5,7 +5,7 @@ const MetroArt=(()=>{
  let kit,lastNear=0;
  function build(){
    const S=new T.Scene(),assets=new Set(),units=[];
-   S.name='成都地铁 · 1 号线';S.visible=false;scene.add(S);
+   S.name='京州地铁 · 1 号线';S.visible=false;scene.add(S);
    const keep=x=>(assets.add(x),x),geo={box:keep(new T.BoxGeometry(1,1,1)),tube:keep(new T.CylinderGeometry(.5,.5,1,10)),panel:keep(new T.PlaneGeometry(1,1))};
    const light=keep(new T.MeshBasicMaterial()),glass=keep(new T.MeshBasicMaterial({transparent:true,opacity:.152,depthWrite:false,side:T.DoubleSide})),mist=keep(new T.MeshBasicMaterial({transparent:true,opacity:.062,depthWrite:false,side:T.DoubleSide}));
    /* @include city/metro/materials-and-batches.js */

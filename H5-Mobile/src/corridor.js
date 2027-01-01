@@ -4,7 +4,7 @@ const civicSigns={
  342:['钟楼观景台','SKY LOUNGE   /  41F','#15282c','#fee6a6'],
  343:['吉瑞三路','JIRUI 3RD ROAD','#197154','#ffffff'],
  344:['环球时代中心','GLOBAL TIMES CENTER','#574a40','#edce95'],
- 345:['地 铁 大 厦','CHENGDU METRO','#264455','#ffffff'],
+ 345:['地 铁 大 厦','JINGZHOU METRO','#264455','#ffffff'],
  346:['世纪城','Century City   1  /  18','#126fae','#ffffff'],
  347:['皇庭里','花园广场   /   CENTRAL WALK','#542b27','#ffdbb0'],
  348:['蜀都中心','SHUDU CENTRE','#3a434a','#ffedcc'],

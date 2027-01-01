@@ -303,8 +303,8 @@ B1 双向通行 · 靠右入库，可从另一侧驶出|B1 two-way traffic · Ke
 lex(`
 凌风 F1|Slipstream F1
 小旋风|Whirlwind
-乐狗卡丁车场|Legou Karting Circuit
-乐狗卡丁车|Legou Kart
+233乐园卡丁车场|233 Leyuan Karting Circuit
+233乐园卡丁车|233 Leyuan Kart
 卡丁车|Kart
 云庭 S|Skyline S
 星幕|Starfall

@@ -10,7 +10,7 @@ const category=id=>drivingProfiles[id]?.kart?'kart':isBike(id)?'bike':id===22?'f
 const words=(zh,en)=>window.parkLanguage.en?en:zh;
 const names={formula:['F1 方程式','Formula'],sport:['跑车','GT'],bike:['摩托车','Moto'],kart:['卡丁车','Kart'],road:['街车','Road cars']};
 const classTitle=k=>words(...names[k]);
-const callSign=q=>words(q.name,q===Circuits.gp?'Tianfu Circuit':q.key==='legou'?'Legou Karting Circuit':'Shiling Karts');
+const callSign=q=>words(q.name,q===Circuits.gp?'Tianfu Circuit':q.key==='legou'?'233 Leyuan Karting Circuit':'Shiling Karts');
 const trimName=id=>carNames[id].split(' · ')[0];
 const specText=id=>{
  const f=drivingProfiles[id],drive=words(f.layout==='RWD'?'后驱':f.layout==='FWD'?'前驱':'四驱',f.layout);

@@ -44,7 +44,7 @@ const Workday=(()=>{
    const dog=document.createElement('div');
    $('studioScan')?.remove();dog.id='studioScan';dog.setAttribute('role','status');
    dog.innerHTML='<div><svg viewBox="0 0 60 56" aria-hidden="true"><path fill="#facb59" d="M10 10L4 1L21 5Q30 1 40 5L56 1L50 14L51 34Q33 60 10 36Z"/><path fill="#96512e" d="M7 6L21 6L10 26L1 20ZM53 6L39 6L50 26L59 20Z"/><path fill="#fff1cd" d="M14 34Q30 15 46 34Q43 48 30 48Q16 48 14 34Z"/><g fill="#122338"><circle cx="20" cy="21" r="3.5"/><circle cx="40" cy="21" r="3.5"/><path d="M25 30Q30 26 35 30L30 36Z"/></g><path stroke="#122338" stroke-width="2.2" fill="none" d="M24 37Q30 40 30 34Q30 40 36 37"/></svg></div>'+
-     '<div><small>乐狗门禁　·　模拟扫脸　'+time+'</small><b>汪！打卡成功</b><span>'+quip+'</span></div>';
+     '<div><small>233乐园门禁　·　模拟扫脸　'+time+'</small><b>汪！打卡成功</b><span>'+quip+'</span></div>';
    if(window.parkLanguage.en)UI.refresh(dog);
    document.body.append(dog);dog.addEventListener('animationend',e=>{if(e.target===dog)dog.remove()});
    tone(728,831,.09,.044);tone(963,1048,.17,.038)
@@ -61,7 +61,7 @@ const Workday=(()=>{
    seat=p;summary=null;provider='codex';corner=chat=false;paidReply=0;logLine='';nextPaint=0;
    opening=trip?(trip.reassigned?UI.text('已调到附近空位'):UI.text('已到你的工位'))+'　·　'+UI.text('车费')+' ¥'+trip.fee:'';
    sending=false;messaged=hasGD(state());zoomAt=performance.now();
-   openSheet('deskPC','<section id="pcMonitor" role="dialog" aria-label="乐狗研发工作台"></section>');
+   openSheet('deskPC','<section id="pcMonitor" role="dialog" aria-label="233乐园研发工作台"></section>');
    $('pcMonitor').onclick=e=>{
      const button=e.target.closest('button[data-pc]');if(!button||button.disabled)return;
      act(button.dataset.pc,+button.dataset.i)
@@ -204,7 +204,7 @@ const Workday=(()=>{
    const w=state(),busy=w.until>time(),n=summary?tasks.length:w.step-(busy?1:0),task=tasks[n];
    lastPage=pageID();
    const mustReply=w.step>=2&&!(w.side&3),pay=Online.active?'¥100':UI.text('100 金币');
-   const action=summary?'<div class="pc-wage"><small>乐狗电子工资单　/　本班结清</small><strong>+'+pay+'</strong>'+
+   const action=summary?'<div class="pc-wage"><small>233乐园电子工资单　/　本班结清</small><strong>+'+pay+'</strong>'+
     '<b>18:21　·　DOG-996　✓</b><p>下班按钮测试通过。测试同学点完就走了，报告你来写。</p>'+btn('again','下一班')+'</div>':
     busy?'<div class="pc-wait"><i></i><span>'+UI.text('Codex 正在运行')+'</span><small>离座后继续工作</small></div>':
     mustReply?'<div class="pc-denied"><b>先回复 GD 的新需求，再安排修复</b></div>':
@@ -217,7 +217,7 @@ const Workday=(()=>{
      '<span>去飞书看消息</span>'+(unread?'<i>1</i>':''),0,false,'pc-inbox'+(unread||busy?' pc-alert':''));
    root.className=corner?'pc-mini':'';
    root.dataset.app=corner?'desk':chat?'feishu':'agent';
-   root.innerHTML='<div class="pc-top"><b><i></i>　乐狗  /  研发部</b><span>'+Online.esc(seat.title)+'</span><div class="pc-clock"><small>班次时间</small><time id="pcDay"></time></div>'+
+   root.innerHTML='<div class="pc-top"><b><i></i>　233乐园  /  研发部</b><span>'+Online.esc(seat.title)+'</span><div class="pc-clock"><small>班次时间</small><time id="pcDay"></time></div>'+
     btn('compact',corner?'展开':'看工位')+btn('leave',touchUI?'离座':'离座　E',0,false,'pc-exit')+'</div>'+
     (corner?'<div class="pc-mini-task"><b>'+(busy?'Codex 正在运行':summary?'本班已结清':'等你继续')+'</b><span id="pcTimer"></span><div class="pc-track"><i id="pcProgress"></i></div></div>':
     '<div class="pc-layout">'+(chat?messages(w):
@@ -225,11 +225,11 @@ const Workday=(()=>{
     '<div class="pc-steps">'+tasks.map(([v],i)=>'<div class="pc-step '+(i<n?'finish':i===n?'current':'')+'"><i>'+(i<n?'✓':i+1)+'</i><span>'+v+'</span></div>').join('')+'</div>'+inbox+'</div>'+
     (summary?action:'<div class="pc-edit"><div class="pc-engines">'+btn('codex','Codex',0,busy||!task,provider==='codex'?'pc-hot':'')+btn('claude','Claude Code',0,busy||!task,provider==='claude'?'pc-hot':'')+
     '<span id="pcTimer"></span></div>'+
-    '<div class="pc-content"><strong>'+(task?task[1]:'验证通过，今天可以下班了。')+'</strong><div class="pc-shell"><small translate="no">dev@legou　~/go-home　❯　'+(provider==='claude'?'claude':w.step?'codex · '+UI.text(tasks[w.step-1][0]):'codex --ready')+'</small>'+
+    '<div class="pc-content"><strong>'+(task?task[1]:'验证通过，今天可以下班了。')+'</strong><div class="pc-shell"><small translate="no">dev@233　~/go-home　❯　'+(provider==='claude'?'claude':w.step?'codex · '+UI.text(tasks[w.step-1][0]):'codex --ready')+'</small>'+
     '<pre id="pcOutput" translate="no"></pre></div><div class="pc-track"><i id="pcProgress"></i></div>'+action+'</div></div>')+
     '</div>')+'</div>'+
     '<div class="pc-foot"><span id="pcMsg" role="status"></span><span>'+UI.text('本班耗时')+'　<b id="pcElapsed"></b></span></div>')+
-    '<div class="pc-brand" translate="no">L E G O U　·　W O R K S T A T I O N</div>';
+    '<div class="pc-brand" translate="no">2 3 3 乐 园　·　W O R K S T A T I O N</div>';
    if(sending)lockActions();
    paint();
    if(window.parkLanguage.en)UI.refresh(root);

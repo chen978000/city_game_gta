@@ -122,12 +122,13 @@ function listingArt(id,color){
 // Local purchases belong to this run only. Neither a login nor switching
 // character can turn a single-player balance into an account asset.
 const soloEstates=new WeakMap();
+const RENTAL_ID='parkc';
 function homeBook(){
  if(me)return life;
  if(!guard)return cleanLife();
  if(!soloEstates.has(guard)){
    const prices={fuqin:400000,xiangnian:614304,yuanda:5841000,yintai:10890000,luhu:11970000,parkc:58800,xidun:168000,royal:498000};
-   const directory=ChengduHomes.config.map(({id,name,floors})=>({id,name,floor:floors,price:prices[id]}));
+   const directory=ChengduHomes.config.map(({id,name,floors})=>({id,name,floor:floors,price:prices[id],rentOnly:id===RENTAL_ID}));
    soloEstates.set(guard,{directory,homes:guard.cityHomes??=[]})
  }
  return soloEstates.get(guard)
@@ -139,12 +140,16 @@ function estateAction(action,id){
  const book=homeBook(),r=book.directory.find(o=>o.id===id);
  if(!r||!guard||guard.ended||!player)return;
  const owner=book.homes.includes(id);
+ const rent=!owner&&id===RENTAL_ID&&!book.homes.length&&typeof Jingzhou!=='undefined'?Jingzhou.ensure(guard).rent:null;
  if(action==='buy'){
+   if(r.rentOnly)return phoneToast('园区公寓 · C 区只租不卖');
    if(owner)return homeList(false);
    if(!Online.spendSolo(r.price,'购置 · '+r.name))return phoneToast('本局余额不足');
    book.homes.push(id);storyEvent('home');sfx('chime');homeList(false);return phoneToast('已购入 · 我的房产')
  }
- if((action==='home'&&!owner)||!['home','tour'].includes(action))return;
+ if((action==='home'||action==='tour')&&!owner&&!rent)return;
+ if(!['home','tour'].includes(action))return;
+ if(action==='home'&&rent?.locked)return phoneToast('门锁换了，先把房租补上');
  if(vehicle||race||player.swim)return phoneToast('请先下车，并结束比赛或游泳');
  close();
  if(player.stool)standUp(true);
@@ -153,10 +158,26 @@ function estateAction(action,id){
  if(action==='tour')ChengduHomes.tour(id);else ChengduHomes.endTour();
  viewCamera(.08);closestActors();syncUI();sfx('chime')
 }
+function rentalCard(balance){
+ if(typeof Jingzhou==='undefined'||!guard)return '';
+ const s=Jingzhou.ensure(guard),r=s.rent;
+ const [zone,area,layout,desc,color]=listing[RENTAL_ID];
+ const open=ChengduHomes.status(RENTAL_ID)?.available;
+ const owed=Jingzhou.owedNow(s),days=Jingzhou.dueIn(s);
+ const status=r.locked?'门锁已换 · 还欠 '+money(owed):r.arrears>0?'已欠租 '+r.arrears+' 天 · 宽限剩 '+Math.max(0,Jingzhou.GRACE-r.arrears)+' 天 · 滞纳 '+money(r.fine):(days<=1?'明天交租':'距交租 '+days+' 天');
+ return '<article class="onCard life-card">'+listingArt(RENTAL_ID,color)+
+  '<div class="life-pair"><strong>'+esc(Jingzhou.RENTAL.name)+'</strong><small>租住中 · 顶楼</small></div>'+
+  '<small>'+zone+'　'+area+'　'+layout+'</small><p>'+desc+'</p>'+
+  '<div class="life-pair"><strong>月租 '+money(Jingzhou.RENT)+'</strong><button type="button" class="life-link" data-nearby="'+RENTAL_ID+'">地图看房</button></div>'+
+  '<div class="life-pair"><small>'+esc(status)+'</small><small>'+money(balance)+'</small></div>'+
+  '<div class="ios-tabs"><button class="onBtn" data-estate="tour" data-house="'+RENTAL_ID+'"'+(open?'':' disabled')+'>中介带看</button>'+
+  '<button class="onBtn primary" data-estate="home" data-house="'+RENTAL_ID+'"'+(open&&!r.locked?'':' disabled')+'>'+(r.locked?'门锁了':open?'回家':'楼栋抢修中')+'</button></div>'+
+  '</article>'
+}
 function homeList(market){
  marketOpen=market;
  const book=homeBook(),balance=(me||Online.solo)?.cash||0;
- const rows=book.directory.filter(v=>book.homes.includes(v.id)!==market);
+ const rows=book.directory.filter(v=>book.homes.includes(v.id)!==market&&!(market&&v.rentOnly));
  const bar='<div class="ios-tabs"><button class="onBtn'+(market?'':' primary')+'" data-estate="mine">已拥有</button><button class="onBtn'+(market?' primary':'')+'" data-estate="market">可购买</button></div>';
  const cards=rows.map(r=>{
    const [zone,area,layout,desc,color]=listing[r.id];
@@ -169,11 +190,13 @@ function homeList(market){
     '<button class="onBtn primary" data-estate="'+(market?'view':'home')+'" data-house="'+r.id+'"'+(open?'':' disabled')+'>'+(open?market?'购买详情':'回家':'楼栋抢修中')+'</button></div>'+
     (me&&!market&&index>=0&&open?'<button class="onBtn" data-estate="rest" data-rest="'+index+'">在家休息 · 领取补给</button>':'')+'</article>'
  }).join('');
+ // 园区公寓 C 区只租不卖：仍是你的出租房时，在「已拥有」里单独列一张租约卡。
+ const rental=!market&&!me&&!book.homes.length?rentalCard(balance):'';
  const empty=book.directory.length?(market?'所有房子都在你名下了。':'还没有自己的房子。请中介免费带看，或到大堂乘电梯上楼。'):'正在同步房源…';
  const el=phone('我的房子',bar+(ChengduHomes.touring()?'<button class="onBtn" data-estate="stop">结束带看</button>':'')+
    '<div class="life-pair life-summary"><small>'+(me?'我的钱包':'单人 · 产权限本局')+'</small><b id="onWallet">'+money(balance)+'</b></div>'+
-   (cards||'<div class="onCard life-card">'+empty+(!market?'<button class="onBtn primary" data-estate="market">查看全部房源</button>':'')+'</div>')+
-   '<p class="onNote">房价使用游戏钱包。各楼栋的顶层样板间对所有人开放，买下后可一键回家。带看免费，不会扣款。</p>');
+   (rental+cards||'<div class="onCard life-card">'+empty+(!market?'<button class="onBtn primary" data-estate="market">查看全部房源</button>':'')+'</div>')+
+   '<p class="onNote">'+(rental?'园区公寓 C 区是租的：每月扣 500 房租，买房后自动退租。':'房价使用游戏钱包。')+'各楼栋的顶层样板间对所有人开放，买下后可一键回家。带看免费，不会扣款。</p>');
  el.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    const {nearby,estate,house}=b.dataset;
@@ -205,7 +228,7 @@ function viewHouse(r){
  $('estatePay').onclick=()=>estateAction('buy',r.id)
 }
 function commute(){
- phone('游戏开发','<div class="life-job">'+face('dev')+'<small>乐狗 · 研发部　/　D4</small><b>AI 写代码，你开会。</b>'+
+ phone('游戏开发','<div class="life-job">'+face('dev')+'<small>233乐园 · 京州研发部　/　D4</small><b>AI 写代码，你开会。</b>'+
   '<strong>¥100 / 班</strong><p>直达三楼工位，坐下就能操作电脑。AI 工作时可以离座，回来接着做。</p></div><div id="lifeRide" class="onCard life-card"></div>');
  if(!me)return commuteQuote(soloRideQuote());
  $('lifeRide').innerHTML='<small>正在计算通勤费用…</small>';
@@ -214,7 +237,7 @@ function commute(){
 function commuteHint(fee){
  const cash=(me||soloUser()).cash;
  return fee>cash?UI.text('余额不足')+' · '+UI.text('还差')+' '+money(fee-cash):
-   UI.text(fee?'车费按距离计算，确认后直接到座':'已在乐狗楼内，本次免车费')
+   UI.text(fee?'车费按距离计算，确认后直接到座':'已在 233乐园 楼内，本次免车费')
 }
 // Reprice the offer already on screen. Never request another quote,
 // re-open a sheet, or enable a transaction awaiting its receipt.
@@ -238,7 +261,7 @@ function commuteQuote(m){
  const q=$('lifeRide');if(!q)return;
  const cash=(me||soloUser()).cash;
  if(!parkEstate.officeRoster(m.layout)){q.textContent=UI.text('三楼工位正在抢修，暂不可上班。');return}
- q.innerHTML='<div class="life-pair">距乐狗西门<b>'+m.distance+' m</b></div>'+
+ q.innerHTML='<div class="life-pair">距 233乐园 西门<b>'+m.distance+' m</b></div>'+
   '<div class="life-pair">余额<b data-wallet>'+money(cash)+'</b></div><button class="onBtn primary" id="workRide" data-fee="'+m.fee+'"'+(m.fee>cash?' disabled':'')+'>'+
   '<span>'+UI.text(m.fee?'立刻打车上班':'立刻上班')+'</span> · '+ItemPrice.tag(m.fee,cash,money)+'</button>'+
   '<small id="rideHint">'+commuteHint(m.fee)+'</small>';

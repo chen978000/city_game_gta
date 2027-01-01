@@ -78,7 +78,7 @@ function soloRide(m,seats){
    Object.assign(player,prev);return phoneToast('工位已损坏，未扣款')
  }
  Object.assign(player,{vx:0,vy:0,vz:0,ground:true});
- spendSolo(m.fee,'打车上班 · 乐狗');
+ spendSolo(m.fee,'打车上班 · 233乐园');
  phoneLeaving();title=drawer='';backHome=null;pauseParent='';hudPause=false
 }
 function soloRoutes(meals){
