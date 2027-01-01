@@ -117,4 +117,4 @@ window.addEventListener('park233-account',()=>{
  if(typeof syncUI==='function')syncUI()
 });
 window.addEventListener('park233-rewards',()=>{if(typeof syncUI==='function')syncUI()});
-window.addEventListener('park233-iap',()=>{if(guard&&guard===currentCareer)recoverPurchases(guard);if(typeof syncUI==='function')syncUI()});
+window.addEventListener('park233-iap',()=>{if(guard)syncUI()});

@@ -167,7 +167,7 @@ function dispatchAdTrial(index,btn,redraw){
  if(dispatchTrialUntil(index)){deploy(index);return}
  if(btn){btn.disabled=true;const sp=btn.querySelector('span');if(sp)sp.textContent='视频播放中…'}
  ads.play('vehicle',key,(ok,msg)=>{
-   if(Online.active)return;
+   if(Online.active||(guard||libre)!==g)return;
    if(ok&&dispatchTrialUntil(index)&&gate==='fleet'){deploy(index);toast(msg);return}
    if(typeof redraw==='function')redraw();
    if(gate==='fleet')showFleetIssue(msg);else toast(msg)
@@ -183,7 +183,6 @@ function deploy(i,freeStart=false,btn=null){
  if(!owned&&!trialEnd){
    if(btn&&window.parkRewards?.ready&&!window.parkRewards.busy)return dispatchAdTrial(index,btn,()=>{if(gate==='fleet')openFleet()});
    return probeAdSupport(msg=>showFleetIssue(msg),()=>{
-     if(gate==='fleet'&&btn?.isConnected&&window.parkRewards?.ready&&!window.parkRewards.busy)return dispatchAdTrial(index,btn,()=>{if(gate==='fleet')openFleet()});
      if(gate==='fleet')openFleet()
    },btn)
  }

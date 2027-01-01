@@ -104,7 +104,7 @@ function resumeUnlocked(){
 }
 function homeScreen(){
  openSheet('home','<div class="brandHome"><svg><use href="#i-wave"/></svg><span>GTA行动：丧尸+1</span><small>开放世界</small></div>'+
- '<div class="homeActions"><button class="cityHome" data-go="tour"><svg><use href="#i-play"/></svg>玩法演示</button><button class="cityHome" data-go="atlas"><svg><use href="#i-pin"/></svg>城市导览</button></div><div class="homeBody"><div class="issue"><i></i>自由都市 · 无限可能　/　SEASON 01</div>'+
+ '<div class="homeActions">'+(window.park233?'<button class="cityHome" data-go="platform-account">233 账号</button>':'')+'<button class="cityHome" data-go="tour"><svg><use href="#i-play"/></svg>玩法演示</button><button class="cityHome" data-go="atlas"><svg><use href="#i-pin"/></svg>城市导览</button></div><div class="homeBody"><div class="issue"><i></i>自由都市 · 无限可能　/　SEASON 01</div>'+
  '<h1 translate="no" class="homeTitle">'+(window.parkLanguage.en?'GTA Action: <span>Zombie+1</span>':'GTA行动：<span>丧尸+1</span>')+'</h1><p>打工赚钱、飙车竞速、吃火锅、买房建家。<br>开飞机、骑巨龙、激战丧尸，这座城市由你做主！</p>'+
  '<div class="chooseDifficulty">'+levels.map((a,i)=>'<button data-go="diff'+i+'" class="'+(difficulty===i?'picked':'')+'" aria-pressed="'+(difficulty===i)+'">'+a.title+'</button>').join('')+'</div>'+
  '<button class="launch" data-go="start"><svg><use href="#i-play"/></svg>开始游戏 <small>ENTER</small></button>'+
@@ -134,14 +134,14 @@ function openFleet(){
   const state=active?(i===0&&van!==(vehicle.style===35)?'调度中':owned?'驾驶中':'试用中'):
     owned?(rest?ceil(g.ready[i])+'s':'调度 →'):
     trial?(rest?ceil(g.ready[i])+'s':'试用调度 · <span data-trial-cd="'+index+'">'+ceil((trial-Date.now())/1000)+'</span>s'):
-    adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):'试用 1 分钟（需 233 端）';
-  const hint=owned?def.hint:trial?'试用中 · '+def.hint:adReady?'未拥有 · 观看激励视频可试用 1 分钟':'未拥有 · 观看激励视频可试用 1 分钟（需 233 乐园端）';
+    adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):adRetryLabel();
+  const hint=owned?def.hint:trial?'试用中 · '+def.hint:adReady?'未拥有 · 观看激励视频可试用 1 分钟':'观看激励视频可试用 1 分钟';
   const grade=van?ItemGrade.vehicle(35):ItemGrade.ride(i===0?4:i+14);
   const dKey=dispatchKey(index),iapSku=!owned&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('dispatch',dKey)?IapCatalog.dispatch(dKey):null;
   const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
   const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
   const rmbBtn=iapSku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-'+dKey+'" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku.yuan+' 元购买')+'</button>':
-    '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-'+dKey+'">'+iapSku.yuan+' 元 · 233 内购</button>'):'';
+    '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-'+dKey+'">'+iapSku.yuan+' 元 · '+IapCatalog.lockedLabel()+'</button>'):'';
   html+='<button class="ride'+(adLocked?' adLocked':'')+'" data-grade="'+grade+'" data-go="ride'+index+'" '+(hardDisabled?'disabled':'')+'><div class="rideIcon" style="color:'+ItemGrade.hud(grade)+'">'+glyph(van?'van':['jeep','boat','heli','jet'][i])+'</div><div><b style="color:'+ItemGrade.hud(grade)+'">'+(index+1)+'　'+def.name+'</b><p>'+hint+'</p></div><span>'+state+'</span></button>'+rmbBtn
  }
  for(let i=0;i<4;i++)offer(i);

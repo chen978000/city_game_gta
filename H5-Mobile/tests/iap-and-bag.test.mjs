@@ -320,45 +320,48 @@ test('IapCatalog works with park233.getAccount() and strict numeric 0/8/10 codes
   }
 });
 
-test('tools/h5-iap.js wraps official H5MetaApi with strict numeric codes and no fake payment', async () => {
-  const src = read('tools/h5-iap.js').replace('/*@platform-config*/null', JSON.stringify({ appKey: 'ak', cpId: 'cp' }));
-  let sdkResp = { code: 0 };
-  const calls = [];
-  const ctx = {
-    window: {
-      H5MetaApi: {
-        init: async (a, b) => { calls.push(['init', a, b]); },
-        login: async () => { calls.push(['login']); return { uid: 'u77', userName: 'Tester' }; },
-        pay: async info => { calls.push(['pay', info]); return sdkResp; }
-      }
-    },
-    crypto: { getRandomValues: arr => { arr.fill(0xab); return arr; } },
-    setInterval,
-    clearInterval,
-    Date,
-    Promise,
-    console
+function paymentSession(){
+  let uid='u77', platform='inside', state='ready', result=0, allowed=true;
+  const calls=[];
+  const ds={
+    get status(){return state},
+    getAccount:()=>({uid,platform,signedIn:uid!==null}),
+    getPlayStatus:()=>({allowed}),
+    getSdk:()=>({pay:async info=>{calls.push(info);return result}}),
+    refresh:async()=>{state='ready'}
   };
-  vm.runInNewContext(src, ctx);
-  await ctx.window.parkIap.readyPromise;
-  assert.equal(ctx.window.parkIap.ready, true);
+  const ctx={window:{park233:ds}};
+  vm.runInNewContext(read('tools/h5-iap.js'),ctx);
+  return {
+    bridge:ctx.window.parkIap,calls,
+    order:{cpOrderId:'p233_test_1',expectedUid:'u77',productCode:'car_2',productName:'保时捷 911 Turbo S',price:600,canStart:()=>true},
+    setUid:v=>{uid=v},setPlatform:v=>{platform=v},setResult:v=>{result=v},
+    setState:v=>{state=v},setAllowed:v=>{allowed=v}
+  }
+}
 
-  const ok = await ctx.window.parkIap.pay({ productCode: 'car_2', productName: '保时捷 911 Turbo S', price: 600 });
-  assert.equal(ok.code, 0);
-  assert.ok(ok.orderId.startsWith('p233_'));
-
-  sdkResp = 10;
-  const cancel = await ctx.window.parkIap.pay({ productCode: 'car_2', productName: '保时捷 911 Turbo S', price: 600 });
-  assert.equal(cancel.code, 10);
-
-  sdkResp = '0';
-  const badStr = await ctx.window.parkIap.pay({ productCode: 'car_2', productName: '保时捷 911 Turbo S', price: 600 });
-  assert.equal(badStr.code, -1);
-  assert.equal(badStr.reason, 'unknown_code');
-
-  assert.equal(calls[0][0], 'init');
-  assert.equal(calls[1][0], 'login');
-  assert.equal(calls[2][1].price, 600);
+test('233DS reuses the active game login, sends cents once, and accepts only numeric checkout codes',async()=>{
+  const p=paymentSession();
+  for(const code of [0,8,10]){
+    for(const resp of [code,{code}]){
+      p.setResult(resp);
+      assert.equal((await p.bridge.pay(p.order)).code,code);
+    }
+  }
+  for(const resp of ['0',null,undefined,9,{code:'0'}]){
+    p.setResult(resp);
+    assert.equal((await p.bridge.pay(p.order)).reason,'unknown_code');
+  }
+  assert.equal(p.calls[0].price,600);
+  assert.equal(p.calls[0].cpOrderId,p.order.cpOrderId);
+  assert.equal(p.calls[0].productCode,'car_2');
+  assert.equal('canStart' in p.calls[0],false);
+  const before=p.calls.length;
+  p.setResult(0);
+  const first=p.bridge.pay(p.order);
+  assert.equal((await p.bridge.pay(p.order)).reason,'PAY_IN_PROGRESS');
+  await first;
+  assert.equal(p.calls.length,before+1);
 });
 
 test('UI sources keep 1-minute ad trials and 233 IAP prices visible while locking live checkout', () => {
@@ -371,14 +374,16 @@ test('UI sources keep 1-minute ad trials and 233 IAP prices visible while lockin
   ]) {
     const src = read(file);
     assert.match(src, /试用 1 分钟/, `${file} must keep 1-minute trial copy visible`);
-    assert.match(src, /233 内购/, `${file} must display locked 233 IAP badge outside logged-in 233`);
+    assert.match(src, /IapCatalog\.lockedLabel\(\)/, `${file} must display locked 233 IAP badge outside logged-in 233`);
     assert.match(src, /rmbEnabled\(\)/, `${file} must gate live checkout to rmbEnabled()`);
     assert.match(src, /订单待核验/, `${file} must distinguish durable pending orders from active checkout`);
   }
   const market = read('src/online/market.js');
   assert.match(market, /iapTag/);
   const build = read('tools/build-h5.mjs');
-  assert.match(build, /mta-h5-api\.js/);
+  assert.doesNotMatch(build, /<script[^>]*mta-h5-api/);
+  assert.doesNotMatch(read('tools/h5-iap.js'), /H5MetaApi/);
+  assert.match(read('tools/h5-iap.js'), /getSdk\(\)\.pay/);
   assert.match(build, /tools\/h5-iap\.js/);
 });
 
@@ -486,48 +491,19 @@ test('P0 regressions: durable orders, persist rollback/reconcile, and account sw
 });
 
 test('P0/P1 regressions: h5-iap account switch, parkIap ready=false, bag-full precheck, motor prepare/free delivery, trial promotion, adType check', async () => {
-  // 1. h5-iap.js clears cached account on park233-account event and blocks UID mismatch
-  const iapSrc = read('tools/h5-iap.js').replace('/*@platform-config*/null', JSON.stringify({ appKey: 'ak', cpId: 'cp' }));
-  let parkUid = 'u1';
-  let loginCalls = 0;
-  let payCalls = 0;
-  const listeners = new Map();
-  const ctx = {
-    window: {
-      addEventListener: (ev, fn) => listeners.set(ev, fn),
-      park233: { getAccount: () => ({ uid: parkUid }) },
-      H5MetaApi: {
-        init: async () => {},
-        login: async () => { loginCalls++; return { uid: parkUid, userName: 'P' + parkUid }; },
-        pay: async () => { payCalls++; return { code: 0 }; }
-      }
-    },
-    crypto: { getRandomValues: arr => { arr.fill(0xcd); return arr; } },
-    setInterval,
-    clearInterval,
-    Date,
-    Promise,
-    console
-  };
-  vm.runInNewContext(iapSrc, ctx);
-  await ctx.window.parkIap.readyPromise;
-  assert.equal((await ctx.window.parkIap.ensureLogin()).uid, 'u1');
-  assert.equal(loginCalls, 1);
-
-  // Switch UID via park233-account event
-  parkUid = 'u2';
-  listeners.get('park233-account')?.();
-  assert.equal(ctx.window.parkIap.getAccount(), null);
-  const mismatchPay = await ctx.window.parkIap.pay({
-    productCode: 'car_2',
-    productName: '保时捷 911 Turbo S',
-    price: 600,
-    cpOrderId: 'p233_fixed_1',
-    expectedUid: 'u1'
-  });
-  assert.equal(mismatchPay.code, -1);
-  assert.equal(mismatchPay.reason, 'account_mismatch');
-  assert.equal(payCalls, 0);
+  const p=paymentSession();
+  p.setUid('u2');
+  const mismatchPay=await p.bridge.pay(p.order);
+  assert.equal(mismatchPay.started,false);
+  assert.equal(mismatchPay.reason,'account_mismatch');
+  p.setUid(null);
+  assert.equal(p.bridge.ready,false);
+  assert.equal(p.bridge.status,'not_logged_in');
+  p.setUid('u77');
+  p.setAllowed(false);
+  assert.equal(p.bridge.ready,false);
+  assert.equal((await p.bridge.pay(p.order)).started,false);
+  assert.equal(p.calls.length,0);
 
   // 2. parkIap present with ready=false must NOT fall back to park233.pay
   const origWindow = globalThis.window;
@@ -600,7 +576,7 @@ test('P0/P1 regressions: h5-iap account switch, parkIap ready=false, bag-full pr
 });
 
 test('233 clickability fixes: h5-rewards refresh/data variants, h5-iap no_client/refresh, IapCatalog diagnose/promptLocked, and clickable locked UI', async () => {
-  // 1. h5-rewards late CHECK_ENV retry via refresh() + CustomEvent + boolean/string data
+  // 1. h5-rewards late CHECK_ENV retry via refresh() + CustomEvent + optional adType
   let adSupportCalls = 0;
   let supportResp = { code: 0, adType: 1, data: 0 };
   const dispatched = [];
@@ -634,7 +610,12 @@ test('233 clickability fixes: h5-rewards refresh/data variants, h5-iap no_client
   assert.equal(rCtx.window.parkRewards.ready, false);
   assert.equal(rCtx.window.parkRewards.status, 'unsupported');
 
-  supportResp = { code: 0, adType: 1, data: true };
+  for(const data of [true,'1',null,0]){
+    supportResp={code:0,adType:1,data};
+    rCtx.window.parkRewards.refresh();
+    assert.equal(rCtx.window.parkRewards.ready,false);
+  }
+  supportResp = { code: 0, data: 1 };
   let probedOk = null;
   rCtx.window.parkRewards.refresh(ok => { probedOk = ok; });
   assert.equal(probedOk, true);
@@ -643,41 +624,17 @@ test('233 clickability fixes: h5-rewards refresh/data variants, h5-iap no_client
   assert.ok(adSupportCalls >= 2);
   assert.ok(dispatched.some(e => e.type === 'park233-rewards' && e.detail.ready === true));
 
-  // 2. h5-iap surfaces code 6002 no_client and recovers cleanly via refresh()
-  const iapDispatched = [];
-  let shouldReject6002 = true;
-  const iCtx = {
-    window: {
-      addEventListener() {},
-      dispatchEvent: ev => iapDispatched.push(ev),
-      H5MetaApi: {
-        init: async () => {
-          if (shouldReject6002) throw { code: 6002, msg: 'Currently not executing on the client' };
-        },
-        login: async () => ({ uid: 'u99' }),
-        pay: async () => ({ code: 0 })
-      }
-    },
-    CustomEvent: FakeEvent,
-    crypto: { getRandomValues: arr => arr },
-    setInterval,
-    clearInterval,
-    Date,
-    Promise,
-    console
-  };
-  vm.runInNewContext(read('tools/h5-iap.js').replace('/*@platform-config*/null', JSON.stringify({ appKey: 'ak', cpId: 'cp' })), iCtx);
-  const ok1 = await iCtx.window.parkIap.readyPromise;
-  assert.equal(ok1, false);
-  assert.equal(iCtx.window.parkIap.ready, false);
-  assert.equal(iCtx.window.parkIap.status, 'no_client');
-
-  shouldReject6002 = false;
-  const ok2 = await iCtx.window.parkIap.refresh();
-  assert.equal(ok2, true);
-  assert.equal(iCtx.window.parkIap.ready, true);
-  assert.equal(iCtx.window.parkIap.status, 'ready');
-  assert.ok(iapDispatched.some(e => e.type === 'park233-iap' && e.detail.ready === true));
+  const p=paymentSession();
+  p.setPlatform('outside');
+  assert.equal(p.bridge.status,'no_client');
+  assert.equal(p.bridge.ready,false);
+  assert.equal((await p.bridge.pay(p.order)).started,false);
+  assert.equal(p.calls.length,0);
+  p.setPlatform('inside');
+  p.setState('init_failed');
+  assert.equal(p.bridge.ready,false);
+  assert.equal(await p.bridge.refresh(),true);
+  assert.equal(p.bridge.status,'ready');
 
   // 3. IapCatalog.diagnose() & promptLocked()
   const origWindow = globalThis.window;
@@ -744,4 +701,120 @@ test('233 clickability fixes: h5-rewards refresh/data variants, h5-iap no_client
   assert.match(read('src/online/career.js'), /park233-account/);
 });
 
+test('233DS launch: automatic inside login, manual retry, outside silent session and offline recovery', async()=>{
+  const source=read('tools/h5-233ds.js').replace('/*@platform-config*/null','{}');
+  async function launch(platform,auto,fail=false){
+    const logins=[];
+    let loads=0;
+    const sdk={
+      init:async()=>({platform,canAutoLogin:auto}),onPlayStatusChange(){},
+      login:async opts=>{logins.push(opts?.mode||'inside');return {status:'success',userInfo:{uid:'fixture'}}},
+      getPlayStatus:()=>({allowed:logins.length>0}),pay:async()=>0
+    };
+    const window={addEventListener(){},dispatchEvent(){}};
+    const document={createElement:()=>({}),head:{appendChild(s){
+      loads++;
+      if(fail&&loads===1)return s.onerror();
+      window['233DS']=sdk;
+      s.onload();
+    }}};
+    const ctx={window,document,console:{warn(){}},setTimeout,clearTimeout,Promise};
+    vm.runInNewContext(source,ctx);
+    vm.runInNewContext(read('tools/h5-iap.js'),ctx);
+    await window.park233.ready;
+    return {...window,logins};
+  }
+  const inside=await launch('inside',true);
+  assert.deepEqual(inside.logins,['inside']);
+  assert.equal(inside.parkIap.ready,true);
+  const manual=await launch('inside',false);
+  assert.equal(manual.parkIap.status,'not_logged_in');
+  assert.equal(await manual.park233.openAccountPanel(),true);
+  assert.equal(manual.parkIap.ready,true);
+  const outside=await launch('outside',true);
+  assert.deepEqual(outside.logins,['silent']);
+  assert.equal(outside.parkIap.ready,false);
+  assert.equal((await launch('outside',false)).logins.length,0);
+  const failed=await launch('inside',true,true);
+  assert.equal(failed.parkIap.status,'init_failed');
+  assert.equal(await failed.parkIap.refresh(),true);
+});
 
+test('retries the ad script after network failure, only plays on the next explicit request',()=>{
+  let attempts=0,plays=0,callback;
+  const entries=new Map(),window={addEventListener(){}};
+  const ctx={window,console,crypto:globalThis.crypto,setTimeout,clearTimeout,
+    localStorage:{getItem:k=>entries.get(k),setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)},
+    document:{createElement:()=>({}),head:{appendChild(s){
+      if(++attempts===1)return s.onerror();
+      window.MetaH5Ad={isAdSupport:(t,f)=>f({code:0,data:1}),showAd:(t,f)=>{plays++;callback=f}};
+      s.onload()
+    }}}
+  };
+  vm.runInNewContext(read('tools/h5-rewards.js'),ctx);
+  const ad=window.parkRewards;
+  assert.equal(ad.ready,false);
+  ad.refresh();
+  assert.equal(attempts,2);
+  assert.equal(ad.ready,true);
+  assert.equal(plays,0);
+  for(const status of [-1,1,2,99,'4']){
+    ad.play('weapon','storm',()=>{});
+    callback({code:0,adType:1,data:{type:1,status}});
+    assert.equal(ad.until('weapon','storm'),0);
+  }
+  ad.play('vehicle','rig-2',()=>{});
+  ad.play('vehicle','rig-2',()=>{});
+  assert.equal(plays,6);
+  callback({code:0,adType:1,data:{type:1,status:4}});
+  assert.ok(ad.until('vehicle','rig-2')>Date.now());
+  assert.equal(entries.size,1);
+});
+
+test('ad script reconnects once on resume or network recovery without starting a video',()=>{
+  for(const event of ['online','resume']){
+    let attempts=0,plays=0;
+    const hooks={},listen=(name,fn)=>{hooks[name]=fn};
+    const window={addEventListener:listen};
+    const document={addEventListener:listen,createElement:()=>({}),head:{appendChild(s){
+      if(++attempts===1)return s.onerror();
+      window.MetaH5Ad={isAdSupport:(t,f)=>f({code:0,data:1}),showAd:()=>plays++};
+      s.onload()
+    }}};
+    vm.runInNewContext(read('tools/h5-rewards.js'),{window,document,setTimeout,clearTimeout});
+    assert.equal(window.parkRewards.status,'unavailable');
+    hooks[event]();
+    hooks.online();
+    hooks.resume();
+    assert.equal(window.parkRewards.ready,true);
+    assert.equal(attempts,2);
+    assert.equal(plays,0);
+  }
+});
+
+test('late native success after the UI deadline is still delivered once and the original order is released',async()=>{
+  const ledger=new Map();
+  let resolvePay,timeout,writes=0;
+  const ctx={
+    guard:{profileOwner:'user:fixture',unlocked:{},leases:{}},
+    window:{
+      park233:{getAccount:()=>({uid:'fixture',signedIn:true})},
+      parkIap:{ready:true,pay:()=>new Promise(r=>{resolvePay=r})},
+      citySaves:{owner:()=> 'user:fixture',readOrders:o=>ledger.get(o)||[],writeOrders:(o,v)=>{ledger.set(o,v);return true}}
+    },
+    Online:{persistCareer:()=>{writes++;return true}},
+    setTimeout:fn=>{timeout=fn;return 1},clearTimeout(){},crypto:globalThis.crypto
+  };
+  const c=vm.runInNewContext(read('src/online/iap-catalog.js')+';IapCatalog',ctx);
+  let result;
+  const req=c.buyRmb('weapon','storm',res=>{result=res});
+  timeout();
+  assert.equal(c.orderState('gun_storm'),'unknown');
+  assert.equal(c.buyRmb('weapon','storm').reason,'pending');
+  resolvePay({code:0,orderId:req.cpOrderId});
+  await new Promise(r=>setImmediate(r));
+  assert.equal(result.ok,true);
+  assert.equal(writes,1);
+  assert.equal(c.loadOrders().length,0);
+  assert.equal(c.buyRmb('weapon','storm').alreadyOwned,true);
+});

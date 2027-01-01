@@ -64,7 +64,7 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
 function market(kind='gun',filter='全部',pick='',message='',confirm=false){
  const u=soloUser(),g=guard;
  if(!u?.hp||me||inArena)return;
- marketView=()=>market(kind,filter,pick,message,confirm);
+ marketView=()=>market(kind,filter,pick,'',confirm);
  const groups={gun:'武器',vest:'护甲',gear:'随身',...(g.zombie?{}:{car:'载具'})};
  const fmt=n=>n.toLocaleString();
  const tag={pulse:'短枪',rapid:'速射',storm:'速射',fan:'散射',bolt:'精准',rail:'精准',arc:'能量',glaze:'能量',shell:'重火力',rift:'重火力',orbit:'重火力',nova:'重火力'};
@@ -101,12 +101,11 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
    const pending=!!pState;
    const rmbText=pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku?.yuan+' 元购买';
    const rmbBtn=iapSku&&!a.owned?(rmbOn?'<button data-rmb class="rmbBtn" '+(pending?'disabled':'')+'>'+rmbText+'</button>':
-     '<button data-rmb class="rmbBtn rmbLocked" title="点击查看内购条件或登录 233 账号">'+iapSku.yuan+' 元 · 233 内购</button>'):'';
+     '<button data-rmb class="rmbBtn rmbLocked" title="点击查看内购条件或登录 233 账号">'+iapSku.yuan+' 元 · '+IapCatalog.lockedLabel()+'</button>'):'';
    const buy=car?(a.owned?'查看车库':'购车与试驾'):a.owned?(equipped?'已装备':'立即装备'):a.full?'无需补充':poor?'还差 '+fmt(a.price-u.cash)+' 金币':confirm?'确认购买 · '+fmt(a.price)+' 金币':fmt(a.price)+' 金币购买';
-   const trialLeft=car&&a.trial?max(1,ceil((a.trial-Date.now())/1000)):0;
-   const trialBtn=a.trial?btn('wear','',car?'领取试用车 · 剩余 '+trialLeft+' 秒':'装备试用'):
+   const trialBtn=a.trial?btn('wear','',(car?'领取试用车':'装备试用')+' · '+trialTime(a.trial)):
      (kind==='gun'||car)&&!a.owned?(ads?.ready?'<button data-video '+(ads.busy?'disabled':'')+'>观看激励视频，试用 1 分钟</button>':
-       '<button data-video class="adLocked" '+(ads?.busy?'disabled':'')+' title="点击检测 233 广告环境或查看原因">观看激励视频，试用 1 分钟（需 233 端）</button>'):'';
+       '<button data-video class="adLocked" '+(ads?.busy?'disabled':'')+' title="点击检测 233 广告环境或查看原因">'+adRetryLabel()+'</button>'):'';
    detail='<div class="showcase" style="color:'+ItemGrade.hud(a.grade)+'">'+a.art+'</div><h3>'+a.name+tier(a)+'</h3><div class="meters">'+(a.stats||[]).map(([label,n,cap])=>'<span>'+label+'<i style="--val:'+min(100,100*n/cap)+'%"></i>'+n+'</span>').join('')+'</div><p>'+(message||a.desc)+'</p><footer>'+
     (confirm?btn('cancel','','取消'):trialBtn+rmbBtn)+
     '<button data-buy class="sun" '+(pending||!car&&(a.full||(!a.owned&&poor)||a.owned&&equipped)?'disabled':'')+'>'+buy+'</button></footer>'
@@ -131,9 +130,8 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
    if('cancel'in d)return market(kind,filter,k);
    if('video'in d){
      if(!window.parkRewards?.ready){
-      return probeAdSupport(msg=>{if(typeof toast==='function')toast(msg,3);if($('sheet').querySelector('.cityMarket'))market(kind,filter,k,msg)},()=>{
-       if(kind==='car')return MotorNet.tryDemo(+k,b,(msg,ok)=>ok?resumeGame():market(kind,filter,k,msg));
-       return tryWeapon(g,k,b,msg=>market(kind,filter,k,msg))
+      return probeAdSupport(msg=>{if(root.isConnected)market(kind,filter,k,msg)},()=>{
+       if(root.isConnected)market(kind,filter,k)
       },b)
      }
      if(kind==='car')return MotorNet.tryDemo(+k,b,(msg,ok)=>ok?resumeGame():market(kind,filter,k,msg));
@@ -141,13 +139,14 @@ function market(kind='gun',filter='全部',pick='',message='',confirm=false){
    }
    if('rmb'in d&&typeof IapCatalog!=='undefined'){
      if(!IapCatalog.rmbEnabled())return IapCatalog.promptLocked(msg=>{if(typeof toast==='function')toast(msg,3);if($('sheet').querySelector('.cityMarket'))market(kind,filter,k,msg)},()=>{if($('sheet').querySelector('.cityMarket'))market(kind,filter,k)});
-     return IapCatalog.buyRmb(kind==='car'?'vehicle':'weapon',kind==='car'?+k:k,res=>market(kind,filter,k,res?.msg||''))
+     return IapCatalog.buyRmb(kind==='car'?'vehicle':'weapon',kind==='car'?+k:k,res=>{if(root.isConnected&&guard===g)market(kind,filter,k,res?.msg||'')})
    }
    if('buy'in d||'wear'in d){
      if(kind==='car'){
        if('wear'in d){if(MotorNet.claimDemo(+k))return resumeGame();return market(kind,filter,k,'请下车并移至开阔处')}
        return MotorNet.inspect(+k)
      }
+     if('wear'in d&&item.trial<=Date.now()){reconcileTrials(g);return market(kind,filter,k,'试用已结束')}
      if(item.owned||'wear'in d){Pack.shopSelect(k);return g.zombie?zombieResume():resumeGame()}
      if(!confirm)return market(kind,filter,k,'购买后余额 '+fmt(u.cash-item.price),true);
      b.disabled=true;

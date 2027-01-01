@@ -9,13 +9,13 @@ const Firefriend=(()=>{
     const adLocked=!owned&&!trial&&!adReady&&!ads?.busy;
     const hint=owned?(padActive?'召唤到身边 · Y 骑乘 · 按住 RT 喷火':touchUI?'召唤后靠近骑乘 · 按住攻击喷火':'召唤到身边 · 靠近骑乘 · 按住左键喷火'):
       trial?'试用中 · '+(padActive?'召唤后按 Y 骑乘':'召唤后靠近骑乘 · 按住攻击喷火'):
-      adReady?'未拥有 · 观看激励视频可试用 1 分钟':'未拥有 · 观看激励视频可试用 1 分钟（需 233 乐园端）';
-    const label=active?(owned?'骑乘中':'试用中'):owned?'召唤 →':trial?'试用召唤 · <span data-trial-cd="4">'+ceil((trial-Date.now())/1000)+'</span>s':adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):'试用 1 分钟（需 233 端）';
+      adReady?'未拥有 · 观看激励视频可试用 1 分钟':'观看激励视频可试用 1 分钟';
+    const label=active?(owned?'骑乘中':'试用中'):owned?'召唤 →':trial?'试用召唤 · <span data-trial-cd="4">'+ceil((trial-Date.now())/1000)+'</span>s':adReady?(ads.busy?'视频播放中…':'看广告试用 1 分钟'):adRetryLabel();
     const sku=!owned&&typeof IapCatalog!=='undefined'&&IapCatalog.isRmbSellable('dispatch','dragon')?IapCatalog.dispatch('dragon'):null;
     const rmbOn=!!(sku&&IapCatalog.rmbEnabled());
     const pState=rmbOn?(IapCatalog.orderState?.(sku.productCode)||(IapCatalog.isPending(sku.productCode)?'pending':null)):null;
     const rmbBtn=sku?(rmbOn?'<button class="rmbBtn" data-go="iap-dispatch-dragon" '+(pState?'disabled':'')+'>'+(pState==='inflight'?'支付处理中…':pState?'订单待核验':sku.yuan+' 元购买')+'</button>':
-      '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-dragon">'+sku.yuan+' 元 · 233 内购</button>'):'';
+      '<button class="rmbBtn rmbLocked" data-go="iap-dispatch-dragon">'+sku.yuan+' 元 · '+IapCatalog.lockedLabel()+'</button>'):'';
     return '<button class="ride skyPact'+(adLocked?' adLocked':'')+'" data-go="ride4" '+(hardDisabled?'disabled':'')+'><div class="rideIcon"><svg viewBox="0 0 32 32"><use href="#i-wave"/></svg></div><div><b>5　'+name+'</b><p>'+hint+'</p></div><span>'+label+'</span></button>'+rmbBtn
  }
  function bestSpot(){

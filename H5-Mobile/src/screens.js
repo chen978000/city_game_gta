@@ -194,6 +194,14 @@ $('sheet').addEventListener('click',e=>{
    }
    usingHud=!touchUI
  }
+ if(action==='platform-account'&&window.park233){
+   const ds=window.park233;
+   button.disabled=true;
+   ds.openAccountPanel().then(ok=>{
+     if(!ok&&gate==='home')toast(ds.status==='ready'?'登录未完成，可继续游玩或重试':'233 连接失败，请稍后重试',3)
+   }).finally(()=>{button.disabled=false});
+   return
+ }
  if(action==='story')return Online.storyMenu();
  if(action[0]==='z'&&typeof zombieAction==='function'&&zombieAction(action,button))return;
  if(action==='credits')return StreetStart.showCredits(button);

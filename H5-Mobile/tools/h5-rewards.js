@@ -25,6 +25,7 @@
  }
  function clear(kind,id){
    if(!Object.hasOwn(codes,kind))return;
+   if(pending?.k===key(kind,id))pending.revoked=true;
    for(const k of [key(kind,id),legacyKey(kind,id)]){
      try{localStorage.removeItem(k)}catch{}
      cache.delete(k)
@@ -53,7 +54,7 @@
      try{
        cache.delete(ctx.k);cache.delete(legacyKey(kind,id));
        const old=read(ctx.k);
-       if(ctx.k!==key(kind,id)||old?.requestId===ctx.requestId||until(kind,id)||
+       if(ctx.revoked||ctx.k!==key(kind,id)||old?.requestId===ctx.requestId||until(kind,id)||
           ctx.quantity!==60||ctx.rewardCode!==codes[kind])throw Error();
        localStorage.setItem(ctx.k,JSON.stringify({...ctx,until:Date.now()+ctx.quantity*1000}));cache.delete(ctx.k)
      }catch{console.warn('233 reward not saved');return finish(false,'试用未写入，请检查账号或存储空间')}
@@ -61,7 +62,7 @@
    }
    try{window.MetaH5Ad.showAd(video,callback)}catch{finish(false,'广告不可用')}
  }
- let status='loading',loaded=false,probeId=0,retryCount=0;
+ let status='loading',loading=false,probeId=0,retryCount=0,retryTimer;
  const retryDelays=[800,2500,6000];
  function notify(){
    try{
@@ -76,9 +77,10 @@
    if(changed)notify()
  }
  function probe(cb){
+   clearTimeout(retryTimer);
    const ad=window.MetaH5Ad;
    if(!ad||typeof ad.isAdSupport!=='function'||typeof ad.showAd!=='function'){
-     setReady(false,loaded?'unavailable':'loading');
+     setReady(false,'unavailable');
      cb?.(false);
      return
    }
@@ -90,29 +92,54 @@
      clearTimeout(timer);
      if(id!==probeId){cb?.(ready);return}
      setReady(ok,ok?'ready':'unsupported');
-     if(!ok&&loaded&&retryCount<retryDelays.length){
+     if(!ok&&retryCount<retryDelays.length){
        const wait=retryDelays[retryCount++];
-       setTimeout(()=>{if(!ready)probe()},wait)
+       retryTimer=setTimeout(()=>{if(!ready&&!pending)probe()},wait)
      }
      cb?.(ok)
    };
    const timer=setTimeout(()=>finish(false),3000);
    try{
      ad.isAdSupport(video,r=>{
-       const typeOk=r&&(r.adType==null||Number(r.adType)===video);
-       const dataOk=!!(r&&(r.data===1||r.data===true||r.data==='1'));
+       const typeOk=r&&(r.adType==null||r.adType===video);
+       const dataOk=r?.data===1;
        finish(!!(r&&r.code===0&&typeOk&&dataOk&&typeof window.MetaH5Ad?.showAd==='function'))
      })
    }catch{finish(false)}
  }
- function refresh(cb){retryCount=0;probe(cb)}
- window.parkRewards={get ready(){return ready},get busy(){return !!pending},get status(){return status},until,clear,play,refresh};
- if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
-   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&!ready)probe()})
+ function refresh(cb){
+   if(loading||pending){cb?.(false);return}
+   retryCount=0;
+   if(window.MetaH5Ad?.isAdSupport&&window.MetaH5Ad?.showAd)return probe(cb);
+   load(cb)
  }
- const script=document.createElement('script');
- script.async=true;script.src='https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js';
- script.onload=()=>{loaded=true;probe()};
- script.onerror=()=>{loaded=true;setReady(false,'unavailable')};
- document.head.appendChild(script)
+ function load(cb){
+   loading=true;
+   setReady(false,'loading');
+   const script=document.createElement('script');
+   let done=false;
+   const timer=setTimeout(()=>complete(false),12000);
+   function complete(ok){
+     if(done)return;
+     done=true;loading=false;clearTimeout(timer);
+     if(ok||window.MetaH5Ad?.isAdSupport)return probe(cb);
+     script.remove?.();
+     setReady(false,'unavailable');cb?.(false)
+   }
+   script.async=true;script.src='https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js';
+   script.onload=()=>complete(true);
+   script.onerror=()=>complete(false);
+   document.head.appendChild(script)
+ }
+ window.parkRewards={get ready(){return ready},get busy(){return !!pending},get status(){return status},until,clear,play,refresh};
+ function retryFailedLoad(){
+   // Some WebViews resume without a visibility transition after a failed cold start.
+   if(status==='unavailable'&&!loading&&!pending)refresh()
+ }
+ window.addEventListener('online',retryFailedLoad);
+ if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+   document.addEventListener('resume',retryFailedLoad);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!loading&&!ready&&!pending)refresh()})
+ }
+ load()
 })();

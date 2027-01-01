@@ -83,12 +83,9 @@ const IapCatalog=(()=>{
   if(g?.badSave||g?.rushMode||g?.ended||g?.awaitStart)return {ok:false,reason:'no_session'};
   const ds=window.park233;
   const dsAcct=ds?(typeof ds.getAccount==='function'?ds.getAccount():ds.account):null;
-  const iapAcct=typeof window.parkIap?.getAccount==='function'?window.parkIap.getAccount():null;
   const hasDs=!!(dsAcct&&dsAcct.uid!=null&&dsAcct.signedIn!==false);
-  const hasIap=!!(iapAcct&&iapAcct.uid!=null);
-  if(ds&&!hasDs)return {ok:false,reason:'not_logged_in'};
-  if(hasDs&&hasIap&&String(dsAcct.uid)!==String(iapAcct.uid))return {ok:false,reason:'account_mismatch'};
-  const uid=hasDs?String(dsAcct.uid):hasIap?String(iapAcct.uid):(typeof window.parkCareer?.account==='function'&&window.parkCareer.account()?.uid!=null?String(window.parkCareer.account().uid):'');
+  if(!hasDs)return {ok:false,reason:'not_logged_in'};
+  const uid=String(dsAcct.uid);
   if(!uid)return {ok:false,reason:'not_logged_in'};
   const owner='user:'+uid;
   const saveOwner=typeof window.citySaves?.owner==='function'?window.citySaves.owner():null;
@@ -98,7 +95,7 @@ const IapCatalog=(()=>{
  }
  function rmbEnabled(){
   const g=typeof guard!=='undefined'?guard:null;
-  return !!(activePayFn()&&resolveSession(g).ok)
+  return !!(g&&activePayFn()&&resolveSession(g).ok)
  }
  function diagnose(g=typeof guard!=='undefined'?guard:null){
   if(typeof window==='undefined')return {code:'disabled',action:'none',msg:'当前环境不支持内购'};
@@ -108,13 +105,15 @@ const IapCatalog=(()=>{
   if(!payFn){
    const iap=window.parkIap;
    if(!iap){
-    if(!window.park233)return {code:'no_platform',action:'none',msg:'当前为普通网页包，缺少 233 平台组件（测试内购请用 build:platform 构建）'};
+    if(!window.park233)return {code:'no_platform',action:'none',msg:'当前为网页版，请在 233 乐园内打开平台版'};
     return {code:'no_platform',action:'none',msg:'当前构建未包含 233 内购模块'}
    }
    const st=iap.status||'loading';
+   if(st==='not_logged_in')return {code:st,action:'login',msg:'请先登录 233 账号，登录不会扣款'};
+   if(st==='restricted')return {code:st,action:'none',msg:'当前账号暂不可购买，请检查可玩状态'};
    if(st==='no_client')return {code:'no_client',action:'none',msg:'请在 233 乐园 App 客户端内打开以体验内购（当前为非客户端环境）'};
    if(st==='missing_config')return {code:'missing_config',action:'none',msg:'233 内购配置缺失（appKey / cpId）'};
-   if(st==='missing_sdk')return {code:'missing_sdk',action:'retry',msg:'233 内购组件加载中，正在重试…'};
+   if(st==='missing_sdk')return {code:st,action:'none',msg:'客户端未提供支付接口，请更新 233 乐园后重试'};
    if(st==='loading')return {code:'loading',action:'retry',msg:'233 支付组件正在初始化，请稍后再试'};
    return {code:'init_failed',action:'retry',msg:'233 支付组件未就绪，请重试或重启 233 客户端'}
   }
@@ -125,12 +124,25 @@ const IapCatalog=(()=>{
   }
   return {code:'ok',action:'none',msg:''}
  }
+ function lockedLabel(){
+  const d=diagnose();
+  if(d.action==='login')return '登录 233';
+  if(d.code==='loading')return '连接中';
+  if(d.action==='retry')return '重新连接';
+  if(d.code==='no_platform')return '233 内购';
+  return d.code==='no_client'?'需 233 App':'查看原因'
+ }
  function promptLocked(onNotice,onRedraw){
   const g=typeof guard!=='undefined'?guard:null;
   const d=diagnose(g);
   if(d.action==='login'&&typeof window.park233?.openAccountPanel==='function'){
    onNotice?.(d.msg);
-   Promise.resolve(window.park233.openAccountPanel()).then(()=>onRedraw?.());
+   if(g&&typeof Online!=='undefined')Online.persistCareer();
+   Promise.resolve(window.park233.openAccountPanel()).then(ok=>{
+    if(typeof guard!=='undefined'&&guard!==g)return;
+    onRedraw?.();
+    if(!ok)onNotice?.('登录未完成，可重新登录或继续游玩')
+   });
    return d
   }
   if(d.action==='retry'&&typeof window.parkIap?.refresh==='function'){
@@ -362,8 +374,12 @@ const IapCatalog=(()=>{
   }
   return changed
  }
+ function refreshCheckout(){
+  if(typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('park233-iap'))
+ }
  function buyRmb(kind,id,onDone){
   const res=startPayment(kind,id,onDone);
+  if(res.pending)refreshCheckout();
   if(!res.pending&&res.msg&&typeof toast==='function')toast(res.msg,2.6);
   return res
  }
@@ -380,6 +396,7 @@ const IapCatalog=(()=>{
    const cell=typeof weaponCell==='function'?weaponCell(p.id):(p.id==='nova'?'slot-2':'path-'+p.id);
    if(!Pack.canGain(g,cell,false))return {ok:false,reason:'bag_full',msg:'背包已满，请先腾出空位后再购买'}
   }
+  if(window.parkIap?.busy)return {ok:false,reason:'pending',msg:'请先完成当前支付'};
   const {owner,uid}=session,code=p.productCode,key=flightKey(code,owner);
   if(isPending(code,owner))return {ok:false,reason:'pending',msg:'该商品正在处理或待核验，请勿重复支付'};
   const cpOrderId=makeOrderId(),order={cpOrderId,productCode:code,owner,state:'pending',at:Date.now()};
@@ -393,19 +410,24 @@ const IapCatalog=(()=>{
    expired=true;
    inFlight.delete(key);
    defer('unknown');
+   refreshCheckout();
    if(sameSession()&&typeof toast==='function')toast('支付结果待核验，请勿重复支付',3)
   },60000);
   function settle(resp){
    const result=typeof resp==='number'?resp:resp?.code;
    const returnedId=resp?.orderId||resp?.order_id;
+   if(returnedId&&returnedId!==cpOrderId){
+    defer('unknown');
+    return {ok:false,reason:'unknown',msg:'订单号不一致，请勿重复支付'}
+   }
    if(resp?.started===false||result===10||result===8){
     // Preflight, cancellation and explicit failure release only the original owner's order.
     removeOrder(owner,cpOrderId);
-    if(resp?.started===false)return {ok:false,reason:resp.reason,msg:'未发起支付，请检查 233 登录状态后重试'};
+    if(resp?.started===false)return {ok:false,reason:resp.reason,msg:resp.reason==='PAY_NOT_SUPPORTED'?'':'未发起支付，请检查 233 登录状态后重试'};
     return result===10?{ok:false,reason:'cancelled',msg:'已取消支付'}:
      {ok:false,reason:'failed',msg:'支付失败，未发货'}
    }
-   if(result!==0||(returnedId&&returnedId!==cpOrderId)){
+   if(result!==0){
     defer('unknown');
     return {ok:false,reason:'unknown',msg:'支付结果待核验，请勿重复支付。订单号 '+cpOrderId}
    }
@@ -427,13 +449,14 @@ const IapCatalog=(()=>{
     if(typeof toast==='function'&&res.msg)toast(res.msg,3);
     if(typeof syncUI==='function')syncUI()
    }
-   onDone?.(res)
+   onDone?.(res);
+   refreshCheckout()
   }
   let request;
   try{
    request=payFn({
     cpOrderId,productCode:code,productName:p.name,price:p.fen,amount:p.fen,
-    cpExtra:('solo:'+uid).slice(0,128),currency:'CNY',expectedUid:uid,uid,
+    cpExtra:'solo',currency:'CNY',expectedUid:uid,uid,
     canStart:()=>!expired&&sameSession()&&!hasPermanent(g,p.kind,p.id)
    })
   }catch{request=null}
@@ -442,7 +465,7 @@ const IapCatalog=(()=>{
  }
  function _resetLocks(){inFlight.clear();coinLocks.clear();pendingOrders.length=0;memOrders.clear()}
  return {
-  SPORT_STYLES,VEHICLES,DISPATCH,WEAPONS,
+  SPORT_STYLES,VEHICLES,DISPATCH,WEAPONS,lockedLabel,
   allProducts,byProductCode,vehicle,dispatch,weapon,carName,weaponCoinPrice,
   isSportStyle,isRmbSellable,rmbEnabled,diagnose,promptLocked,isPending,orderState,lockCoin,unlockCoin,
   hasPermanent,isOwned,recordVerifiedPurchase,reconcilePending,buyRmb,pendingOrders,loadOrders,_resetLocks

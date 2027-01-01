@@ -6,7 +6,7 @@
   'use strict';
   if (window.park233) return;
 
-  var SDK_URL = 'https://wstatic-01-ali.233leyuan.com/common/skills/233-ds/sdk.js';
+  var SDK_URL = 'https://wstatic-01-ali.233leyuan.com/common/skills/233-ds/sdk.js?v=20270101';
   var CONFIG = /*@platform-config*/null;
   var LAST_UID_KEY = 'park233-last-uid';
   var SAVE_PREFIX = 'park233-save:';
@@ -19,6 +19,10 @@
   ]);
 
   var sdk = null;
+  var observedSdk = null;
+  var status = 'loading';
+  var setupPromise = null;
+  var loginPromise = null;
   var listeners = { account: [], playstatus: [] };
   var account = {
     uid: null, signedIn: false, userName: null, userIcon: null,
@@ -152,21 +156,27 @@
     }
   }
   function loadSdk() {
+    if (window['233DS']) return Promise.resolve(window['233DS']);
     return new Promise(function (resolve, reject) {
       var script = document.createElement('script');
+      var timer = setTimeout(function () { reject(new Error('233DS SDK 加载超时')); }, 12000);
       script.src = SDK_URL;
       script.async = true;
       script.onload = function () {
+        clearTimeout(timer);
         if (window['233DS']) resolve(window['233DS']);
         else reject(new Error('233DS SDK 实例不可用'));
       };
-      script.onerror = function () { reject(new Error('233DS SDK 加载失败')); };
+      script.onerror = function () { clearTimeout(timer); reject(new Error('233DS SDK 加载失败')); };
       document.head.appendChild(script);
     });
   }
-  function loginAndCheckPlay() {
-    if (!sdk) return Promise.resolve(false);
-    return sdk.login().then(function (result) {
+  function loginAndCheckPlay(mode) {
+    if (!sdk || status !== 'ready') return Promise.resolve(false);
+    if (loginPromise) return loginPromise;
+    loginPromise = Promise.resolve().then(function () {
+      return account.platform === 'inside' ? sdk.login() : sdk.login({mode: mode || 'interactive'});
+    }).then(function (result) {
       if (!result || result.status === 'cancel') return false;
       if (result.status === 'failure') {
         if (playBlockReasons.has(result.code)) {
@@ -175,8 +185,7 @@
         }
         return false;
       }
-      var status = playStatus();
-      if (!status.allowed) return false;
+      if (result.status !== 'success' || result.userInfo?.uid == null || !playStatus().allowed) return false;
       var info = result.userInfo || {};
       rememberUid(info.uid);
       setAccount({
@@ -190,7 +199,8 @@
     }).catch(function (error) {
       console.warn('233DS login failed', error && error.message);
       return false;
-    });
+    }).finally(function () { loginPromise = null; });
+    return loginPromise;
   }
   function logout() {
     if (!sdk) return Promise.resolve(false);
@@ -246,6 +256,7 @@
     });
   }
   function openAccountPanel() {
+    if (status !== 'ready') return refresh().then(function () { return account.signedIn; });
     if (account.signedIn && account.uid != null) {
       var icon = account.userIcon
         ? '<img src="' + escapeHtml(account.userIcon) + '" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover">'
@@ -278,10 +289,13 @@
   }
   function setup() {
     return loadSdk().then(function (instance) {
-      sdk = instance;
-      try { sdk.onPlayStatusChange(applyPlayStatus); } catch (e) {}
-      setAccount({ platform: 'outside' });
-      return sdk.init(CONFIG).then(function (initResult) {
+      // Session restoration may report play restrictions during init. Subscribe only once on retry.
+      if (observedSdk !== instance) {
+        try { instance.onPlayStatusChange(applyPlayStatus); observedSdk = instance; } catch (e) {}
+      }
+      return instance.init(CONFIG).then(function (initResult) {
+        sdk = instance;
+        status = 'ready';
         var info = initResult || {};
         var platform = info.platform || (sdk.getPlatform && sdk.getPlatform()) || 'outside';
         setAccount({
@@ -296,7 +310,7 @@
         lastUid();
         applyPlayStatus(playStatus());
         if (platform === 'outside') {
-          if (playStatus().allowed) return loginAndCheckPlay();
+          if (info.canAutoLogin === true || playStatus().allowed) return loginAndCheckPlay('silent');
           return false;
         }
         if (info.canAutoLogin === true) {
@@ -310,6 +324,7 @@
         return false;
       });
     }).catch(function (error) {
+      status = 'init_failed';
       console.warn('233DS SDK unavailable, continuing offline', error && error.message);
       return false;
     }).then(function (ok) {
@@ -318,8 +333,18 @@
     });
   }
 
+  function refresh() {
+    if (setupPromise) return setupPromise;
+    if (status === 'ready') return Promise.resolve(account);
+    status = 'loading';
+    setupPromise = setup().finally(function () { setupPromise = null; });
+    return setupPromise;
+  }
+
   window.park233 = {
-    ready: setup(),
+    ready: refresh(),
+    get status() { return status; },
+    refresh: refresh,
     on: on,
     getSdk: function () { return sdk; },
     getAccount: function () { return Object.assign({}, account); },

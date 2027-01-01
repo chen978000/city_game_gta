@@ -468,13 +468,13 @@ const FieldNet=(()=>{
      const rmbOn=!!(iapSku&&IapCatalog.rmbEnabled());
      const pState=rmbOn?(IapCatalog.orderState?.(iapSku.productCode)||(IapCatalog.isPending(iapSku.productCode)?'pending':null)):null;
      const rmb=iapSku?(rmbOn?btn('rmb-'+k,pState==='inflight'?'支付处理中…':pState?'订单待核验':iapSku.yuan+' 元购买',false,!!pState):
-       '<button type="button" class="onBtn rmbBtn rmbLocked" data-field="rmb-'+k+'">'+iapSku.yuan+' 元 · 233 内购</button>'):'';
+       '<button type="button" class="onBtn rmbBtn rmbLocked" data-field="rmb-'+k+'">'+iapSku.yuan+' 元 · '+IapCatalog.lockedLabel()+'</button>'):'';
      return costButton('gun-'+k,cost)+rmb+(owns(k)?selectBtn(k):ads?.ready?
        btn('trial-'+k,'观看激励视频，试用 1 分钟',false,ads.busy):
-       '<button type="button" class="onBtn adLocked" data-field="trial-'+k+'"'+(ads?.busy?' disabled':'')+'>观看激励视频，试用 1 分钟（需 233 端）</button>')
+       '<button type="button" class="onBtn adLocked" data-field="trial-'+k+'"'+(ads?.busy?' disabled':'')+'>'+adRetryLabel()+'</button>')
    }
    if(shopPage==='guns')return nav+hint(local?soloHint:'每件武器自带一包弹药。街头拾取也能解锁，倒下后保留。'+Pack.txt('高阶首领抵抗轻武器，建议带 AK。',' Elite bosses resist light arms. Bring an AK.'))+
-     Object.entries(list).map(([k,[power,,pack,price,cost]])=>card(row(art(k),local&&g.leases?.[k]?'试用中 · '+quote(cost):owns(k)?'已拥有':quote(cost))+
+     Object.entries(list).map(([k,[power,,pack,price,cost]])=>card(row(art(k),local&&g.leases?.[k]?trialTime(g.leases[k])+' · '+quote(cost):owns(k)?'已拥有':quote(cost))+
        hint(local?stats(k):(bag.reserve?.[k]?'备用 '+bag.reserve[k]+' 发 · ':'')+arsenal[k].tag+'　·　对异兽 '+power+' 伤害　·　补给 '+pack+' 发 '+quote(price))+
        actions(k,cost))).join('');
    if(shopPage==='armor')return nav+row('当前护甲',armor+' / '+(local?g.maxWard:75))+
@@ -549,7 +549,7 @@ const FieldNet=(()=>{
      if(op==='gun'||op==='vest'||op==='gear'){askItem={kind:op,k};open(page,true);return}
      if(solo){
        if(op==='trial'){
-        if(!window.parkRewards?.ready)return probeAdSupport(msg=>Online.notice(msg),()=>tryWeapon(guard,k,b,()=>open(page,true)),b);
+        if(!window.parkRewards?.ready)return probeAdSupport(msg=>Online.notice(msg),()=>{if(el.isConnected)open(page,true)},b);
         return tryWeapon(guard,k,b,()=>open(page,true))
        }
        if(op==='rmb'&&typeof IapCatalog!=='undefined'){

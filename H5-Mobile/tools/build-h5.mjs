@@ -46,27 +46,30 @@ const loader = compile(`(function(){
   if(window.parkResumeBoot)window.parkResumeBoot.then(load);
   else load()
 })()`);
-const iapSdkTag=platform?'<script type="module" src="https://wstatic-01-ali.233leyuan.com/common/h5API/mta-h5-api.js"></script>\n':'';
 const textGuard=platform?'<script src="https://wstatic-01-ali.233leyuan.com/common/skills/sensitive-word/sdk.js"></script>\n':'';
 // 233DS login bridge and IAP bridge are injected only into the 233 platform build. Official SDKs
 // stay on their online URLs and are never downloaded or bundled.
 function platformConfig(){
   const config=JSON.parse(read('233.local.json'));
-  for(const key of ['gameId','appKey','cpId','gamePackageName']){
-    if(!config[key])throw new Error('Missing 233.local.json field: '+key);
+  const {gameId, appKey, cpId, gamePackageName}=config;
+  if(!Number.isSafeInteger(gameId)||gameId<=0)throw new Error('Invalid 233.local.json field: gameId');
+  for(const key of ['appKey','cpId','gamePackageName']){
+    if(typeof config[key]!=='string'||!config[key].trim())throw new Error('Invalid 233.local.json field: '+key);
   }
-  return config;
+  return {gameId,appKey,cpId,gamePackageName};
 }
 function platformBridge(){
   const cfg=JSON.stringify(platformConfig());
   return read('tools/h5-233ds.js').replace('/*@platform-config*/null',()=>cfg)
-    +'\n;'+read('tools/h5-iap.js').replace('/*@platform-config*/null',()=>cfg)
+    +'\n;'+read('tools/h5-iap.js')
     +'\n;'+read('tools/h5-rewards.js');
 }
 const dsBridge=platform?compile(platformBridge()):'';
 const career=compile(read('tools/h5-career.js'));
 new Script(career,{filename:'h5-career.js'});
-const index = shell + iapSdkTag + textGuard + '<script>'+career+'</script>'+ (platform?'<script>'+dsBridge+'</script>\n':'') + '<script>' + loader + '</script>\n</body></html>\n';
+const index = shell + textGuard + '<script>'+career+'</script>'+ (platform?'<script>'+dsBridge+'</script>\n':'') + '<script>' + loader + '</script>\n</body></html>\n';
+if(platform && (!['233-ds/sdk.js','metah5ad_v1.min.js','window.parkIap','window.parkRewards'].every(x=>index.includes(x))
+  || index.includes('mta-h5-api.js')))throw Error('Missing 233 SDK or conflicting payment SDK');
 new Script(start, { filename: 'boot.js' });
 new Script(js, { filename: 'game.js' });
 if (platform) new Script(dsBridge, { filename: 'h5-233ds.js' });
