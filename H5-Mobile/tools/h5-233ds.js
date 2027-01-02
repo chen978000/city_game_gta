@@ -287,8 +287,23 @@
       return loginAndCheckPlay();
     });
   }
+  // The SDK chooses the host at init and rejects a second init. Allow a
+  // late native bridge to attach, but leave detection to the SDK.
+  function waitForHost(instance) {
+    if (typeof navigator === 'undefined' || !/android|iphone|ipad|harmony|paradise|MetaH5Game/i.test(navigator.userAgent)) return instance;
+    const present=()=>typeof window.MetaX?.exec==='function'||!!window.webkit?.messageHandlers?.MetaX;
+    if (present()) return instance;
+    return new Promise(resolve=>{
+      let attempts=0;
+      function check(){
+        if(present()||++attempts>=16)resolve(instance);
+        else setTimeout(check,100)
+      }
+      check()
+    })
+  }
   function setup() {
-    return loadSdk().then(function (instance) {
+    return loadSdk().then(waitForHost).then(function (instance) {
       // Session restoration may report play restrictions during init. Subscribe only once on retry.
       if (observedSdk !== instance) {
         try { instance.onPlayStatusChange(applyPlayStatus); observedSdk = instance; } catch (e) {}

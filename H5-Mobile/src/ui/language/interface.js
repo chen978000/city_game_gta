@@ -293,9 +293,12 @@ E 离开|E to exit
 
 lex(`
 建议与反馈|Feedback
-加玩家群|Join group
-加入我们新建的玩家群|Join our new WeChat group
-微信玩家群二维码|WeChat group QR code
+作者群|Creator group
+加入作者群|Join the creator group
+打开 233 乐园，进入本游戏的作者主页，点击「加入作者群」即可交流玩法、提出建议。|Open the creator profile in 233 and join the creator group to discuss the game and share feedback.
+今天去上班赚钱|Go to work today
+每班赚 100 金币 ›|Earn 100 coins per shift ›
+返回报纸|Back to news
 提出反馈|New feedback
 已提反馈|My feedback
 写短信|Write a message

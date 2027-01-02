@@ -22,16 +22,14 @@ function mailStamp(d){
 }
 function groupInvitation(open=false){
  const en=globalThis.parkLanguage?.en;
- const subject=en?'Join our new WeChat group':'加入新建的微信玩家群';
- const text=en?'Scan to join us! We’d love your feedback, suggestions and wildest ideas.':'扫码进群，一起聊聊天府 GTA！欢迎提出反馈和建议，也欢迎分享你的脑洞。';
+ const subject=en?'Join the creator group':'加入作者群';
+ const text=en?'Open the creator profile on 233 to join the group.':'前往 233 乐园，进入本游戏的作者主页，点击「加入作者群」。';
  if(!open)return '<button type="button" class="ios-thread" data-thread="group">'+
    '<i class="ios-new"'+(cityMail.group==='read'?' hidden':'')+'></i>'+face('feedback')+
    '<span><strong>'+subject+'</strong><small>'+text+'</small></span></button>';
  cityMail.readGroup();
- phone(en?'Tianfu GTA':'天府 GTA','<div class="ios-letter" id="groupLetter"><strong>'+subject+'</strong>'+
-   '<img class="playerGroupQr" alt="微信玩家群二维码">'+
+ phone(en?'Creator group':'作者群','<div class="ios-letter" id="groupLetter"><strong>'+subject+'</strong>'+
    '<div class="ios-bubble">'+text+'</div></div>',()=>messages());
- $('groupLetter').querySelector('img').src=playerGroupQr
 }
 function messages(events=false){
  const post=cityMail.delivered();

@@ -144,6 +144,7 @@ function bind(id,fn){
 }
 for(let id of ['mobBoard','interact'])bind(id,()=>{
  if(guard&&typeof SceneKeys!=='undefined'&&SceneKeys.boardInput?.())return;
+ if(id==='mobBoard'&&guard&&!Online.active&&!vehicle&&!player.stool&&!Takeover.active()&&!boardingVerb(boardingTarget()))return Online.market('gun');
  if(guard)rideKey();else board()
 });
 for(let id of ['talk','mobTalk'])bind(id,()=>{

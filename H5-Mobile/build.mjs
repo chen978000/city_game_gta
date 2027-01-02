@@ -38,7 +38,11 @@ function insert(text, key, content) {
 // Every module shares the same lexical scope in the shipped game.
 // Preserve the original order and separator, including mixed source line endings.
 export function sourceHtml() {
-  const { styles, body } = gameSources();
+  const { styles, body: modules } = gameSources();
+  const music = Object.fromEntries(['coaster','pursuit'].map(key => [
+    key,readFileSync(new URL('src/music/' + key + '.mp3',import.meta.url),'base64')
+  ]));
+  const body = insert(modules,'/*@sceneMusic*/{}',JSON.stringify(music));
   const icon = read('hosting/icons/dragon.svg').trim();
   const badge = icon.slice(icon.indexOf('>') + 1, icon.lastIndexOf('</svg>'));
   const vista = readFileSync(new URL('src/loading.webp', import.meta.url));
@@ -47,8 +51,8 @@ export function sourceHtml() {
     ['/*styles*/', styles],
     ['/*layout*/', insert(source('layout.html'), '__PARK_VERSION__', version())],
     ['__PARK_BADGE__', badge],
+    ['__JZ_POSTER__', 'data:image/webp;base64,' + readFileSync(new URL('src/jingzhou-poster.webp', import.meta.url),'base64')],
     ['__PARK_VISTA__', 'data:image/webp;base64,' + vista.toString('base64')],
-    ['__PLAYER_GROUP_QR__', 'data:image/webp;base64,' + readFileSync(new URL('hosting/player-group.webp', import.meta.url),'base64')],
     ['/*boot*/', source('boot.js')],
     ['__THREE_LICENSE__', read('vendor/three.LICENSE')],
     ['/*three*/', read('vendor/three.min.js')],

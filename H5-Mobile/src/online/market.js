@@ -4,8 +4,7 @@ const quickIcons=[
  ['task','任务','M5 21V3h15l-4 5 4 5H5'],
  ['store','商城','M4 11v9h16v-9M2 10l3-7h14l3 7Q19 15 15 10Q12 15 9 10Q5 15 2 10M9 20v-5h6v5'],
  ['cam','视角','M3 7h5l2-3h4l2 3h5v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
- ['race','计时赛','M12 5a8 8 0 1 1-.1 0M10 2h4M12 10v4l3 1M18 6l2-2'],
- ['phone','手机','M6 2h12v20H6z M10 18h4M9 5h6']
+ ['home','回家','M2 11L12 3l10 8M5 9v12h5v-7h4v7h5V9']
 ];
 let quickStamp='';
 function updateQuick(u){
@@ -53,10 +52,9 @@ function updateQuick(u){
    if(id==='cam'){cycleCamera();syncGuard()}
    if(id==='task')storyMenu();
    if(id==='store')market();
-   if(id==='phone')home();
+   if(id==='home')return Jingzhou.askHome();
    if(id==='wallet')localWallet();
    if(id==='wave')return acceptChallenge();
-   if(id==='race'){if(playing(g)||g.phase==='loot')return notice('请先完成当前挑战并领取奖励');$('driveNow').click()}
  }
 }
 let marketView=null;

@@ -23,23 +23,23 @@ const CrownWalk=(()=>{
    const label=(target?'寻路中 · 点击取消':retry?'重新寻路领取':'♛ 领取首领宝箱')+'　'+'↑↗→↘↓↙←↖'[(round(a*4/PI)+8)&7]+' '+ceil(hypot(dx,dz))+' m';
    if(button.textContent!==label)button.textContent=label
  }
- function plan(){
+ function plan(dest=target){
    routeTimer=0;rebuildRoutes(1,player);
    let best=Infinity,cell=-1;
    for(let j=0;j<navN;j++){
      if(distanceMap[j]>=30666)continue;
-     const dx=2*(j%cols+navX)-target.x,dz=2*(floor(j/cols)+navZ)-target.z;
+     const dx=2*(j%cols+navX)-dest.x,dz=2*(floor(j/cols)+navZ)-dest.z;
      const score=dx*dx+dz*dz;
      if(score<best){best=score;cell=j}
    }
-   if(cell<0||distanceMap[cell]===0)return target;
+   if(cell<0||distanceMap[cell]===0)return dest;
    while(distanceMap[cell]>1){
      const d=distanceMap[cell]-1;
      if(cell%cols&&distanceMap[cell-1]===d)cell--;
      else if(cell%cols<cols-1&&distanceMap[cell+1]===d)cell++;
      else if(distanceMap[cell-cols]===d)cell-=cols;
      else if(distanceMap[cell+cols]===d)cell+=cols;
-     else return target
+     else return dest
    }
    return {x:2*(cell%cols+navX),z:2*(floor(cell/cols)+navZ)}
  }
@@ -59,5 +59,5 @@ const CrownWalk=(()=>{
    const dx=way.x-player.x,dz=way.z-player.z,a=player.a,d=max(.1,hypot(dx,dz));
    return {x:(dx*cos(a)+dz*sin(a))/d,z:(dx*sin(a)-dz*cos(a))/d}
  }
- return {toggle,clear,hud,step,get active(){return !!target}}
+ return {toggle,clear,hud,step,plan,get active(){return !!target}}
 })();

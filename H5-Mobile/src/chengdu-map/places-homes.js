@@ -59,6 +59,20 @@ function build(){
  }
  in99()
 }
+function bedPoint(h){
+ if(h.id==='yintai')return [...planPoint(h,495,1729),0];
+ if(h.id==='xiangnian')return [...planPoint(h,6.54,3.781),-Math.PI/2];
+ return [-6.678,-3.743,0]
+}
+function lieDown(id){
+ const h=get(id);
+ if(!h||down(h)||player.stool||vehicle||Online.active||playing(guard)||Police.active())return false;
+ if(id==='parkc'&&guard.jz?.rent.locked)return false;
+ const [u,v,a]=bedPoint(h),bed=position(h,u,v,h.y+.65);
+ sitDown({kind:'bench',fixture:'bed',home:id,title:h.name+' · 床',seatOffset:0,
+   seatY:h.y+.04,a:a-h.a,o:{...bed,h:.65}});
+ return true
+}
 function nearby(){
  if(!guard||guard.ended||!player||vehicle||player.fly||player.swim||player.stool||Online.arena)return null;
  for(const h of config){
@@ -68,7 +82,9 @@ function nearby(){
    const top=abs(player.y-h.y)<.95;
    if((top||abs(player.y-lobby)<.95)&&v>2.35&&u>2.05&&hypot(u-3.5,v-3.8)<=2.25)
      return {h,top,action:'lift',verb:'乘电梯 · 1F / '+h.floors+'F'};
-   if(!top||u>=2)continue;
+   if(!top)continue;
+   const [bx,bz]=bedPoint(h);
+   if(!Online.active&&!guard.zombie&&hypot(u-bx,v-bz)<2.1&&((h.id==='parkc'&&!guard.cityHomes?.length)||guard.cityHomes?.includes(h.id)))return {h,action:'sleep',verb:'睡到明早 · 08:00'};
    const {seat,screen}=theatre(h),studio=h.id==='xiangnian';
    if(hypot(u-seat[0],v-seat[1])<(studio?1.26:2.08))return {h,action:'sofa',verb:'坐下看电视'};
    if(hypot(u-screen[0],v-screen[1])<(studio?1.32:2.21))return {h,action:'tv',verb:playingTV.has(h.id)?'关掉电视':'打开电视'}
@@ -90,6 +106,7 @@ function elevator(p){
    const here=nearby();
    closeSheet();
    if(!here||here.action!=='lift'||here.h!==h||here.top===q.top)return;
+   if(!Online.active&&q.top&&h.id==='parkc'&&guard.jz?.rent.locked)return toast('请在手机房产中补缴房租',2);
    if(Online.active){
      if(!Online.send({t:'life.lift',id:h.id,top:q.top}))Online.notice('网络不稳，电梯请求未发送');
      return
@@ -103,7 +120,8 @@ function interact(){
  const p=nearby();
  if(!p||gate||paused)return false;
  const h=p.h;
- if(p.action==='lift')elevator(p);
+ if(p.action==='sleep')lieDown(h.id);
+ else if(p.action==='lift')elevator(p);
  else if(p.action==='sofa'){
    const q=theatre(h),seat=position(h,...q.seat,h.y+.27);
    playingTV.add(h.id);

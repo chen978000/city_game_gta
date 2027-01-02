@@ -41,7 +41,7 @@
    }
  }
  function liftPhone(el,out=false){
-   if(!el?.animate||el.classList.contains('raceSignup')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   if(!el?.animate||el.matches('.raceSignup,.incomingCall')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    // Reverse a partially raised phone from its current transform without
    // using its scaled size as a new layout viewport.
    const opening=out&&el.getAnimations().find(a=>a.effect.getTiming().duration===390);
@@ -66,7 +66,7 @@
    return '<section class="onPhone'+(main?' ds-desktop':'')+'" role="dialog" aria-label="'+esc(title)+'">'+
     (main?'<div class="ds-wallpaper" aria-hidden="true">'+wallpaper+'</div>':'')+deviceBar()+
     '<header'+(main?' hidden':'')+'><button type="button" id="onHome" aria-label="返回">'+pauseIcon('back')+'</button><strong>'+esc(title)+'</strong><button type="button" id="onHang" aria-label="关闭手机">×</button></header><div id="onContent">'+body+'</div>'+
-    '<footer'+(main?' hidden':'')+'><span>成都</span><span><span id="onPing">'+(me?round(ping)+' ms':window.parkLanguage.en?'Solo':'单人')+'</span>　<span id="onCloseHint">'+closeHint()+'</span></span></footer>'+
+    '<footer'+(main?' hidden':'')+'><span></span><span><span id="onPing">'+(me?round(ping)+' ms':window.parkLanguage.en?'Solo':'单人')+'</span>　<span id="onCloseHint">'+closeHint()+'</span></span></footer>'+
     '<button class="ios-homebar" type="button" aria-label="'+(main?'收起手机':'手机桌面')+'"></button><div id="onAlert" role="status" hidden></div></section>'+
     '<div class="ios-dismiss">'+(padActive?'按 Menu 或点击手机外收起':touchUI?'轻点手机外任意区域收起':'点击手机外任意区域收起　·　P')+'</div>'
  }
@@ -79,7 +79,7 @@
    phoneRepaintUntil=performance.now()+450;
    if(gate==='phone')phoneLeaving();
    title=page;backHome=back;drawer='';
-   const main=title==='天府通';
+   const main=title==='京州通';
    for(const el of [...$('onToasts').children])if(el.dataset.kind==='guide')el.remove();
    previousTip=$('onToasts').lastElementChild;
    openSheet('phone',phoneMarkup(title,main,body));
@@ -111,6 +111,7 @@
        start=null;moved=false
      })
    }
+   if(panel.querySelector('.jzCall'))panel.classList.add('incomingCall');
    if(opening)liftPhone(panel);
    $('onMobile').hidden=true;
    phoneNotice();updateLip(true);
@@ -128,7 +129,7 @@
  }
  function homeMarkup(u){
    return '<div class="ios-home">'+
-    '<div class="ios-feed"><button class="ios-card" type="button" data-app="wallet" data-quick="wallet">'+avatar(u.avatar)+'<span><b translate="no">'+esc(u.name)+'</b><small>天府通 · 我的钱包</small></span><strong id="onWallet">'+money(u.cash)+'</strong></button>'+
+    '<div class="ios-feed"><button class="ios-card" type="button" data-app="wallet" data-quick="wallet">'+avatar(u.avatar)+'<span><b translate="no">'+esc(u.name)+'</b><small>' + (!me&&guard?.jz&&!Jingzhou.hasHome(guard)?'距交租 '+Jingzhou.dueIn(guard.jz)+' 天':'京州通 · 我的钱包') + '</small></span><strong id="onWallet">'+money(u.cash)+'</strong></button>'+
     pageLayout(phoneShelf().grid)+'<div class="ios-extra">'+(me?FieldNet.summary().replaceAll('data-app=','data-quick='):'')+'</div></div>'+
     '<div class="ios-pages"></div><div class="ds-dock">'+phoneShelf().dock.map(k=>tile(k,true)).join('')+'</div></div>'
  }
@@ -143,7 +144,7 @@
    item.inert=true;item.setAttribute('aria-hidden','true');
    item.style.cssText='position:fixed;inset:0;z-index:135;pointer-events:none';
    panel.id='sheet';panel.className='phone';
-   panel.innerHTML=phoneMarkup('天府通',true,homeMarkup(me));
+   panel.innerHTML=phoneMarkup('京州通',true,homeMarkup(me));
    item.attachShadow({mode:'closed'}).append(phoneExitStyle.cloneNode(true),panel);
    document.body.appendChild(item);
    return item
@@ -152,7 +153,7 @@
    const u=me||soloUser();
    if(!u?.hp||gate==='mahjong'||race||!me&&(director||viewer||Subway.active()||RiverSport.active()||Takeover.active()))return;
    if(gate!=='phone')homePage=0;
-   const content=phone('天府通',homeMarkup(u));
+   const content=phone('京州通',homeMarkup(u));
    pageControls(content);
    const balance=document.createElement('button');
    balance.id='onQuickCash';balance.type='button';balance.textContent=money(u.cash);balance.onclick=me?wallet:localWallet;
@@ -193,7 +194,7 @@
    }
  }
  function arrears(){
-   const el=phone('电话','<div class="ios-arrears">'+face('dialer')+'<small>成都移动 · 个人号码</small><strong>您已欠费</strong><p>个人业务已暂停。<br>公司专线坚持认为你还可以上班。</p><button class="onBtn primary" id="onDebt">知道了</button></div>');
+   const el=phone('电话','<div class="ios-arrears">'+face('dialer')+'<small>京州移动 · 个人号码</small><strong>您已欠费</strong><p>个人业务已暂停。<br>公司专线坚持认为你还可以上班。</p><button class="onBtn primary" id="onDebt">知道了</button></div>');
    el.querySelector('button').onclick=home
  }
  // Use the existing city map and route planner. The target is a snapshot,
@@ -344,7 +345,7 @@
    if(gate==='phone'){
      if(typeof PhoneTower!=='undefined'&&PhoneTower.key(e)){stop();return}
      if(me&&BoardNet.key(e))return;
-     if(title==='天府通'&&homePager?.key(e)){stop();return}
+     if(title==='京州通'&&homePager?.key(e)){stop();return}
      if(title==='游戏设置'){
        if(k==='KeyH'){stop();if(!e.repeat)(backHome||home)();return}
        if(k==='KeyO'||k==='KeyX'){
@@ -353,7 +354,7 @@
        }
      }
      if(k==='KeyP'||k==='Escape'||k==='KeyI'&&title==='装备商店'){
-       stop();if(!e.repeat){if(k==='Escape'&&drawer)hideFolder();else if(k==='Escape'&&title!=='天府通')(backHome||home)();else close()}
+       stop();if(!e.repeat){if(k==='Escape'&&drawer)hideFolder();else if(k==='Escape'&&title!=='京州通')(backHome||home)();else close()}
      }
      return
    }

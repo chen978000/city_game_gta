@@ -80,6 +80,7 @@
       currentAt(q.x,q.z).h>max(.02,player.y+.45))return false;
    q.age+=t;
    if(q.p.parkTrain)return CDPlaces.coaster.advance(q);
+   if(q.p.home&&q.p.fixture==='bed'&&q.age>=2.4){Online.Jingzhou.sleep();return false}
    if(abs(x)+abs(z)<.15)q.enterHeld=false;
    if(q.p.rollSeat){q.p.rollSeat.brake=x;x=0}
    if(k==='bench'&&q.p.streetScene&&!q.enterHeld&&abs(x)>.15&&abs(z)<.33&&!isDown('KeyC')&&

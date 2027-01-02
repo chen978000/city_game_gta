@@ -100,6 +100,16 @@ function toNextSite(){
 }
 function showRescue(){
  const g=guard;
+ if(playing(g)&&!g.zombie&&!g.rushMode&&!Online.active&&!Online.arena){
+   if(g.phase==='infinite')g.siegeRecord=max(g.siegeRecord||0,g.waveKills);
+   Object.assign(g,{phase:'ready',nextIn:null,boss:null,bossPos:null,activeChampion:null,
+     engaged:false,alarmTime:0,lastTarget:null,tag:0,loop:0,stage:0,front:-1,queue:[],quota:0,dragonWave:false,bossRage:false});
+   for(const list of [monsters,hazards,podShots])list.length=0;
+   for(const p of cargo)if(!p.local)p.moving=true;
+   if(typeof musicCue==='function')musicCue('street');
+   scheduleChallenge(g);
+   if(!g.estateWard)return openSheet('result','<div class="window confirmBox respawn"><h2>已退出异动</h2><p>装备和已通关进度保留，复活后可重新挑战本关。</p><button class="launch" data-go="revive">复活并返回街区</button></div>')
+ }
  if(g.estateWard){
    openSheet('result','<div class="window confirmBox respawn"><div class="eyebrow">急诊救援</div><h2>楼体倒塌，已派出救护车</h2><p>前往'+g.estateWard.name+'救治，保留本局装备和进度。</p><button class="launch" data-go="revive">到医院复苏 <small>ENTER</small></button></div>');
    return

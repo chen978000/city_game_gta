@@ -105,22 +105,50 @@ test('owning a home stops the rent bill but the calendar keeps moving', () => {
   assert.equal(s.homes, 1);
 });
 
-test('a friend call raises a heart until 5 and a hang-up lowers it until 0', () => {
-  const g = {};
-  const s = J.ensure(g);
-  g.energy = 0;
-  for (let i = 0; i < 7; i++) J.reply(g, 'pang', 'take');
-  assert.equal(s.fr.pang.h, 5);
-  assert.equal(J.MAX_HEART, 5);
-  assert.equal(g.energy, 7);
-  for (let i = 0; i < 7; i++) J.reply(g, 'pang', 'hang');
-  assert.equal(s.fr.pang.h, 0);
-  // 回短信不掉心
-  J.reply(g, 'yao', 'take');
-  const sms = J.reply(g, 'yao', 'sms');
-  assert.equal(sms.heart, 1);
-  // 未知朋友不改数据
-  assert.equal(J.reply(g, 'nobody', 'take'), null);
+test('answering, arriving alone, wrong activities and repeat callbacks never pay',()=>{
+ for(const [id,k] of [['yao','hotpot'],['yao','parkRides'],['yao','rowing'],['pang','cards'],['pang','pool'],['pang','ping'],['qiang','race'],['qiang','playFish']]){
+  const g={energy:0},s=J.ensure(g);
+  assert.equal(J.reply(g,id,'take').heart,0);
+  assert.equal(J.complete(g,k),null);
+  const q=s.trip={id,act:k,stage:'meet',day:0,x:1,y:0,z:1};
+  assert.equal(J.complete(g,k),null);
+  q.stage='go';assert.equal(J.complete(g,k),null);
+  q.stage='play';assert.equal(J.complete(g,'wrong'),null);
+  assert.equal(g.energy,0);
+  assert.ok(J.complete(g,k));assert.equal(J.complete(g,k),null);
+  assert.equal(s.fr[id].h,1);assert.equal(s.fr[id].met,0);assert.equal(g.energy,1);
+  assert.equal(J.reply(g,id,'sms').heart,1);
+  assert.equal(J.reply(g,id,'hang').heart,0);
+  assert.equal(s.fr[id].quiet,3);
+ }
+});
+test('future or stale trips and corrupt activity data cannot create a reward',()=>{
+ const g={},s=J.ensure(g);
+ s.trip={id:'yao',act:'hotpot',stage:'play',day:1,x:1,y:0,z:1};
+ assert.equal(J.complete(g,'hotpot'),null);
+ J.restore(g,{trip:{act:'toString',stage:'play'},fr:{pang:'bad'}});
+ assert.equal(g.jz.trip,undefined);assert.equal(g.jz.fr.pang.h,0);
+ assert.equal(J.reply(g,'nobody','take'),null)
+});
+test('accepted outings survive midnight and save reload, but finish only once',()=>{
+ const g={cityHomes:[]},s=J.ensure(g);
+ s.trip={id:'yao',act:'hotpot',stage:'go',day:0,x:1,y:0,z:1};
+ J.restore(g,JSON.parse(JSON.stringify(s)));
+ J.rollover(g,500);J.rollover(g,500);
+ J.restore(g,JSON.parse(JSON.stringify(g.jz)));
+ assert.equal(J.complete(g,'hotpot'),null);
+ g.jz.trip.stage='play';
+ assert.ok(J.complete(g,'hotpot'));
+ assert.equal(g.jz.fr.yao.met,2);
+ assert.equal(J.complete(g,'hotpot'),null);
+});
+
+test('rent payment after a lock restores access without charging twice',()=>{
+ const g={},s=J.ensure(g);s.rent.day=9;
+ for(let i=0;i<4;i++)J.rollover(g,0);
+ assert.ok(s.rent.locked);
+ const paid=J.rollover(g,600);assert.equal(paid.cash,60);
+ assert.equal(s.rent.locked,false);assert.equal(J.rollover(g,60).cash,60)
 });
 
 test('news keeps only the latest 40 items and dedupes the same line on the same day', () => {
@@ -210,4 +238,19 @@ test('tick: intro opens the room once, then a 10-day clock charges 500 through t
       else delete globalThis[k];
     }
   }
+});
+
+test('income prompts track rent, remaining shifts, late fees and rent-free homes',()=>{
+ const g={cityHomes:[]},s=J.ensure(g);
+ assert.equal(J.cashGoal(g,100).need,500);
+ assert.match(J.cashGoal(g,100).hint,/400.*4 班/);
+ s.rent.day=9;
+ assert.equal(J.cashGoal(g,499).urgent,true);
+ assert.match(J.cashGoal(g,499).hint,/1 班/);
+ J.rollover(g,400);
+ assert.equal(J.cashGoal(g,400).need,510);
+ assert.equal(J.cashGoal(g,510).pay,true);
+ g.cityHomes=['xidun'];s.savingDay=s.rent.day;s.savingTarget=710;
+ assert.equal(J.cashGoal(g,510).need,710);
+ assert.doesNotMatch(J.cashGoal(g,510).title,/租/);
 });

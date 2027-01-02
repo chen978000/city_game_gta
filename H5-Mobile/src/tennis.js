@@ -200,6 +200,7 @@ const Tennis=(()=>{
  // Only a confirmed game can grant its street achievement. Several
  // snapshots of the same score, including predictions, count once.
  function settle(m){
+   if(!m.badminton&&m.s.table&&m.s.games.some(x=>x>0))Online.Jingzhou?.finish('ping');
    if(m.badminton||m.s.games[m.i]<=m.paidWins)return;
    m.paidWins=m.s.games[m.i];
    if(m.s.table){cityFeat('rally5');award(180,'今天的球王是你！')}

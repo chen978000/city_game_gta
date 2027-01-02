@@ -60,6 +60,7 @@ const BumperPark=(()=>{
    if(!watch)s=R.create()
  }
  function done(score,gain,end){
+   if(end&&ride)Online.Jingzhou?.finish('parkRides');
    if(!ride)return;
    release();
    if(window.parkLanguage?.en)return toast((end?'Time’s up':'Left early')+' · '+score+' pts'+(gain?' · +'+gain+' coin'+(gain===1?'':'s'):''),4);

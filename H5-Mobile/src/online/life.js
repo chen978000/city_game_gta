@@ -96,7 +96,7 @@ const listing={
  xiangnian:['高新 · 天府三街','39 ㎡','开间 · 独立厨卫','北面沙发，东边睡床。走到厨房，咖啡还没凉。','#367799'],
  yuanda:['高新 · 锦江南岸','177 ㎡','江景大宅','隔着锦江，能看出哪一层还没下班。','#248580'],
  yintai:['金融城 · in99 旁','双卧双书房','云端大平层','南向折角观景厅、双书房、三卫，北侧厨房连着生活阳台。','#987149'],
- parkc:['高新 · 天府软件园','园区小院','一室一厅','阳台能看研发楼。用走路上班省下的钱，刚好够加一份臊子。','#397a78'],
+ parkc:['京州 · 软件园','园区小院','一室一厅','阳台能看研发楼。用走路上班省下的钱，刚好够加一份臊子。','#397a78'],
  xidun:['高新 · 希顿国际广场','水晶庭旁','城景套间','夜里看天府大道，车灯都在给客厅打光。','#384a70'],
  royal:['高新 · 皇庭国际中心','钟楼旁','观景公寓','露台看钟楼，下楼逛皇庭里。闹钟可以退休了。','#845636'],
  luhu:['天府新区 · 麓湖','285 ㎡','湖景露台','推开门就能吹湖风，群里又来了一条「在吗」。','#276996']
@@ -144,12 +144,13 @@ function estateAction(action,id){
  if(action==='buy'){
    if(r.rentOnly)return phoneToast('园区公寓 · C 区只租不卖');
    if(owner)return homeList(false);
+   if(guard.jz?.rent.arrears)return phoneToast('请先在租约卡结清欠租');
    if(!Online.spendSolo(r.price,'购置 · '+r.name))return phoneToast('本局余额不足');
    book.homes.push(id);storyEvent('home');sfx('chime');homeList(false);return phoneToast('已购入 · 我的房产')
  }
- if((action==='home'||action==='tour')&&!owner&&!rent)return;
+ if((action==='home'||r.rentOnly)&&!owner&&!rent)return;
  if(!['home','tour'].includes(action))return;
- if(action==='home'&&rent?.locked)return phoneToast('门锁换了，先把房租补上');
+ if(rent?.locked)return phoneToast('门锁换了，先把房租补上');
  if(vehicle||race||player.swim)return phoneToast('请先下车，并结束比赛或游泳');
  close();
  if(player.stool)standUp(true);
@@ -159,7 +160,7 @@ function estateAction(action,id){
  viewCamera(.08);closestActors();syncUI();sfx('chime')
 }
 function rentalCard(balance){
- if(typeof Jingzhou==='undefined'||!guard)return '';
+ if(typeof Jingzhou==='undefined'||!guard||guard.jz?.settled)return '';
  const s=Jingzhou.ensure(guard),r=s.rent;
  const [zone,area,layout,desc,color]=listing[RENTAL_ID];
  const open=ChengduHomes.status(RENTAL_ID)?.available;
@@ -170,7 +171,7 @@ function rentalCard(balance){
   '<small>'+zone+'　'+area+'　'+layout+'</small><p>'+desc+'</p>'+
   '<div class="life-pair"><strong>月租 '+money(Jingzhou.RENT)+'</strong><button type="button" class="life-link" data-nearby="'+RENTAL_ID+'">地图看房</button></div>'+
   '<div class="life-pair"><small>'+esc(status)+'</small><small>'+money(balance)+'</small></div>'+
-  '<div class="ios-tabs"><button class="onBtn" data-estate="tour" data-house="'+RENTAL_ID+'"'+(open?'':' disabled')+'>中介带看</button>'+
+  (r.arrears?'<button class="onBtn primary" data-estate="settle">补缴 '+money(owed)+'</button>':'')+'<div class="ios-tabs"><button class="onBtn" data-estate="tour" data-house="'+RENTAL_ID+'"'+(open?'':' disabled')+'>中介带看</button>'+
   '<button class="onBtn primary" data-estate="home" data-house="'+RENTAL_ID+'"'+(open&&!r.locked?'':' disabled')+'>'+(r.locked?'门锁了':open?'回家':'楼栋抢修中')+'</button></div>'+
   '</article>'
 }
@@ -206,6 +207,7 @@ function homeList(market){
      return openNamedPoint(p.x,p.z,a.name+' · 入口')
    }
    if(estate==='market'||estate==='mine')return homeList(estate==='market');
+   if(estate==='settle'&&!me)return Jingzhou.settle(guard);
    if(estate==='stop'){ChengduHomes.endTour();return homeList(market)}
    if(estate==='rest'){send({t:'field.rest',id:Number(b.dataset.rest)});return}
    if(estate==='home'||estate==='tour'){
@@ -229,7 +231,7 @@ function viewHouse(r){
 }
 function commute(){
  phone('游戏开发','<div class="life-job">'+face('dev')+'<small>233乐园 · 京州研发部　/　D4</small><b>AI 写代码，你开会。</b>'+
-  '<strong>¥100 / 班</strong><p>直达三楼工位，坐下就能操作电脑。AI 工作时可以离座，回来接着做。</p></div><div id="lifeRide" class="onCard life-card"></div>');
+  '<strong>'+(me?'¥100 / 班':'每项 100 金币起')+'</strong><p>直达三楼工位，坐下就能操作电脑。AI 工作时可以离座，回来接着做。</p></div><div id="lifeRide" class="onCard life-card"></div>');
  if(!me)return commuteQuote(soloRideQuote());
  $('lifeRide').innerHTML='<small>正在计算通勤费用…</small>';
  if(!lifeSend('quote'))$('lifeRide').textContent='请稍后再打开估价'

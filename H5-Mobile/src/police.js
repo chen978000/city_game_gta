@@ -128,7 +128,7 @@ const Police=(()=>{
   if(state&&state.owner!==guard)reset(true);
   const armed=rank(kind)>=2,c=vehicle||player;
   if(!state){
-   state=makeState(armed?2:0,kind);
+   state=makeState(armed?2:0,kind);Online.Jingzhou?.event('wanted');
    if(armed)setStage('firefight');
    alertMsg('袭击路人 · 警车赶来');
    if(typeof Online!=='undefined'&&Online.saveSoon)Online.saveSoon();
@@ -349,6 +349,7 @@ const Police=(()=>{
   if(rnd()<acc&&typeof hurtHero==='function')hurtHero(6+(state.tier>=2?1:0),n.x,n.z,'police')
  }
  function arrest(reason){
+  if(active())Online.Jingzhou?.event('arrest');
   if(!state||state.stage==='closed')return;
   state.stage='closed';state.result='arrested';
   clearForces(true);hideUI();
@@ -537,7 +538,7 @@ const Police=(()=>{
   const html='<b>'+line+'</b>'+(bar?'<span class="pbar">'+bar+'</span>':'');
   if(html!==lastHud){lastHud=html;hud.innerHTML=html}
   if(hud.hidden)hud.hidden=false;
-  const label=(vehicle?'长按 停车投降':'长按 投降')+' · K';
+  const label=(vehicle?'停车后长按投降':'长按投降')+(typeof touchUI!=='undefined'&&touchUI?'':' · K');
   if(btn.textContent!==label)btn.textContent=label;
   if(btn.hidden)btn.hidden=false;
   btn.classList.toggle('on',state.surr>0)

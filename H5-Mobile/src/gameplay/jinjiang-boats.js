@@ -279,7 +279,7 @@ const JinjiangBoats=(()=>{
         const phase=1-s.strokeTime/s.strokePeriod;
         c.stroke=s.strokeStart+PI*phase*(s.drive<0?-1:1);
         impulse=sin(phase*PI)**2;
-        if(!s.strokeTime)c.paddle=0
+        if(!s.strokeTime){c.paddle=0;if(c.parkId&&c===vehicle&&Online.Jingzhou?.companion('rowing')){s.friendStrokes=(s.friendStrokes||0)+1;if(s.friendStrokes>=6)Online.Jingzhou.finish('rowing')}}
      }
      const drag=.21+.081*abs(old);
      const pushForce=c.parkId?s.drive<0?2.12:3.65:s.drive<0?3.5:6.8;

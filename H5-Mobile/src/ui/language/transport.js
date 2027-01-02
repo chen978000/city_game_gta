@@ -174,7 +174,7 @@ W 轰油门|W Rev engine
 街坊|Players
 钱包|Wallet
 可用余额|Balance
-天府通|Tianfu Go
+京州通|Tianfu Go
 冠军|1st
 亚军|2nd
 季军|3rd

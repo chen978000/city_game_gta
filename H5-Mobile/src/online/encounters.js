@@ -503,20 +503,20 @@ const FieldNet=(()=>{
    const bike=food&&MotorNet.riderInfo();
    if(j&&!!routes[j.id]?.[9]!==food)return card(hint('已有进行中的'+(food?'跑腿':'外卖')+'订单，一次只能接一单。')+
      btn('switch',food?'查看跑腿订单':'查看外卖订单',true));
-   return (food&&!j?hint(bike.owned?'首单赠骑手黄外套。接单免费送电瓶车，也可稍后换车。':'首单送电瓶车和骑手黄外套，送完也归你。'):'')+
+   const guide=(food&&!j?hint(bike.owned?'首单赠骑手黄外套。接单免费送电瓶车，也可稍后换车。':'首单送电瓶车和骑手黄外套，送完也归你。'):'')+
     hint((food?'步行、骑车或开车，在小吃摊 14 米内取餐，到收餐点 24 米内送达。':'步行或开车靠近地面入口，园区 48 米、城区地标 60 米内自动交接。')+'再送 '+next+' 单加奖 ¥1,500。')+
     (food&&j&&!j.bikeReady?card(btn('scooter','免费送电瓶车到身边',true)+(bike.swap?hint('送车时，当前停放的私家车将送回车库。'):'')):'')+
     (!food&&stamps.length?card(row('成都印章　'+total+' / '+stamps.length,total<stamps.length?'集齐 +'+money(tourPaid):'已领 '+money(tourPaid))+
       '<progress aria-label="成都印章" style="width:100%;accent-color:#43ddc5" max="'+stamps.length+'" value="'+total+'"></progress>'+
-      hint(total<stamps.length?'从环球中心出发，沿天府大道到春熙路。每段首送盖章，顺序不限。':'市区八段已全部送达。再次接单仍有运费。')):'')+
-    routes.map((r,i)=>({r,i,d:round(distance({x:r[2],z:r[3]}))})).sort((a,b)=>a.d-b.d).map(({r,i,d})=>{
+      hint(total<stamps.length?'从环球中心出发，沿天府大道到春熙路。每段首送盖章，顺序不限。':'市区八段已全部送达。再次接单仍有运费。')):'');
+   return (j?guide:'')+routes.map((r,i)=>({r,i,d:round(distance({x:r[2],z:r[3]}))})).sort((a,b)=>a.d-b.d).map(({r,i,d})=>{
       if(!!r[9]!==food||j&&j.id!==i)return '';
       const metres=n=>n>=1000?(n/1000).toFixed(1)+' km':round(n)+' m';
       return card(row((r[8]?(got(r[8])?'已盖章　':'第 '+r[8]+' 段　'):'')+r[0],money(r[7]))+hint((r[9]||site(r[1]))+' → '+site(r[4])+'　·　直线 '+metres(hypot(r[2]-r[5],r[3]-r[6])))+
-       (food?hint('备注　'+r[10]):'')+
+       (food&&j?hint('备注　'+r[10]):'')+
        (j?hint(goal()?.indoor?goal().label:(food?(j.started?'前往送餐点':'前往取餐点'):j.started?'送往收件点':'前往取件点')+'　·　'+round(distance(goal()))+' m')+'<div class="onGrid">'+btn('route',food?'继续配送':'继续送件',true)+btn('plan','查看路线')+'</div>'+btn('cancel','放弃订单'):
-          btn('job-'+i,(food?'接单　·　距取餐点 ':'接单　·　距取件点 ')+metres(d),d<80)))
-    }).join('')
+          btn('job-'+i,(food?'接单　·　距取餐点 ':'接单　·　距取件点 ')+metres(d),true)+(food?hint('备注　'+r[10]):'')))
+    }).join('')+(j?'':guide)
  }
  function housing(){
    return hint('可购置一处公寓。倒下后在附近医院恢复。到家后可免费恢复体力，每 30 分钟还能领取手枪补给。')+

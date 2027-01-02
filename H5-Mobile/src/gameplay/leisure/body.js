@@ -24,7 +24,7 @@
      ({h,z,bend,head}=CityGym.pose(q))
    }else if(q.p.kind==='ear'){
      ({h,z,bend,head}=EarArt.body(q))
-   }else if(q.p.kind==='flatSeat'&&q.p.fixture==='bed'){
+   }else if(q.p.fixture==='bed'){
      h=.862+.007*sin(q.age*2.24);bend=-1.526;head=.07
    }else if(q.p.kind==='classSeat'){
      // The thigh is 259 mm deep. Rest its underside on the cushion, with
@@ -74,7 +74,7 @@
      knee=V(s*.151,.569,.436);
      hand.set(s*.394,.732,.286);
      elbow=V(s*.373,.746,-.028)
-   }else if(q.p.kind==='flatSeat'&&q.p.fixture==='bed'){
+   }else if(q.p.fixture==='bed'){
      foot.set(s*.151,.784,.804);knee=V(s*.172,.895,.476);tilt=-1.47;
      elbow=V(s*.371,.814,-.134);hand.set(s*.252,.971,.055)
    }else if(q.p.kind==='classSeat'){

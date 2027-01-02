@@ -171,7 +171,7 @@
    function advance(q){
      if(!operational()||Online.arena||Online.me?.activity||race||shootout||playing(guard))return false;
      const t=elapsed(q),phase=t%period,cycle=Math.floor(t/period),en=window.parkLanguage.en;
-     if(q.trip!=null&&q.trip!==cycle){sfx('chime',.41);return false}
+     if(q.trip!=null&&q.trip!==cycle){Online.Jingzhou?.finish('parkRides');sfx('chime',.41);return false}
      if(q.request&&(!Online.connected||!Online.active))return false;
      if(q.trip==null){
        if(q.request&&!q.ticket){

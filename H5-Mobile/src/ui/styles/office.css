@@ -203,3 +203,68 @@ body:has(#sheet.deskPC:not([hidden]) #pcMonitor:not(.pc-mini)) :is(#battle,#mark
  .pc-chat .pc-reply button{font-size:.95em}
  #pcMonitor .pc-inbox{gap:.36em}
 }
+
+
+/* Solo projects keep the original terminal and Feishu panes. */
+body:has(#sheet.deskPC:not([hidden]) #pcMonitor[data-studio]:not(.pc-mini)) #mobile{display:none!important}
+#pcMonitor .pc-pick,#pcMonitor .pc-feature{background:none;border-color:transparent;font-weight:750;text-align:left;padding:.2em .32em;color:#fff;line-height:1.35;justify-content:flex-start}
+#pcMonitor .pc-pick{font-size:1.3em;white-space:nowrap}
+#pcMonitor .pc-feature{font-size:1.08em;flex:none}
+#pcMonitor :is(.pc-feature,.pc-pick):disabled{opacity:1}
+#pcMonitor[data-studio] .pc-project{gap:.42em}
+#pcMonitor[data-studio] .pc-steps{align-self:center;gap:.15em}
+#pcMonitor[data-studio] .pc-foot>span:last-child{white-space:nowrap}
+#pcMonitor .pc-pop{position:absolute;inset:0;z-index:7}
+#pcMonitor .pc-pop>button{position:absolute;inset:0;width:100%;height:100%;background:#050e1977;color:transparent;border:0}
+#pcMonitor .pc-options{position:absolute;top:15%;bottom:4%;left:2%;width:min(370px,84%);overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:6px;background:#142335;border:1px solid #496676;border-radius:10px;box-shadow:0 12px 25px #0008}
+#pcMonitor .pc-options button{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:42px;border:0;background:none}
+#pcMonitor .pc-options button.pc-picked{background:#254a47;color:#92ebc9}
+.pc-options small{color:#a5c0d3}
+#pcMonitor[data-studio] .pc-chat>.pc-choices{padding:.6em 1em}
+@media(max-height:440px),(max-width:900px){
+ #pcMonitor[data-studio] .pc-steps{display:none}
+ #pcMonitor[data-studio] .pc-choices button{padding:.48em .24em;min-height:36px}
+ #pcMonitor[data-studio] .pc-choices{flex:none}
+ #pcMonitor .pc-feature{font-size:1em}
+ #pcMonitor[data-studio] .pc-content{min-height:0}
+ #pcMonitor[data-studio] .pc-foot{font-size:.83em}
+}
+@media(max-width:670px){
+ #pcMonitor .pc-pick{font-size:1em}
+ #pcMonitor[data-studio] .pc-project button,#pcMonitor[data-studio] .pc-engines button{padding:.32em .4em;font-size:.91em}
+ #pcMonitor[data-studio] .pc-foot>span:last-child{display:none}
+}
+
+@media(min-width:780px){
+ #pcMonitor[data-studio] .pc-steps{display:flex;font-size:.9em}
+ #pcMonitor[data-studio] .pc-step{display:flex;padding:.32em .35em}
+ #pcMonitor[data-studio] .pc-top>span{display:block}
+}
+#pcMonitor .pc-options{top:21%}
+#pcMonitor .pc-wage .pc-choices{width:100%}
+@media(max-height:365px){
+ #pcMonitor[data-studio]{font-size:13px}
+ #pcMonitor[data-studio] .pc-top b{font-size:12px}
+ #pcMonitor[data-studio] .pc-top .pc-clock{margin-left:auto;margin-right:0}
+ #pcMonitor[data-studio] .pc-foot{padding-block:3px}
+ #pcMonitor[data-studio] :is(.pc-top,.pc-editor,.pc-engines,.pc-content){padding-block:3px}
+ #pcMonitor[data-studio] .pc-shell pre{font-size:12px;line-height:1.3}
+ #pcMonitor[data-studio] .pc-choices button{min-height:32px}
+}
+#pcMonitor .pc-engine{display:flex;gap:3px;align-items:center}
+#pcMonitor .pc-engine button{padding:.4em .56em;min-height:32px}
+#pcMonitor button.pc-vip{color:#ffde86;background:linear-gradient(125deg,#533516,#302717);border-color:#967342;font-size:.92em}
+#pcMonitor button.pc-vip:disabled{opacity:.8}
+#pcMonitor .pc-deal{position:absolute;inset:0;display:grid;place-items:center;background:#050c1ae0;z-index:12}
+.pc-deal section{width:min(92%,400px);padding:1.2em;background:#18283a;border-radius:14px;border:1px solid #586f88}
+.pc-deal b{color:#ffdc87;font-size:1.2em}
+.pc-deal small{color:#bdd2df}
+.pc-deal section div{display:flex;justify-content:space-between;margin-top:.85em}
+#pcMonitor #pcCode{max-height:55%;flex:none;margin:0;font:600 13px/1.45 Consolas,monospace;color:#82cfff;white-space:pre;overflow:hidden}
+#pcMonitor .pc-shell:has(#pcCode) #pcOutput{flex:1;min-height:0}
+@media(max-width:750px){
+ #pcMonitor .pc-engines{flex-wrap:wrap;gap:3px}
+ #pcMonitor .pc-engine button{font-size:11px;padding:3px 5px}
+ #pcMonitor #sdTimer{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#pcCode{display:none}}

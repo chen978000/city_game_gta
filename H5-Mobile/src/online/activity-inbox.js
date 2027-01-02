@@ -2,7 +2,7 @@
 // for the current room, or each direct invitation, until the server clears it.
 let lastPanel=null,lastRooms=null,lastBadge='';
 function inbox(force=false){
- const panel=Online.page==='天府通'?$('onContent'):null;
+ const panel=Online.page==='京州通'?$('onContent'):null;
  if(!force&&lastPanel===panel&&lastRooms===rooms)return;
  lastPanel=panel;lastRooms=rooms;
  const own=mine();

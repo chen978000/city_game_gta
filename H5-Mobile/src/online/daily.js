@@ -4,18 +4,19 @@ const DAILY_CHEST_REWARD=500;
 const dailySpec=[
  ['walk','街头漫步','walk',300,120,'m','步行探索街区，跳过传送和飞行距离。'],
  ['sell','电话销售','sell',2,150,'通','拨打名单里的销售电话并等待通话结算。'],
- ['courier','蓉城跑腿','courier',1,180,'单','接取跑腿订单并送达包裹。'],
+ ['courier','京州跑腿','courier',1,180,'单','接取跑腿订单并送达包裹。'],
  ['drive','自由驾驶','drive',500,160,'m','驾驶街头任意车辆，跳过传送距离。'],
  ['mob','清理异兽','mob',5,200,'只','参与街区挑战并击退异兽。']
 ];
 const titleCatalog=[
  ['rookie','街区新人','完成主线第 10 章（或旧档已拥有该称号）'],
- ['walker','蓉城漫行','完成主线第 5 章或累计完成 1 项每日任务'],
+ ['walker','京州漫行','完成主线第 5 章或累计完成 1 项每日任务'],
  ['worker','靠谱打工人','完成主线第 20 章或累计完成 5 项每日任务'],
  ['racer','街头车手','完成主线第 30 章或完成一场城市计时赛'],
- ['guardian','蓉城守卫','完成主线第 40 章或击败一次挑战首领'],
+ ['guardian','京州守卫','完成主线第 40 章或击败一次挑战首领'],
  ['collector','勋章达人','累计达成 10 枚街区成就'],
- ['legend','蓉城传奇','完成主线第 50 章']
+ ['tycoon','城市霸主','达成京州生活四项条件'],
+ ['legend','京州传奇','完成主线第 50 章']
 ];
 function beijingDay(ms=Date.now()){
  const d=new Date(ms+28800000);
@@ -118,7 +119,7 @@ function syncTitles(g=guard){
   racer:(city.i||0)>=30||!!hist.race,
   guardian:(city.i||0)>=40||!!hist.boss,
   collector:wonCount>=10,
-  legend:(city.i||0)>=50
+  tycoon:!!g.jz?.legend,legend:(city.i||0)>=50
  };
  let added=false;
  for(const [id] of titleCatalog){

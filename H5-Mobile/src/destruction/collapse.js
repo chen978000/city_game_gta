@@ -94,7 +94,7 @@ function updateFalls(t){
      if(b.fall===a)b.fall=null;
      cascades.splice(i,1);shadowDirty=bedDirty=true;
      if(a.remote)continue;
-     award(1340,'楼体坍塌');if(b.active)testSupport(b,b.last||pivot,a.secondary)
+     Online.Jingzhou?.event('collapse');award(1340,'楼体坍塌');if(b.active)testSupport(b,b.last||pivot,a.secondary)
    }
  }
 }

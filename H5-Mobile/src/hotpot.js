@@ -107,6 +107,7 @@ const Hotpot=(()=>{
    s.w=q.pause?canvas.width:0;s.h=q.pause?canvas.height:0;
    const prev=q.heat,result=Scald.step(q,t);
    if(prev<Scald.sweet&&q.heat>=Scald.sweet)tone(716,869,.094,.094);
+   if(result&&result!=='raw')Online.Jingzhou?.finish('hotpot');
    if(result)react(result);
    s.view.draw(q);s.ui.paint()
  }

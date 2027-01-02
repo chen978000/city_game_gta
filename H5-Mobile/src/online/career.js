@@ -63,7 +63,13 @@ function attachCareer(g){
    g.trophyClaimed=Array.isArray(data.trophyClaimed)?data.trophyClaimed.filter(x=>typeof x==='string'):[];
    ensureTrophyClaims(g);
    g.chests=restoreChests(data.chests);
-   if(typeof Jingzhou!=='undefined')Jingzhou.restore(g,data.jingzhou);
+   if(typeof Jingzhou!=='undefined'){
+    const life=Jingzhou.restore(g,data.jingzhou)||Jingzhou.ensure(g);
+    if(!data.jingzhou){
+     life.fame=Math.min(60,new Set(g.titles.owned).size*8);
+     if(g.mainLedger?.city?.i>=10)Object.assign(life,{settled:true,intro:1})
+    }
+   }
    if(typeof Striker!=='undefined')g.striker=Striker.restore(data.striker);
    if(typeof Police!=='undefined')Police.restore(data.police);
    const normal=g.rushMode&&reserve?.g||g;

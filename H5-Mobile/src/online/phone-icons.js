@@ -9,7 +9,7 @@ const apps={
  cars:['我的载具','#61c6ff','#166ce8','sedan'],homes:['我的房产','#f9af54','#ed632c','house'],gear:['装备商店','#39495d','#152a40','gear'],
  boss:['世界 Boss','#b14632','#3c1743','monster'],race:['赛车','#383d53','#091c2e','flag'],map:['城市地图','#fff','#d8f5fc','map'],peers:['街坊','#67e58e','#049455','peers'],rescue:['道路救援','#ff8d36','#f74f36','rescue'],tiles:['麻将约局','#34cdbf','#06715e','tile'],
  wallet:['钱包','#3d424e','#20212c','wallet'],messages:['信息','#63eb82','#11af42','message'],
- news:['京州新报','#f7e7c4','#9a5f2c','newsArt'],room:['出租屋','#f2ad68','#8b3f22','roomArt'],}
+ news:['京州新报','#f7e7c4','#9a5f2c','newsArt'],}
 const fullIcons={
  feedback:'<path fill="#fff" d="M10 27q0-11 11-11h32q11 0 11 11v19q0 11-11 11H34L19 68V57q-9-1-9-11Z"/><path d="M21 30h20M21 41h10" stroke="#6d54d9" stroke-linecap="round" stroke-width="5"/><g transform="rotate(38 54 38)"><path d="M46 15q0-5 5-5h6q5 0 5 5v35l-8 14-8-14Z" fill="#ffce5c" stroke="#543ab7" stroke-width="3"/><path d="M48 21h12" stroke="#fff" stroke-width="4"/><path fill="#543ab7" d="M49 53h10l-5 9Z"/></g>',
  noodles:'<path d="M29 22 66 8M31 26l39-10" stroke="#692f36" stroke-width="4.7" stroke-linecap="round"/><path d="M31 41c-1-10 4-11 4-18s5-7 5-1-6 10-4 19m7 0c-2-9 3-14 3-22s6-7 6-1-5 12-3 22" fill="none" stroke="#ffe876" stroke-width="4" stroke-linecap="round"/><path d="M29 42Q14 42 13 28q16-2 16 14" fill="#89e465"/><circle cx="56" cy="36" r="10" fill="#fff7d9"/><circle cx="56" cy="36" r="5.8" fill="#ffb20d"/><path d="M8 38h64Q69 61 49 65l3 5H28l3-5Q11 61 8 38" fill="#fff"/><g fill="none" stroke="#a1272a" stroke-width="4.6" stroke-linecap="round"><path d="M25 49v2m30-2v2M34 51q6 9 12 0"/></g>',
@@ -56,7 +56,6 @@ Object.assign(apps,{
 })
 Object.assign(fullIcons,{
  newsArt:'<rect x="9" y="16" width="62" height="48" rx="5" fill="#fff7e2"/><path d="M17 27h27M17 35h15M17 43h17M17 51h12" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><rect x="49" y="24" width="16" height="20" rx="2" fill="#f0c15a"/><path d="M16 58h46" stroke="#d9b98a" stroke-width="3"/>',
- roomArt:'<path d="M9 60h62v7H9z" fill="#7c4a30"/><path d="M17 14h46v46H17z" fill="#fff3dc"/><path d="M22 19h18v24H22z" fill="#ffd489"/><path d="M45 24h13v9H45z" fill="#b8e0f2"/><path d="M42 36h-7v11h7z" fill="#7c4a30"/><path d="M28 43h10v12H28z" fill="#f3b06c"/>',
  coaster:'<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M18 41v26m13-18v18m16-22v22m15-34v34" opacity=".6"/><path d="M6 26c16 35 48 40 68-14"/></g><g transform="rotate(19 39 37)"><path fill="#fff2be" d="M14 24h15l4 5h5v-9h11l5 8h6l4 10H14Z"/><circle cx="25" cy="40" r="5" fill="#282946"/><circle cx="55" cy="40" r="5" fill="#282946"/><circle cx="21" cy="14" r="6" fill="white"/><circle cx="43" cy="11" r="6" fill="white"/></g>',
  rowboat:'<path d="M7 34q32 7 66 0l-14 19H21Z" fill="#fff"/><path d="M22 37H9l12 16h39l5-7H26Z" fill="#ffd365"/><path d="M25 17L49 45M55 17 31 45" stroke="#4a2e49" stroke-width="4" stroke-linecap="round"/><path d="M45 40 63 55M35 40 17 55" stroke="#fff1b8" stroke-width="8"/><path d="M9 64q8 6 16 0t16 0 16 0 14 0" stroke="white" stroke-width="4" fill="none"/>',
  racket:'<g transform="rotate(35 40 40)" fill="none" stroke="#ffffff"><ellipse cx="40" cy="30" rx="17" ry="22" stroke-width="4"/><path d="M33 11V49M40 9V50M47 11V49M25 20H55M23 27H57M23 34H57M26 41H54" stroke-width="1.6"/><path d="M32 50L40 59L48 50M40 58V73" stroke-width="5"/></g><circle cx="60" cy="59" r="10" fill="#d1f63c"/><path d="M53 52Q60 53 65 67" stroke="white" stroke-width="2" fill="none"/>',
@@ -81,8 +80,8 @@ const screens={
 const phoneInvites=new Set(['race','pool','playFish','cards','basket','campusCS','weekend','ping','beach','tennis','parkRides','rowing']);
 function tile(k,dock=false){
  const id=screens[k]||k,folder=folderApps(k);
- const label=k==='mahjong'?'约麻将':(phoneInvites.has(k)?'约':'')+apps[id][0];
+ const label=k==='friends'&&!me?'约朋友':k==='race'&&!me?'计时赛':k==='mahjong'?'约麻将':(phoneInvites.has(k)?'约':'')+apps[id][0];
  const art=folder?'<span class="ds-icon ds-miniapps">'+folder.slice(0,9).map(v=>face(screens[v]||v,true)).join('')+'</span>':face(id);
- return '<button type="button" class="ds-tile" data-app="'+k+'" aria-label="'+label+'"><span class="ds-sq">'+art+
+ return '<button type="button" class="ds-tile'+(k==='dialer'&&!me&&guard?.jz?.incoming?' jzRing':'')+'" data-app="'+k+'" aria-label="'+label+'"><span class="ds-sq">'+art+
    (k==='messages'?'<i data-unread>'+unreadCount()+'</i>':'')+'</span>'+(dock?'':'<span class="ds-appname">'+label+'</span>')+'</button>'
 }

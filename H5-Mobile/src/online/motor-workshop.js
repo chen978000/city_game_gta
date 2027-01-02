@@ -56,7 +56,7 @@
    const label=(id,n)=>options[id][n+1];
    const paintColor=n=>offer.finishes[n]??offer.baseColor??catalog.get(offer.style).color;
    const changed=()=>Object.keys(offer.parts).filter(id=>current(id)!==selected(id));
-   const value=()=>changed().reduce((total,id)=>total+offer.parts[id][selected(id)],repair?offer.repair:0);
+   const value=()=>Online.Jingzhou.tunePrice(changed().reduce((total,id)=>total+offer.parts[id][selected(id)],0))+(repair?offer.repair:0);
    const asColor=n=>'#'+n.toString(16).padStart(6,'0');
    function figures(f){
      const dry=(f.gripDry||1)*f.mu*1.054,wet=(f.gripRain||1)*f.mu*1.054*.737;
@@ -125,7 +125,7 @@
      const low=insufficient?(en?'Need ':'还差 ')+money(n-lastCash):'';
      el('Message').textContent=lastMessage||(temp?warn+(low?' · '+low:''):low||changes);
      el('Message').classList.toggle('bayTemporary',!!temp);
-     el('Total').innerHTML='<span>合计 '+quote(n)+'</span><small>可用 '+money(lastCash)+'</small>';
+     el('Total').innerHTML='<span>'+(Online.Jingzhou.tunePrice(100)===80?'改装八折 · ':'')+'合计 '+quote(n)+'</span><small>可用 '+money(lastCash)+'</small>';
      el('Actions').innerHTML=button('clear','还原',false,!count||busyNow)+
        button('pay',busyNow?'安装中…':insufficient?'余额不足':temp?(en?'Fit once':'仅装本车'):count?'确认安装 · '+count:'确认安装',true,busyNow||!count||insufficient)
    }

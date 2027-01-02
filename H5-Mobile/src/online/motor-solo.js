@@ -309,7 +309,7 @@ const Solo=(()=>{
    const parts=book.books[m.style],mods=book.fitParts(parts,m.mods);
    if(!mods||typeof m.repair!=='boolean'||(d.revision||0)!==m.revision||
      !v.street&&(!row||(row.revision||0)!==m.revision))return fail('请核对车型与配件');
-   const bill=book.partBill(parts,d.mods,mods),fee=m.repair?book.repairFee(spec,d.hp):0,price=bill.price+fee;
+   const bill=book.partBill(parts,d.mods,mods),fee=m.repair?book.repairFee(spec,d.hp):0,price=Online.Jingzhou.tunePrice(bill.price)+fee;
    if(!bill.count&&!fee||m.price!==price)return fail('请核对配件和报价');
    if(!pay(price,'车辆改装与维修'))return poor();
    const revision=m.revision+1;

@@ -62,7 +62,7 @@ const PadMenu=(()=>{
        if(nodes.includes(document.activeElement)&&document.activeElement.matches('[data-app]'))return document.activeElement;
        if($('iosDrawer'))return prefer('[data-app]');
        if($('csState'))return prefer('#csSignup,#csCancel')||prefer('#csState');
-       if(Online.page==='天府通')return prefer('.onApps .ds-grid [data-app]');
+       if(Online.page==='京州通')return prefer('.onApps .ds-grid [data-app]');
        const primary=prefer('[data-act=join],[data-act=ready],[data-club-open]');
        return primary||prefer('.raceSignup .heatCar.active,.raceSignup [data-act=remind]')||prefer('.primary[data-field="buy-pulse"]')||prefer('#onContent button')
      }
@@ -85,7 +85,7 @@ const PadMenu=(()=>{
  // Use the same buttons as touch and mouse. Shoulder buttons keep the
  // current position. Move across a row edge to that row on the next page.
  function phoneTurn(sign,edge=false){
-   if(gate!=='phone'||Online.page!=='天府通'||$('iosDrawer'))return false;
+   if(gate!=='phone'||Online.page!=='京州通'||$('iosDrawer'))return false;
    const dot=root().querySelector('.ios-pages [aria-current=true]');
    const next=sign>0?dot?.nextElementSibling:dot?.previousElementSibling;
    const page=()=>root().querySelector('.onApps .ds-grid:not([inert])');

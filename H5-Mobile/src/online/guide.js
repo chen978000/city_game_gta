@@ -109,6 +109,7 @@ function shutdown(){
  function tick(dt){
   const g=guard,u=typeof soloUser==='function'?soloUser():null;
   if(!g||!u||g.zombie||me||inArena||g.awaitStart||g.ended){if(active)shutdown();else hideHud();return}
+  if(g.jz?.trip||g.jz?.incoming||player.stool?.p?.home||(typeof Jingzhou!=='undefined'&&Jingzhou.walking)){shutdown();return}
   ensureRefs();
   const gd=markFresh(g);
   if(gd.done||gd.skip){if(active)shutdown();return}

@@ -1,5 +1,6 @@
  function verb(p){return p.verb||(p.recline?'躺下':useVerb[p.kind])}
  function hint(q){
+   if(q.p.home&&q.p.fixture==='bed')return '休息到明早 · 移动可起身';
    if(q.p.kind==='flatSeat')return WalkupLife.hint(q);
    if(q.p.kind==='classSeat')return ClassroomSeats.hint();
    if(q.p.kind==='ear')return EarCare.hint();
@@ -36,10 +37,11 @@
      if(touchUI)put('mobTalk',stationLabel());
      const btn=$('fireTouch');
      if(exercise(k)){btn.dataset.fit=task(q);btn.setAttribute('aria-label',task(q))}
+     card.classList.toggle('homeRest',!!q.p.home);
      card.classList.toggle('meal',k==='food');
      card.classList.toggle('ear',q.p.kind==='ear');
      card.classList.toggle('parkTrain',!!q.p.parkTrain);
-     put('leisureName',q.p.kind==='ear'?EarCare.title():q.p.kind==='classSeat'||q.p.gym||k==='food'||q.p.streetScene||q.p.lunchSeat||q.p.parkTrain||q.p.rollSeat?q.p.title:q.p.recline?'躺椅':q.p.sofa?'沙发':names[k])
+     put('leisureName',q.p.home?q.p.title:q.p.kind==='ear'?EarCare.title():q.p.kind==='classSeat'||q.p.gym||k==='food'||q.p.streetScene||q.p.lunchSeat||q.p.parkTrain||q.p.rollSeat?q.p.title:q.p.recline?'躺椅':q.p.sofa?'沙发':names[k])
    }
    let detail='',ratio=0;
    if(q.p.kind==='flatSeat'){
@@ -56,6 +58,8 @@
      ratio=q.p.rollSeat.speed/6.8;detail=q.p.rollSeat.speed.toFixed(1)+' m/s'
    }else if(q.p.lunchSeat){
      ratio=clamp(q.age/8);detail=q.p.caption
+   }else if(q.p.home&&q.p.fixture==='bed'){
+     ratio=clamp(q.age/2.4);detail='睡到明早'
    }else if(k==='bench'){
      ratio=clamp(q.age/2);detail='心情 '+guard.mood+'　'+floor(q.age)+' 秒'
    }else if(k==='food'){

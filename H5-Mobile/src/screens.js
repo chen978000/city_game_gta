@@ -267,7 +267,8 @@ $('sheet').addEventListener('click',e=>{
  else setMode(action)
 });
 bind('camToggle',()=>{cycleCamera();syncGuard()});
-for(const id of ['modeButton','helpGuard'])bind(id,openMenu);
+bind('helpGuard',openMenu);
+bind('modeButton',()=>{if(race&&!race.online&&!race.cup){endRace();syncUI();return}openMenu()});
 bind('goHome',showHome);bind('mobility',openFleet);
 bind('summon',openFleet);bind('swapBuild',()=>{
  if(touchUI&&guard.slot===1){if(!cool)useAt(W*.5,H*.5,true);return}

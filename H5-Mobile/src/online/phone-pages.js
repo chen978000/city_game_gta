@@ -14,8 +14,8 @@ function showPhoneApp(id,folder=''){
    if(!folder)return null
  }
  if(folder&&(!grid.includes(folder)||!folderApps(folder)?.includes(id)))return null;
- if(gate!=='phone'||title!=='天府通')home();
- if(gate!=='phone'||title!=='天府通'||!homePager)return null;
+ if(gate!=='phone'||title!=='京州通')home();
+ if(gate!=='phone'||title!=='京州通'||!homePager)return null;
  if(drawer&&drawer!==folder)hideFolder();
  let tile=homePager.reveal(folder||id);
  if(!tile)return null;

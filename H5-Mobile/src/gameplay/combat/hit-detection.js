@@ -64,6 +64,9 @@ function wound(n,amount,source='direct',crit=false,pt){
   else if(source==='shell')amount*=1.37;
   else amount*=crit?.76:.83;
  }
+ if(playing(g)&&!g.zombie&&!g.rushMode&&!Online.active&&!Online.arena){
+  amount/=n.captain||n===g.boss?5:3
+ }
  amount=max(1,round(amount));
  const lost=min(n.hp,amount);
  n.hp=max(0,n.hp-amount);n.hurt=.114;

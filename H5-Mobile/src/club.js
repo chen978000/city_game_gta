@@ -49,6 +49,7 @@ const Club=(()=>{
  }
  function message(label,t=1.12){s.flash=label;s.life=t}
  function finish(a,b){
+   if(b==='pot')Online.Jingzhou?.finish('pool');
    s.end=a;s.live=false;$('clubGo').textContent='再来一局';s.result=b;
    if(b){cityFeat(b);award(180,a);for(let i=0;i<3;i++)tone([440,554,659][i],880,.14,.043,'triangle',i*.116)}
    else tone(354,109,.35,.068,'triangle')
@@ -56,7 +57,7 @@ const Club=(()=>{
  function open(p){
    if(p.kind==='ping')return Tennis.table(p);
    const pool=p.kind==='billiard',arc=p.kind==='arcade',hint=pool?'鼠标瞄准，单击或空格出杆。A / D 微调方向，滑杆调力度，六颗彩球全部落袋即可。':'A / D 或点左右换道，收集 7 张黄车票。避开红色加班单，赶上末班地铁。';
-   openSheet('club',css+'<section class="cL" role="dialog" aria-label="'+p.title+'"><header><div class="ch"><small>'+(p.hallLabel||(p.title.startsWith("桂溪")?"桂溪东园":"D4"))+'　 /　'+(pool?'BILLIARDS':'ARCADE')+'</small><h2>'+p.title+'</h2></div><strong id="clubScore"></strong><button id="clubExit">返回　Esc</button></header><canvas width="920" height="500" tabindex="0" id="clubCanvas"></canvas><p>'+hint+'</p><footer><output id="clubTip"></output><button id="clubL">◀ A</button><button id="clubR">D ▶</button>'+(pool?'<label for="clubPower">力度</label><input id="clubPower" type="range" min="18" max="100" value="100">':'')+'<button id="clubGo"></button><button id="clubReset">重来 R</button></footer></section>');
+   openSheet('club',css+'<section class="cL" role="dialog" aria-label="'+p.title+'"><header><div class="ch"><small>'+(p.hallLabel||(p.title.startsWith("桂溪")?"桂溪东园":"D4"))+'　 /　'+(pool?(Online.Jingzhou?.companion('pool')?'和胖娃打台球':'BILLIARDS'):'ARCADE')+'</small><h2>'+p.title+'</h2></div><strong id="clubScore"></strong><button id="clubExit">返回　Esc</button></header><canvas width="920" height="500" tabindex="0" id="clubCanvas"></canvas><p>'+hint+'</p><footer><output id="clubTip"></output><button id="clubL">◀ A</button><button id="clubR">D ▶</button>'+(pool?'<label for="clubPower">力度</label><input id="clubPower" type="range" min="18" max="100" value="100">':'')+'<button id="clubGo"></button><button id="clubReset">重来 R</button></footer></section>');
    roof=$('clubGo');score=$('clubScore');tip=$('clubTip');v=$('clubCanvas');c=UI.canvas(v.getContext('2d'));
    begin(p);
    $('clubReset').onclick=()=>begin(p);$('clubExit').onclick=resume;roof.onclick=action;

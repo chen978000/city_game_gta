@@ -119,7 +119,7 @@ const trilinear=T.LinearMipmapLinearFilter??1008;
 const refl=new T.WebGLRenderTarget(640,360,{minFilter:trilinear,magFilter:T.LinearFilter,generateMipmaps:true});
 const uniforms={shower:{value:new T.Vector4()},dialTime:{value:12},roadMap:{value:null},facadeMap:{value:null},extraMap:{value:null},shadowSize:{value:shadowSize},sun:{value:sunlight},lightM:{value:lightM},shadeMap:{value:shadows.depthTexture},imageMap:{value:null},clock:{value:0},mirrorM:{value:M()},reflMap:{value:refl.texture},mirrorOn:{value:1},fire:{value:new T.Vector4(0,0,0,0)},eye:{value:V()},blue:{value:new T.Vector4(0,0,0,0)}};
 Object.assign(uniforms,{motionMap:{value:motionShadows.depthTexture},motionSize:{value:motionShadows.width},motionM:{value:motionM}});
-let W=0,H=0,quality=1,frame=0,shadowDirty=true,reflectDirty=true,sim=0,now=0,dt=0,paused=false,slow=false,soundOn=false,mutedUI=false,director=null,isTouch=!!window.parkMobileDevice||matchMedia('(pointer:coarse)').matches,shaking=0,kick=0,tool=0,score=0,combo=1,comboUntil=0,stats={},goal=0,high=0,player,subject=null,vehicle=null,cool=0,modeCam=0,aiming=false;
+let W=0,H=0,quality=1,frame=0,shadowDirty=true,reflectDirty=true,sim=0,now=0,dt=0,paused=false,slow=false,soundOn=false,mutedUI=false,director=null,isTouch=!!window.parkMobileDevice||matchMedia('(pointer:coarse)').matches,shaking=0,kick=0,tool=0,score=0,combo=1,comboUntil=0,stats={},goal=0,high=0,player,subject=null,vehicle=null,cool=0,modeCam=1,aiming=false;
 // A resize clears the WebGL drawing buffer even while gameplay is paused.
 let pauseFrameDirty=true,pendingPixelRatio=0;
 function presentSize(){

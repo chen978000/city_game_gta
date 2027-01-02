@@ -1,5 +1,5 @@
 function potPanel(s){
- const q=s.rule,v=s.p.site.info,title=lang(v.name,v.en);
+ const q=s.rule,v=s.p.site.info,title=Online.Jingzhou?.companion('hotpot')?'和幺妹吃火锅':lang(v.name,v.en);
  const pauseLabel=lang('玩法','Help'),resumeLabel=lang('继续','Resume'),leaveLabel=lang('离席','Leave');
  const options=[
    ['potTripe','tripe','Q','←'],['potBeef','beef','R','→'],

@@ -13,6 +13,7 @@ const homeRest=(()=>{
    session();
    if(visit||inArena||!guard||kind!=='sofa'&&kind!=='bed'||typeof id!=='string'||!id.endsWith('/'+kind))return false;
    if(me&&(!connected||!me.hp||me.activity||me.ride))return false;
+   if(!me&&id.includes('parkc')&&guard.jz?.rent.locked)return false;
    const req=++request;
    visit={id,kind,req,at:now(),duration:0,confirmed:!me,paid:false};
    if(me){

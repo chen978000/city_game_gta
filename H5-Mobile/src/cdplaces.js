@@ -134,7 +134,7 @@ const CDPlaces=(()=>{
    /* @include chengdu-map/home-plans.js */
    /* @include chengdu-map/home-tv.js */
    /* @include chengdu-map/home-tours.js */
-   return {build,config,status,arrival,lift,prompt,interact,tick,watch,showFlat,tour,touring,endTour,renderGuide}
+   return {build,config,status,arrival,lift,prompt,lieDown,interact,tick,watch,showFlat,tour,touring,endTour,renderGuide}
  })();
  function init(){for(const _ of initSteps()){}}
  function* initSteps(streamDetails=false){

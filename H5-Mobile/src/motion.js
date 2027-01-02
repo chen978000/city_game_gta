@@ -363,6 +363,10 @@ function controlHero(t){
  if(typeof RiverSport!=='undefined'&&RiverSport.control(t))return;
  Interior.prime(o,0);
  let x=inputX(),z=inputY();
+ if(Online.Jingzhou?.walking){
+   const move=Online.Jingzhou.walk(x,z,t);
+   if(move){x=move.x;z=move.z}
+ }
  if(CrownWalk.active){
    const move=CrownWalk.step(x,z,t);
    if(move){x=move.x;z=move.z}
@@ -656,7 +660,7 @@ function greet(){
  let n=neighbor;n.angry=n.panic=0;n.wave=n.look=1.6;n.wait=.39;n.follow=true;buddy=n;CityLife.hello(n);stats.greet++;
  toast(NeighTalk.nickname(n)+' 会跟着你，上车可以捎一程');award(320,'结伴同行');
 }
-function bop(target=null){
+function bop(target=null,x=W*.5,y=H*.5){
  if(RaceProtection.banned()||!vehicle&&SchoolGuard.banned(player))return;
  if(OrbTeam.held())return OrbTeam.cast(W*.5,H*.5);
  if(guard&&tool!==3){pulseGuard();return}
@@ -665,7 +669,7 @@ function bop(target=null){
  if(punchTime>.037)return;
  punchSide*=-1;player.strike=punchTime=.333;kick=.117;sfx('swing');
  if(guard){
-   const o=camera.position,v=camera.getWorldDirection(V()),d=modeCam?o.distanceTo(V(player.x,player.y+1.727,player.z)):0;
+   const o=camera.position,v=modeCam&&!Online.active?V(x/W*2-1,1-y/H*2,.15).unproject(camera).sub(o).normalize():camera.getWorldDirection(V()),d=modeCam?o.distanceTo(V(player.x,player.y+1.727,player.z)):0;
    const r=scanRay(o,v,3.82+d,false),h=hitRay(o,v,r.d,.42)[0];
    if(RaceProtection.flash(RaceProtection.hit(o,v,min(r.d,h?.d??Infinity),.04)))return;
    if(Online.active&&!Online.arena){
@@ -679,6 +683,10 @@ function bop(target=null){
        }
        return
      }
+   }
+   if(h&&modeCam&&!Online.active){
+     const chest=V(player.x,player.y+1.25,player.z),line=h.p.clone().sub(chest),distance=line.length();
+     if(distance>3.82||distance>.1&&scanRay(chest,line.normalize(),distance,false).d<distance-.08)return
    }
    if(h&&SchoolGuard.intercept(player,h.p,h.n))return;
    if(h?.n?.net){Online.send({t:'field.punch',id:h.n.id});sfx('bonk');ring(h.p,1.4,0xffc368,.22);return}

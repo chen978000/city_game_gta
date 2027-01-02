@@ -4,6 +4,7 @@ const JinScore=(()=>{
  const pi=Math.PI,TA=2*pi,{sin,exp,min,max,abs,floor}=Math,SR=24000;
  const note=n=>440*2**((n-69)/12);
  const info={
+   coaster:['云端滑车',120],pursuit:['警灯追影',120],
   garden:['银杏午后',96],neon:['雨打玻璃',90],road:['向北四公里',120],
   chase:['五街警报',144],titan:['沉钟回响',150],ride:['过弯之后',128],
   river:['锦江晚风',96],
@@ -401,6 +402,22 @@ const ParkRadio=(()=>{
  let walk='',level=0;
  const names=['garden','river','neon','road','chase'],bars=64;
  const choice=()=>names[pick-1];
+ const clips=/*@sceneMusic*/{},decoded=new Map();
+ function scene(){
+   if(!guard||guard.ended||gate==='home'||director)return '';
+   if(typeof Police!=='undefined'&&Police.active())return 'pursuit';
+   if(player?.stool?.p?.parkTrain&&player.stool.trip!=null)return 'coaster';
+   return ''
+ }
+ function prepareClip(key){
+   if(!decoded.has(key)){
+     const ctx=ac;
+     decoded.set(key,null);
+     const bytes=Uint8Array.from(atob(clips[key]),c=>c.charCodeAt(0));
+     ctx.decodeAudioData(bytes.buffer,b=>{if(ctx===context)decoded.set(key,b)},()=>{if(ctx===context)decoded.set(key,false)})
+   }
+   return decoded.get(key)
+ }
  function song(){
    if(guard&&playing(guard))return ['alarm','duel','infinite'].includes(guard.phase)?'titan':'chase';
    if(race)return 'ride';
@@ -422,6 +439,7 @@ const ParkRadio=(()=>{
  }
  function newLane(k,t,downbeat=0){
    if(lane){
+      if(lane.loop)lane.loop.stop(t+.64);
       const a=lane.g.gain;
       if(a.cancelAndHoldAtTime)a.cancelAndHoldAtTime(t);
       else{const v=a.value;a.cancelScheduledValues(t);a.setValueAtTime(v,t)}
@@ -477,7 +495,7 @@ const ParkRadio=(()=>{
    if(context!==ac){
       // Follow the same final filter and limiter as the street, but bypass
       // its pause gate. The master volume is applied exactly once here.
-      cache.clear();context=ac;bus=ac.createGain();bus.gain.value=level=0;bus.connect(waterMix);
+      cache.clear();decoded.clear();context=ac;bus=ac.createGain();bus.gain.value=level=0;bus.connect(waterMix);
       lane=null;mode=request='';next=0;lastTime=-1
    }
    lastTime=t;
@@ -485,7 +503,25 @@ const ParkRadio=(()=>{
    if(vol!==level){
       bus.gain.setTargetAtTime(vol,t,!vol?.012:vol<level?.094:.196);level=vol
    }
+   const cue=scene();
+   if(lane?.loop&&cue!==mode){
+     newLane(song(),t)
+   }
    if(!vol)return;
+   if(cue&&clips[cue]){
+     const buffer=prepareClip(cue);
+     if(buffer){
+       if(mode!==cue){
+         newLane(cue,t);
+         const source=ac.createBufferSource(),trim=ac.createGain();
+         source.buffer=buffer;source.loop=true;trim.gain.value=cue==='pursuit'?1.2:.92;
+         source.connect(trim);trim.connect(lane.g);lane.loop=source;
+         source.onended=()=>{source.disconnect();trim.disconnect()};
+         source.start(t)
+       }
+       return
+     }
+   }
    let want=song();
    const cutIn=playing(guard)||race||mode==='ride'||mode==='chase'||mode==='titan';
    if(t-next>.28)next=t+.045;
@@ -514,8 +550,9 @@ const ParkRadio=(()=>{
  }
  function label(a,k){
    if(!a)return;
-   a.disabled=!!(race||playing(guard));
-   a.firstChild.textContent=a.disabled?(race?'赛道音乐':'挑战音乐'):'音乐　'+(pick?'自选':'自动');
+   a.disabled=!!(scene()||race||playing(guard));
+   if(scene())k=scene();
+   a.firstChild.textContent=a.disabled?(scene()?'场景音乐':race?'赛道音乐':'挑战音乐'):'音乐　'+(pick?'自选':'自动');
    a.lastChild.textContent='♪ '+JinScore.info[k][0]+(a.disabled?'':'　›');
    if(window.parkLanguage.en)UI.refresh(a)
  }

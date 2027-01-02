@@ -188,7 +188,7 @@ function soloDrive(w,dt){
  w.c=c;d.passenger(c,j.avatar);w.job={...j,stage:'ride'};d.update({job:w.job});w.u.workTarget=d.goals()
 }
 function soloDelivery(w,food){
- const el=phone(food?'蓉城外卖':'蓉城跑腿','<div class="onCard onRow">本局余额<b>'+money(w.u.cash)+'</b></div>'+FieldNet.jobs(food,w));
+ const el=phone(food?'京州外卖':'京州跑腿','<div class="onCard onRow">本局余额<b>'+money(w.u.cash)+'</b></div>'+FieldNet.jobs(food,w));
  el.onclick=e=>{
    const b=e.target.closest('[data-field]');if(!b||b.disabled||!el.isConnected||w!==workShift)return;
    const [op,key]=b.dataset.field.split('-'),id=Number(key);
@@ -242,7 +242,7 @@ function soloHunt(w){
    if(w.hunt&&i!==w.hunt.i)return '';
    const name=(captains[i]||Emberwing.def)[1],left=ceil(((w.cool.get(i)||0)-netNow())/1000);
    return '<div class="onCard"><div class="onRow"><b>'+name+'</b><strong>'+money(fee)+'</strong></div><p>'+zone+' · '+StreetNav.metres(hypot(x-player.x,z-player.z))+'</p>'+
-     (w.hunt?'<button class="onBtn primary" data-hunt="map">查看路线</button><button class="onBtn" data-hunt="cancel">放弃悬赏</button>':
+     (w.hunt?'<button class="onBtn primary" data-hunt="map">查看路线</button>'+(guard.jz?.fr.qiang.h===5?'<button class="onBtn" data-hunt="cut">强哥带路</button>':'')+'<button class="onBtn" data-hunt="cancel">放弃悬赏</button>':
       '<button class="onBtn primary" data-hunt="'+i+'"'+(left>0?' disabled':'')+'>'+(left>0?'休整中 · '+left+' 秒':'接取悬赏')+'</button>')+'</div>'
  }).join('');
  const el=phone('世界 Boss','<p class="onNote">单人悬赏 · 进入标记附近挑战首领，击败后领取本局奖励。可回此处取消。</p>'+html);
@@ -251,6 +251,7 @@ function soloHunt(w){
    const id=b.dataset.hunt;
    if(id==='cancel'){soloStop(w);return soloHunt(w)}
    if(id==='map')return soloRoute();
+   if(id==='cut')return Jingzhou.shortcut(w.hunt);
    const i=+id,def=captains[i]||Emberwing.def;
    if(!soloCamps[i]||w.cool.get(i)>netNow()||!soloStart(w,'boss'))return phoneToast('请先结束当前活动');
    const [,x,z,fee,hp]=soloCamps[i];w.hunt={i,def,x,z,hp,fee};
@@ -277,7 +278,7 @@ function soloFight(w,dt){
  const n=w.enemies[0];
  if(n.dead||n.captured||n.hp<=0){
    if(n.hp>0||n.captured){soloStop(w);return}
-   if(h.i===5)storyEvent('final');w.cool.set(h.i,netNow()+600000);return soloPaid(w,'hunt',n.name,h.fee)
+   Jingzhou.event('hunt',h.i);if(h.i===5)storyEvent('final');w.cool.set(h.i,netNow()+600000);return soloPaid(w,'hunt',n.name,h.fee)
  }
  if(blip(c,h)>210){soloStop(w);notice('已离开首领营地');return}
  t.label=n.name+' · '+ceil(n.hp)+' / '+n.top;t.x=n.x;t.z=n.z;

@@ -23,9 +23,7 @@
 #feedbackApp{font-size:clamp(13px,4.3cqw,16px);line-height:1.45;padding:0 1px 2cqw}
 #feedbackApp [role=tablist],#feedbackTypes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #feedbackApp [role=tablist]{grid-template-columns:repeat(3,minmax(0,1fr));background:#071a2f99;border-radius:12px;padding:4px;gap:2px}
-#feedbackGroup{text-align:center;color:#def9ff}
-.playerGroupQr{display:block;box-sizing:border-box;width:min(100%,246px);height:auto;margin:0 auto;padding:3%;background:#191919;border-radius:12px}
-#feedbackGroup .playerGroupQr{margin:2cqw auto 3cqw}
+#feedbackGroup{text-align:center;color:#def9ff;padding:12px;line-height:1.6}
 #sheet #feedbackApp [role=tab],#feedbackTypes label{
  min-width:0;min-height:39px;display:flex;justify-content:center;align-items:center;gap:7px;
  font:inherit;font-weight:650;line-height:1.15;text-align:center;white-space:normal;
@@ -74,8 +72,7 @@
 }
 @media(max-height:570px){
  #feedbackApp:has(#feedbackGroup:not([hidden])){height:100%;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr);gap:4px;padding-bottom:0}
- #feedbackGroup{display:grid;grid-template-rows:minmax(142px,1fr) auto;justify-items:center;gap:4px;font-size:12px;line-height:1.2}
- #feedbackGroup .playerGroupQr{height:100%;max-height:246px;width:auto;max-width:100%;margin:0;object-fit:contain}
+ #feedbackGroup{display:grid;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:4px;font-size:12px;line-height:1.2}
 }
 @media(max-height:400px){
  #sheet.phone .onPhone:has(#feedbackGroup:not([hidden])) :is(.ds-island,footer){display:none}

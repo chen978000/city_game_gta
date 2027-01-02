@@ -35,7 +35,7 @@ function quickKey(k){
 }
 // The legacy renderer numbers street and vehicle cameras in opposite order.
 // Keep a single player preference across entering, exiting and recovery.
-let followBack=false;
+let followBack=true;
 function restorePerspective(c=vehicle){
  modeCam=c?Number(!followBack):Number(followBack);
  if(!c&&typeof BodyFacing!=='undefined'&&player)BodyFacing.reset(player);

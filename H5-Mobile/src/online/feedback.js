@@ -138,12 +138,11 @@ const phoneFeedback=(()=>{
    if(draft.ok)draft=freshDraft();
    const el=phone('建议与反馈','<div id="feedbackApp">'+
     '<div role="tablist" aria-label="建议与反馈">'+
-    '<button type="button" id="feedbackJoin" role="tab" aria-controls="feedbackGroup">加玩家群</button>'+
+    '<button type="button" id="feedbackJoin" role="tab" aria-controls="feedbackGroup">作者群</button>'+
     '<button type="button" id="feedbackNew" role="tab" aria-controls="feedbackWrite">提出反馈</button>'+
     '<button type="button" id="feedbackPast" role="tab" aria-controls="feedbackList">已提反馈</button></div>'+
     '<div role="tabpanel" id="feedbackGroup" aria-labelledby="feedbackJoin">'+
-    '<img class="playerGroupQr" alt="微信玩家群二维码">'+
-    '<strong>加入我们新建的玩家群</strong></div>'+
+    '<strong>加入作者群</strong><p>打开 233 乐园，进入本游戏的作者主页，点击「加入作者群」即可交流玩法、提出建议。</p><button id="check233" type="button" class="onBtn">检测 233 广告和内购</button><p id="state233" role="status"></p></div>'+
     '<div role="tabpanel" id="feedbackWrite" aria-labelledby="feedbackNew" hidden>'+
     '<div id="feedbackTypes" role="radiogroup" aria-label="反馈类型">'+
     '<label><input type="radio" name="feedbackType" tabindex="0" id="feedbackBug" value="Bug">Bug</label>'+
@@ -157,7 +156,18 @@ const phoneFeedback=(()=>{
     '<div id="feedbackHint" role="status"></div><button type="button" id="feedbackSend" class="onBtn primary">提交反馈</button>'+
     '</div><div id="feedbackList" role="tabpanel" aria-labelledby="feedbackPast" hidden></div></div>',back);
    if(!el)return;
-   $('feedbackGroup').querySelector('img').src=playerGroupQr;
+   $('check233').onclick=()=>{
+     const out=$('state233'),ads=window.parkRewards,ds=window.park233;
+     const paint=()=>{
+       const a=ds?.getAccount?.();
+       const native=typeof window.MetaX?.exec==='function'||!!window.webkit?.messageHandlers?.MetaX;
+       const pay=Online.IapCatalog.diagnose(guard);
+       out.textContent=['平台包 '+(ds?'已加载':'未加载'),'环境 '+(a?.platform||'未知')+' / '+(native?'原生接口可见':'未见原生接口'),'账号 '+(a?.signedIn?'已登录':'未登录'),'广告 '+(ads?.detail||'无组件'),'上次视频 '+(ads?.lastVideo||'无'),'支付 '+(pay.msg||'已就绪')].join(' · ')
+     };
+     paint();
+     if(ads&&!ads.busy)ads.refresh(paint);
+     if(ds?.status==='init_failed')ds.refresh().then(paint)
+   };
    const tabs=[...el.querySelectorAll('[role=tab]')],picker=$('feedbackPicker');
    function select(active){
      for(const b of tabs){

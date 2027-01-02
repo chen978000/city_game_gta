@@ -91,7 +91,7 @@
        (confirm?'<div class="driverConfirm"><p>取消后本单没有收入。</p><div class="onGrid">'+
           btn('keep','保留订单')+btn('cancel','确定取消',false,'',!!request)+'</div></div>':
           '<button type="button" data-mn="confirm" class="driverEnd">取消订单</button>'):
-       btn('accept','接这单',i===0,i,!!request);
+       btn('accept','接这单',true,i,!!request);
      return '<article class="driverOrder'+(ride?' riding':'')+'">'+head+'<div class="driverStops">'+stops+'</div>'+action+'</article>'
    }
    function render(){

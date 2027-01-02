@@ -3,6 +3,8 @@
 // seats use the ordinary piece lifetime check, including after a collapse.
 /* @include gameplay/workday-content.js */
 /* @include gameplay/studio-gate.js */
+/* @include gameplay/studio.js */
+/* @include gameplay/studio-desk.js */
 /* @include gameplay/workday.js */
 /* @include gameplay/match-corner.js */
 /* @include gameplay/ear-art.js */

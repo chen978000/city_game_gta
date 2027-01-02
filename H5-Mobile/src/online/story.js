@@ -67,6 +67,7 @@ function storyTravel(g,dt){
 function storyEvent(kind,qty=1,dedupeKey=''){
  const g=guard;
  if(me||inArena||!g||g.awaitStart||g.ended)return;
+ if(['boss','home','car','race'].includes(kind))Jingzhou.event(kind);
  if(kind!=='walk'&&kind!=='drive')dailyEvent(kind,qty,dedupeKey);
  const s=storyState(g),list=g.zombie?siegeChapters:streetChapters;
  if((kind==='drive'||kind==='walk')&&list[s.i]?.[1]===kind&&s.n+qty<list[s.i][2]){s.n+=qty;return}

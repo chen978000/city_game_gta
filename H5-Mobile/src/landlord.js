@@ -120,7 +120,7 @@ const Landlord=(()=>{
    if(!actor||call)selection=[];
    tip='';delay=s.phase==='redeal'?1.61:call?1.12:.98;
    chirp(!call&&!!action.length);
-   if(s.phase==='end'){delay=10;tone(718,1060,.21,.06,'triangle',.07)}
+   if(s.phase==='end'){if(!quick)Online.Jingzhou?.finish('cards');delay=10;tone(718,1060,.21,.06,'triangle',.07)}
    paint()
  }
  function step(dt){
@@ -176,6 +176,7 @@ const Landlord=(()=>{
      return TableSeats.local('landlord',p,()=>open(p,false,true))
    }
    quick=practice;
+   if(!network&&!quick)names=['我',Online.Jingzhou?.companion('cards')||locals[1],locals[2]];
    bootSound();openSheet('landlord','<div id="ddRoom"></div>');
    room=$('ddRoom');document.body.classList.add('playingTiles');round=0;if(!network)deal();
    BackdropDismiss.bind(room,e=>!!(dialog&&e.target.classList?.contains('ddShade')),()=>command('back'));

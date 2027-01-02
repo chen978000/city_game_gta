@@ -1,6 +1,7 @@
 // One physical workstation can be entered from its chair or monitor.
 // Re-opening any intact workstation resumes this character's shift.
 const Workday=(()=>{
+ const desk=createStudioDesk(btn,()=>corner,()=>seat.title);
  const {tasks,side,duration,minutes}=StudioDay;
  const blank={step:0,side:0,start:0,until:0,choice:0};
  let seat=null,nextPaint=0,lastPage='',logLine='',provider='codex',summary=null,corner=false;
@@ -66,6 +67,7 @@ const Workday=(()=>{
      const button=e.target.closest('button[data-pc]');if(!button||button.disabled)return;
      act(button.dataset.pc,+button.dataset.i)
    };
+   if(!Online.active)desk.open();
    render();eye();return true
  }
  function focused(){return !!seat&&!corner}
@@ -112,7 +114,8 @@ const Workday=(()=>{
    }else if(op==='side')w.side|=1<<i;
    else if(op==='wage'){
      if(Online.solo){
-       if(!Online.spendSolo(-100,'游戏开发 · 班次工资'))return refresh('钱包已满')
+       if(!Online.spendSolo(-100,'游戏开发 · 班次工资'))return refresh('钱包已满');
+       Online.Jingzhou?.event('dev')
      }else guard.teaChips=Mahjong.money(guard)+100;
      guard.shift=null;
      return refresh('',{action:'wage',elapsed:n-w.start})
@@ -122,6 +125,7 @@ const Workday=(()=>{
  function act(op,i){
    if(op==='leave'||!stillHere())return leave();
    if(op==='compact'){corner=!corner;zoomAt=performance.now();render();viewCamera(.016);return}
+   if(!Online.active)return desk.act(op,i);
    if(sending)return;
    if(op==='inbox'||op==='agent'){
      chat=op==='inbox';if(chat&&summary)readFinal=true;
@@ -163,12 +167,14 @@ const Workday=(()=>{
  }
  function tick(){
    if(!guard||!player||Online.arena||director||guard.awaitStart)return;
+   if(!Online.active)desk.tick();
    if(StudioGate.update())clockIn();
    if(gate!=='deskPC'){
      if(seat){if(player.stool?.office)standUp(true);seat=null}
      return
    }
    if(!stillHere()){leave();return}
+   if(!Online.active)return;
    if(sim<nextPaint)return;nextPaint=sim+.09;
    if(!messaged&&hasGD(state())){
      messaged=true;logLine='';tone(641,811,.157,.036)
@@ -200,6 +206,7 @@ const Workday=(()=>{
      btn('agent','回到 Agent',0,false,'pc-back')+'</div></section>'
  }
  function render(){
+   if(!Online.active)return desk.render();
    const root=$('pcMonitor');if(!root)return;
    const w=state(),busy=w.until>time(),n=summary?tasks.length:w.step-(busy?1:0),task=tasks[n];
    lastPage=pageID();

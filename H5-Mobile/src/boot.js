@@ -82,7 +82,7 @@
        retry.onclick=()=>{
          delete retry.dataset.resume;
          retry.hidden=true;retry.onclick=null;retry.textContent=english?'Reload':'重新加载';
-         mark(false);window.siegeBoot(0,'准备进入天府软件园');resolve()
+         mark(false);window.siegeBoot(0,'准备进入京州');resolve()
        }
      },{once:true})
    });
@@ -133,7 +133,7 @@
  let english=/^en(?:-\w+)?$/i.test(langURL.searchParams.get('lang')||''),stage='',revision='';
  const words={
   '上次加载多次中断，点击以省内存模式进入。':'Loading was interrupted. Tap to continue with reduced graphics memory.',
-  '准备进入天府软件园':'Entering 天府软件园','加载地标和材质':'Loading landmarks and materials',
+  '准备进入京州':'Entering Jingzhou','加载地标和材质':'Loading landmarks and materials',
   '铺设道路和河流':'Building roads and rivers','生成建筑和街区':'Building city blocks',
   '准备光照和音效':'Setting up lighting and sound','街区就绪':'Ready to play',
   '正在升级版本':'Updating game','正在重新获取游戏文件':'Retrying download',
@@ -163,11 +163,25 @@
      small?(english?'Turn your device sideways to continue. If needed, turn off rotation lock.':'横放设备后自动继续。若屏幕没有旋转，请关闭方向锁定。'):
      (english?'Rotate the device or widen the window to continue':'旋转设备或加宽窗口即可继续')
  }
+ const advice=[
+   ['先赚够房租，再为第一套房攒钱。','Cover your rent, then save for your first home.'],
+   ['攻击市民会引来警察，当心全城通缉！','Attack civilians and the police will chase you.'],
+   ['骑上天龙，从云端俯瞰京州。','Ride the dragon high above Jingzhou.'],
+   ['开启丧尸围城，迎战巨型怪兽！','Start Zombie Siege to battle giant monsters!']
+ ];
+ const firstTip=Math.floor(Math.random()*advice.length),started=performance.now();
+ function showAdvice(){
+   const i=(firstTip+Math.floor((performance.now()-started)/4200))%advice.length;
+   const el=document.getElementById('loadAdvice'),text=advice[i][+!!english];
+   if(el.textContent!==text)el.textContent=text
+ }
  function labels(){
    document.documentElement.lang=english?'en':'zh-CN';
    document.title=english?'GTA Action: Zombie +1':'GTA行动：丧尸+1';
-   document.querySelector('.loadMark b').textContent=document.title;
-   const em=document.querySelector('.loadMark em');if(em)em.hidden=english;
+   document.querySelector('.loadMark b').textContent=english?'GTA ACTION':'GTA行动';
+   document.querySelector('.loadMark strong').textContent=english?'ZOMBIE +1':'丧尸+1';
+   document.querySelector('.loadMark span').textContent=english?'One city. Endless lives.':'一座城，千万种活法。';
+   showAdvice();
    track.setAttribute('aria-label',english?'Game loading progress':'游戏加载进度');
    document.getElementById('landscapeTitle').textContent=english?'Please use landscape':'请用横屏';
    rotationHint();
@@ -293,7 +307,7 @@
  window.siegeBoot=function(n,t){
    if(fail)return;
    n=Math.max(0,Math.min(100,n));
-   const pct=Math.floor(n);window.parkNoteStage?.(pct);
+   showAdvice();const pct=Math.floor(n);window.parkNoteStage?.(pct);
    track.firstElementChild.style.transform='scaleX('+n/100+')';track.setAttribute('aria-valuenow',pct);
    document.getElementById('loadPct').textContent=pct+'%';stage=t;label.textContent=word(t);
    progress.textContent=pct<100?(english?'Loading ':'正在加载 ')+pct+'%':'';
@@ -357,5 +371,5 @@
      window.siegeFail()
    })
  };
- window.siegeBoot(0,'准备进入天府软件园')
+ window.siegeBoot(0,'准备进入京州')
 })();

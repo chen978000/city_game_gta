@@ -38,6 +38,12 @@ function syncGuard(){
  $('camToggle').setAttribute('aria-label','切换到'+label+'视角');
  $('camToggle').title='切换到'+label+'视角'+(padActive?' (R3)':touchUI?'':' (X)');
  $('battle').hidden=mutedUI;$('marks').hidden=mutedUI;
+ if(guard&&!Online.active&&!guard.zombie){
+   const quit=race&&!race.cup&&!race.online;
+   put('modeButton',quit?'退赛':guard.rushMode?'火力全开':guard.free?'环湾':'街区');
+   const title=quit?'退出计时赛':'暂停和模式选择';
+   if($('modeButton').title!==title)$('modeButton').title=title
+ }
  put('driveNow',padActive?'LB+→ 计时赛':touchUI?'计时赛':'U 计时赛');
  const street=touchUI&&Online.active&&!Online.arena;
  const target=boardingTarget(),verb=boardingVerb(target);
@@ -47,7 +53,7 @@ function syncGuard(){
  $('mobile').classList.toggle('noBoard',!!street&&!vehicle&&!Takeover.active()&&(!verb||!!player.stool));
  $('mobile').classList.toggle('noTalk',!!street&&action==='调度');
  put('mobTalk',action);
- put('mobBoard',Takeover.active()?'取消':vehicle?'离开':verb||'载具');
+ put('mobBoard',Takeover.active()?'取消':vehicle?'离开':player.stool?'起身':verb||(guard&&!Online.active?'武器':'载具'));
  const swimming=!vehicle&&player.swim;
  $('mobile').classList.toggle('swimming',swimming);
  $('battle').classList.toggle('swimming',swimming);

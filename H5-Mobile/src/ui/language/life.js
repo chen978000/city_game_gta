@@ -186,7 +186,7 @@ P 关闭|P to close
 按 Menu 或点击手机外收起|Menu or click outside to close
 轻点手机外任意区域收起|Tap outside to close
 点击手机外任意区域收起　·　P|Click outside or press P to close
-天府通 · 我的钱包|Tianfu Go · My Wallet
+京州通 · 我的钱包|Tianfu Go · My Wallet
 轻点空白处返回桌面|Tap outside to go back
 成都移动 · 个人号码|Chengdu Mobile · Personal line
 您已欠费|Payment overdue

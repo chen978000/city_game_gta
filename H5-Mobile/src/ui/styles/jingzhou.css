@@ -52,3 +52,101 @@
   background:rgba(255,238,205,.07)}
 .jzNewsRow b{flex:none;color:#ffcf82;font-size:12px;font-weight:700;padding-top:2px;min-width:3.6em}
 .jzNewsRow span{font-size:14px;color:#f4ecdc}
+
+#jzTrip{position:fixed;z-index:48;left:max(10px,env(safe-area-inset-left));top:30%;padding:7px 10px;max-width:26vw;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.35;color:#fff7da;background:#132032ed;border:1px solid #ffd48588;box-shadow:0 4px 12px #0004;border-radius:18px;font:bold clamp(11px,2.8vh,15px) system-ui;pointer-events:auto;touch-action:manipulation}
+#jzTrip[hidden]{display:none}
+#jzTrip.incoming{color:white;background:#11634f;border-color:#76ffc9}
+#onMobile.jzRing,.jzRing .ios-grip,#jzTrip.incoming{animation:jzRing 1s ease-in-out infinite}
+@keyframes jzRing{50%{box-shadow:0 0 0 4px #45ffa488,0 0 16px #31fca6;filter:brightness(1.38)}}
+@media(prefers-reduced-motion:reduce){#onMobile.jzRing,.jzRing .ios-grip,#jzTrip.incoming{animation:none;outline:2px solid #45ffa4}}
+#jzSearch{box-sizing:border-box;width:100%;padding:10px;border-radius:12px;border:0;background:#fff;color:#222}
+.jzRoom{box-sizing:border-box;max-height:89vh;overflow:auto}
+@media (max-height:520px){
+ .jzRoom{width:min(540px,80vw);padding:12px}
+ .jzRoom .jzRoomScene{display:none}
+ .jzRoom h2,.jzRoom .jzBrief,.jzRoom .jzNote,.jzRoom .jzSub{margin:2px 0}
+ .jzRoom .jzGrid{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px}
+ .jzRoom .jzGrid button{padding:7px;grid-column:auto}
+}
+
+#hud #quickCity.jzGuiding section,body:has(#leisureCard.homeRest:not([hidden])) #quickCity section{display:none}
+#battle.onBreak #leisureCard.homeRest{top:26%!important;max-width:56vw}
+body:has(#guideHud:not([hidden])) #jzTrip{max-width:18vw}
+@media(max-height:375px){#jzTrip{top:33%;padding:4px 7px;font-size:11px}}
+.onPhone [data-app=dialer].jzRing .ds-icon{background:#008759;stroke:white;border-color:#b0ffda;animation:jzRing .88s ease-in-out infinite}
+.jzCallAvatar svg{height:100%;width:100%}
+@media(prefers-reduced-motion:reduce){.onPhone [data-app=dialer].jzRing .ds-icon{animation:none}}
+
+#jzShift{position:fixed;z-index:61;max-width:23vw;left:max(9px,env(safe-area-inset-left));top:30%;display:flex;align-items:center;background:#172636f5;color:#fff;border:1px solid #ffc45f;border-radius:12px;box-shadow:0 3px 12px #0004;overflow:hidden;pointer-events:auto}
+#jzShift button{display:block;padding:7px;background:none;border:0;box-shadow:none;color:inherit;line-height:1.35;text-align:left;touch-action:manipulation;font:700 clamp(10px,1.3vw,14px) system-ui}
+#jzShift small{display:block;white-space:normal;color:#ffd378;margin-top:2px}
+#jzShift #jzWorkLater{font-size:18px;padding:8px}
+#jzShift[hidden],.jzNewsRow[hidden]{display:none!important}
+#onContent .jzNews{width:100%;box-sizing:border-box}
+#onContent button.jzNewsRow{width:100%;box-sizing:border-box;text-align:left;white-space:normal;line-height:1.5;cursor:pointer}
+#onContent button.jzNewsRow:after{content:'›';color:#ffcf82;margin-left:auto}
+#onContent .jzArticle{padding:16px;border-radius:14px;background:#fff8e8;color:#242e38;line-height:1.7;overflow-wrap:anywhere}
+#onContent .jzArticle h2{font:900 19px/1.4 system-ui;color:#222;margin:10px 0}
+#onContent .jzArticle small{color:#8c4827}
+#onContent .jzArticle p{color:#373734}
+.ride.skyPact .dragonSigil svg{height:47px;width:100%;overflow:visible;filter:drop-shadow(0 0 3px #ff772d);animation:jzGlow 2.2s ease-in-out infinite}
+.dragonSpark{transform-origin:51px 12px;animation:jzGlint 1.7s ease-in-out infinite}
+@keyframes jzGlow{50%{filter:drop-shadow(0 0 6px #ff9714) brightness(1.32)}}
+@keyframes jzGlint{0%,100%{opacity:.4;transform:scale(.6)}50%{opacity:1;transform:scale(1.24) rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){.ride.skyPact .dragonSigil svg,.dragonSpark{animation:none}}
+#battle.racing #raidNav #modeButton{display:block;color:#ffde9f}
+
+#onContent .jzInvite{border:1px solid #ffcb5b;background:linear-gradient(135deg,#473316,#1c293e);color:#fff}
+#onContent :is([data-field^="job-"],[data-mn="accept"],[data-hunt]:not([data-hunt="map"],[data-hunt="cut"],[data-hunt="cancel"]),[data-deliver],#workRide,.jzInvite .primary):enabled{
+ background:linear-gradient(115deg,#ffe486,#ffb532);color:#201704;border:1px solid #fff1a7;box-shadow:0 2px 8px #ef970035;font-weight:850;text-shadow:none}
+#jzFoodList{display:grid;gap:7px;margin:8px 0}
+#jzFoodList button{text-align:left;white-space:normal;line-height:1.45}
+
+#jzShift progress,.onCard progress{display:block;max-width:100%;height:6px;margin:5px 0 0;accent-color:#ffcd54}
+#jzShift progress{width:108px}
+#jzShift.urgent{background:#531c22f5;border-color:#ff9b76}
+#jzShift.urgent progress{accent-color:#ff7658}
+#jzShift.urgent small{color:#ffdeaf}
+#onContent button[data-earn]:enabled{margin:4px 0;padding:10px 7px;font-weight:800}
+#onContent button[data-earn=dev],#onContent button[data-earn=takeout],#onContent button[data-earn=jobs]{background:#ffc652;color:#312006}
+
+/* Incoming calls reuse the phone controls without the nested scrolling frame. */
+#sheet.phone:has(.incomingCall){background:#050a1e99}
+#sheet.phone .onPhone.incomingCall:not(.raceSignup){
+ inset:0;margin:auto;width:min(368px,92vw);height:fit-content;max-height:94vh;
+ background:none;border:0;border-radius:24px;box-shadow:0 16px 55px #0007;overflow:hidden
+}
+#sheet.phone .incomingCall>:not(#onContent):not(#onAlert),#sheet.phone .incomingCall+.ios-dismiss{display:none!important}
+#sheet.phone .onPhone.incomingCall:not(.raceSignup) #onContent{overflow:hidden;padding:0;flex:none;background:none}
+#onContent .jzCall{box-sizing:border-box;width:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;
+ padding:clamp(10px,4vh,24px) 18px;background:radial-gradient(ellipse at top,#304979,#111827 76%);color:white}
+.jzCallBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.jzCallBody>small{font-size:12px;letter-spacing:.24em;color:#bbd9ff}
+.jzCallTop{margin-top:12px}
+.jzCallAvatar{width:clamp(42px,15vh,78px);height:auto;aspect-ratio:1;position:relative}
+.jzCallAvatar:after{content:'';position:absolute;inset:-4px;border:2px solid #9edcff;border-radius:50%;animation:jzPulse 1.6s ease-out infinite}
+@keyframes jzPulse{to{opacity:0;transform:scale(1.32)}}
+@media(prefers-reduced-motion:reduce){.jzCallAvatar:after{animation:none}}
+#onContent .jzCallBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;flex:none}
+#onContent .jzCallBtns button{padding:8px;min-height:44px;border-radius:24px;font-size:16px;font-weight:700}
+#onContent #jzSms{grid-column:1/-1;grid-row:1;font-size:14px;color:#daebff}
+#jzHang{grid-column:1;grid-row:2;background:#d93550}
+#jzTake{grid-column:2;grid-row:2}
+@media(max-height:380px){
+ #onContent .jzCall{padding:10px 14px}
+ .jzCallTop{margin-top:8px;gap:1px}
+ .jzCallLine{margin:6px 0 8px;font-size:14px}
+ .jzCallTop b{font-size:17px}
+}
+body:has(#sheet.phone:not([hidden]) .incomingCall) #stick{display:none!important}
+#onContent button.jzDial{display:block;width:100%;padding:.72em .25em;margin:.55em auto;white-space:normal;line-height:1.45;text-align:center}
+#onContent .jzDial small{display:block;font-size:.84em;margin-top:.24em}
+
+#onContent .jzContacts{padding:0 2px}
+#onContent .jzContacts .jzDial{padding:.35em .2em;margin:.4em 0;min-height:40px}
+#onContent .jzContacts .jzDial small{margin:0;line-height:1.25}
+#onContent .jzContacts>small{display:block;text-align:center;color:#879ab1}
+@media(max-height:360px){
+ #onContent .jzContacts .jzDial{display:flex;gap:5px;align-items:center;justify-content:center}
+ #onContent .jzContacts p{margin:.2em 0}
+}

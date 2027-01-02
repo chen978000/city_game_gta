@@ -11,15 +11,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const IapCatalog = require(path.join(root, 'src/online/iap-catalog.js'));
 
-test('31-item unified catalog: exact counts, unique codes, prices, sport union, and pulse/rapid/bikes blocked', () => {
+test('34-item unified catalog: exact counts, unique codes, prices, sport union, and pulse/rapid/bikes blocked', () => {
   const all = IapCatalog.allProducts();
   assert.equal(IapCatalog.VEHICLES.length, 20);
   assert.equal(IapCatalog.DISPATCH.length, 3);
   assert.equal(IapCatalog.WEAPONS.length, 12);
-  assert.equal(all.length, 31);
+  assert.equal(all.length, 34);
 
   const codes = new Set(all.map(p => p.productCode));
-  assert.equal(codes.size, 31);
+  assert.equal(codes.size, 34);
 
   for (const p of all) {
     assert.equal(p.fen, p.yuan * 100, `fen mismatch for ${p.productCode}`);
@@ -825,4 +825,27 @@ test('late native success after the UI deadline is still delivered once and the 
   assert.equal(writes,1);
   assert.equal(c.loadOrders().length,0);
   assert.equal(c.buyRmb('weapon','storm').alreadyOwned,true);
+});
+test('three 600 fen studio entitlements persist independently and roll back on failure',()=>{
+ const g={};
+ for(const p of IapCatalog.STUDIO){
+  assert.equal(p.fen,600);
+  const grant=persist=>IapCatalog.recordVerifiedPurchase({g,productCode:p.productCode,persist});
+  assert.equal(grant(()=>false).ok,false);
+  assert.equal(IapCatalog.isOwned(g,p.id),false);
+  assert.equal(grant(()=>true).ok,true);
+  assert.equal(IapCatalog.hasPermanent(g,'studio',p.id),true);
+  assert.equal(grant(()=>true).alreadyOwned,true)
+ }
+ assert.equal(g.cityGarage,undefined);assert.equal(g.unlocked,undefined)
+});
+test('salary video consumes only a complete reward once and rejects a changed account',()=>{
+ let cb,uid=1;
+ const w={addEventListener(){},park233:{getAccount:()=>({uid})},MetaH5Ad:{isAdSupport:(_,f)=>f({code:0,data:1}),showAd:(_,f)=>cb=f}};
+ vm.runInNewContext(read('tools/h5-rewards.js'),{window:w,document:{},setTimeout,clearTimeout});
+ const outcomes=[],play=()=>w.parkRewards.wage(ok=>outcomes.push(ok));
+ const status=status=>cb({code:0,adType:1,data:{type:1,status}});
+ play();status(0);status(3);assert.deepEqual(outcomes,[]);
+ status(4);status(4);play();status(1);play();status(2);play();uid++;status(4);
+ assert.deepEqual(outcomes,[true,false,false,false])
 });

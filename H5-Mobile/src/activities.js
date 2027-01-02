@@ -72,7 +72,7 @@ function quench(f,c=null){
  cityLife.doused++;
  if(c===vehicle){
    cityLife.assists++;
-   ring(p,3.24,0x71f9ed);award(670,'扑灭火点');sfx('chime',.61);floatLabel({x:p.x,z:p.z,y:p.y+.94},'火已扑灭　+670','#89ffdd',1.61,true);
+   ring(p,3.24,0x71f9ed);Online.Jingzhou?.event('fire');award(670,'扑灭火点');sfx('chime',.61);floatLabel({x:p.x,z:p.z,y:p.y+.94},'火已扑灭　+670','#89ffdd',1.61,true);
    if(guard)repairCar(c,8)
  }else{
    cityLife.viaAI++;
@@ -323,6 +323,7 @@ function emergencyMedic(c){
  for(let k=0;k<18;k++){
     let a=TAU*k/18,p=V(c.x+5*cos(a),c.y+.76,c.z+5*sin(a));glow(p,1.38,0x6affbf,.75)
  }
+ if(n)Online.Jingzhou?.event('rescue');
  toast((n?'救助 '+n+' 名市民　':'')+(healed?'恢复 '+healed+' 生命':n?'抢救完成':'附近市民平安'),1.75);sfx('chime',.67)
 }
 function specialAction(x,y){

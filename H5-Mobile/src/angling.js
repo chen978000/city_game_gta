@@ -215,7 +215,7 @@ const Angling=(()=>{
   if(!receipt&&!hp&&!Pack.canGain(g,'plan-2'))return fail(s,'背包已满，整理后再试');
   const key=catalog[id][4],partner=key==='fish1'||key==='fish2';
   if(!receipt&&hp&&g.hp>=g.maxHP&&!(partner&&Pack.roomFor(g))&&!Pack.canGain(g,'meal-0'))return fail(s,'背包已满，整理后再试');
-  s.awarded=true;
+  s.awarded=true;Online.Jingzhou?.finish('playFish');
   const fresh=receipt?receipt.fresh:!caught.has(id);caught.add(id);
   if(g.fishDeck)g.fishDeck=g.fishDeck.filter(v=>v!==id);
   const hpUp=receipt?receipt.heal:hp?plusLife(g,hp,name):0;

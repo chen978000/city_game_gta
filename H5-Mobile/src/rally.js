@@ -153,7 +153,7 @@ function finishRace(){
  const first=!prev,faster=first||prev.time>t;
  if(faster)rallyRecords.set(row.id,{time:t,medal,splits:r.splits,ghost:r.ghost});
  bestTime=rallyRecords.get(row.id).time;
- stats.races++;Online.storyEvent('race');award(4100+medal*1350,'城市冲线');
+ stats.races++;Online.Jingzhou?.finish('race');Online.storyEvent('race');award(4100+medal*1350,'城市冲线');
  let key=false;
  if(!guard?.rushMode&&guard&&!guard.free&&!guard.paid.includes('race:'+row.id)){
     creditRide(guard,racePrize(row));guard.paid.push('race:'+row.id);key=true

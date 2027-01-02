@@ -23,7 +23,6 @@
  // controls orbit the stationary character. Never overwrite the user's POV.
  function eye(q){
    if(q.parkSeat!=null)return CDPlaces.coaster.eye(q,seatLook(q));
-   if(q.p.home&&ChengduHomes.watch(q))return;
    if(seatLook(q)){
      // Use the same torso frame as the seated mesh, including recline,
      // settling and shuffling. Only the eyes turn, never the seat anchor.
@@ -36,7 +35,7 @@
      viewChanged=false;return
    }
    const k=q.mode,spin=k==='spin',belt=k==='tread',mat=k==='yoga',sitting=k==='bench',water=k==='vending'||k==='food';
-   const ear=q.p.kind==='ear',bed=q.p.kind==='flatSeat'&&q.p.fixture==='bed';
+   const ear=q.p.kind==='ear',bed=q.p.fixture==='bed';
    const height=q.p.heji?1.32:bed?1.105+(q.p.bunkLift||0):q.p.kind==='classSeat'?1.14:ear?1.113:q.p.machine==='press'?.747:spin?1.21:belt?1.025:mat?.428:sitting?.786:water?1.002:.945;
    const counter=k==='food'&&(q.p.laneSite||q.p.heji);
    const lead=bed?0:ear?-.28:counter?min(1.07,blip(q,q.p)*.51)*(W<H?.47:1):spin?.263:belt?.164:mat?.31:sitting?.19:water?.166:.085;

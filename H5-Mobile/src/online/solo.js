@@ -66,12 +66,15 @@ function localWallet(){
  const u=soloUser();
  if(!u)return;
  const en=window.parkLanguage.en;
- phone('我的钱包','<div class="onCard"><div class="onRow"><b>游戏币余额</b><strong id="onWallet">'+money(u.cash)+'</strong></div></div><p class="onNote">'+(en?'Solo progress is saved on this device.':'单人进度保存在本机，清除网站数据会丢失。')+'</p>'+
+ const goal=guard.jz&&!guard.zombie&&!guard.rushMode?Jingzhou.cashGoal(guard,u.cash):null;
+ const page=phone('我的钱包','<div class="onCard"><div class="onRow"><b>游戏币余额</b><strong id="onWallet">'+money(u.cash)+'</strong></div></div><p class="onNote">'+(en?'Solo progress is saved on this device.':'单人进度保存在本机，清除网站数据会丢失。')+'</p>'+
+   (goal?'<button type="button" id="jzWalletGoal" class="onBtn primary">'+esc(goal.title+' · '+goal.hint)+'　›</button>':'')+
    u.book.map(([name,v])=>'<div class="onCard onRow"><b>'+esc(name)+'</b><strong>'+(v<0?'−':'+')+money(abs(v))+'</strong></div>').join(''))
+ if(goal&&page)page.querySelector('#jzWalletGoal').onclick=()=>Jingzhou.earnings(guard)
 }
 function showSolo(u){
  if(u!==soloShown){
-   if(!u){updateQuick(null);CrownWalk.hud(null)}
+   if(!u){Jingzhou.reset();updateQuick(null);CrownWalk.hud(null)}
    if(!me){
      if(u)phoneFeedback.welcome('',true);
      else phoneFeedback.reset()

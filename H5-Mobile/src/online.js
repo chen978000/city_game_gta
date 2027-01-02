@@ -80,7 +80,7 @@ const Online=(()=>{
      const root=document.createElement('div');root.id='onLayer';
      root.innerHTML='<div id="onNames"></div><button type="button" id="onMobile" hidden aria-label="打开手机"></button><div id="onLink" hidden></div>';
      root.append(GameTips.feed());document.body.append(root);
-     $('onMobile').onclick=()=>home();
+     $('onMobile').onclick=()=>!me&&guard?.jz?.incoming?Jingzhou.contacts():home();
      addEventListener('resize',cityMail.align);
      document.addEventListener('visibilitychange',cityMail.pause);
      addEventListener('keydown',captureKey,true)
@@ -118,7 +118,7 @@ const Online=(()=>{
      receipts.tick();if(!inArena)lifeTick();
    }else{RubbleNet.tick(dt);soloTick(dt)}
  }
- function draw(){if(me){drawOthers();all('draw')}else{RubbleNet.draw();if(soloShown){MotorNet.draw();soloWorkDraw()}}}
+ function draw(){if(me){drawOthers();all('draw')}else{RubbleNet.draw();if(soloShown){MotorNet.draw();soloWorkDraw();Jingzhou.draw()}}}
  /* @include online/street-chat.js */
  /* @include online/nametags.js */
  /* @include online/transport.js */
@@ -157,7 +157,7 @@ const Online=(()=>{
  /* @include online/basket.js */
  /* @include online/phone-grip.js */
  /* @include online/phone.js */
- return {init,tick,draw,guide:Guide,metroPlayers(){if(me&&!inArena&&connected)drawOthers()},courtPeers(){if(me&&!inArena&&connected&&gate==='tennis')drawOthers()},hosted,editSoloLook,get solo(){return soloUser()},storyMenu,storyEvent,IapCatalog,dailyEvent,claimDaily,claimDailyChest,claimTrophy,claimAllTrophies,equipTitle,queueChest,openQueuedChest,openChestModal,claimChestDouble,ReviveGuard,persistCareer,saveSoon,cityStats,leaveCareer,market,spendSolo,send,position,get cityLink(){return cityLink},get nodeHits(){return nodeHits},get rememberLogin(){return rememberHere},photoFrame,lifeSend,get life(){return life},receipts,canFire,notice,padKey,userInput(){if(me||locker)input=true},peers,esc,home,phone,close,locate,login,logout,forgetLogin,accountMenu,menu,chooser,icons:avatar,money,
+ return {init,tick,draw,Jingzhou,guide:Guide,metroPlayers(){if(me&&!inArena&&connected)drawOthers()},courtPeers(){if(me&&!inArena&&connected&&gate==='tennis')drawOthers()},hosted,editSoloLook,get solo(){return soloUser()},storyMenu,storyEvent,IapCatalog,dailyEvent,claimDaily,claimDailyChest,claimTrophy,claimAllTrophies,equipTitle,queueChest,openQueuedChest,openChestModal,claimChestDouble,ReviveGuard,persistCareer,saveSoon,cityStats,leaveCareer,market,spendSolo,send,position,get cityLink(){return cityLink},get nodeHits(){return nodeHits},get rememberLogin(){return rememberHere},photoFrame,lifeSend,get life(){return life},receipts,canFire,notice,padKey,userInput(){if(me||locker)input=true},peers,esc,home,phone,close,locate,login,logout,forgetLogin,accountMenu,menu,chooser,icons:avatar,money,
   get weatherSeconds(){return roomWeatherSeconds(netNow(),inArena?(Arena.state.startedAt||null):sunriseAt,inArena)},
   get arena(){return inArena},get hour(){return roomHour(netNow(),inArena?(Arena.state.startedAt||null):sunriseAt)},get serverNow(){return netNow()},get latency(){return ping},get me(){return me},get active(){return !!me},get connected(){return connected},
   get coastingOffline(){return !connected&&lostAt&&Date.now()-lostAt<4000&&!document.hidden&&localTravel()},

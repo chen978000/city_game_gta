@@ -46,7 +46,11 @@ const IapCatalog=(()=>{
  const carById=new Map(VEHICLES.map(v=>[v.id,{...v,kind:'vehicle'}]));
  const dispatchById=new Map(DISPATCH.map(d=>[d.id,{...d,kind:'dispatch'}]));
  const weaponById=new Map(WEAPONS.map(w=>[w.id,{...w,kind:'weapon'}]));
- const byCode=new Map();
+ const STUDIO=['Codex 会员','Claude Code 会员','永久双倍工资'].map((name,i)=>{
+  const id=['studio_codex','studio_claude','studio_double'][i];
+  return {id,productCode:id,kind:'studio',name,yuan:6,fen:600,iap:6}
+ });
+ const byCode=new Map(STUDIO.map(p=>[p.productCode,p]));
  for(const v of carById.values())if(v.productCode)byCode.set(v.productCode,v);
  for(const d of dispatchById.values())byCode.set(d.productCode,d);
  for(const w of weaponById.values())if(w.productCode)byCode.set(w.productCode,w);
@@ -60,6 +64,7 @@ const IapCatalog=(()=>{
  function weaponCoinPrice(id,fallback=0){return weaponById.get(String(id))?.coins??fallback}
  function isSportStyle(style){return SPORT_STYLES.includes(Number(style))}
  function lookup(kind,id){
+  if(kind==='studio')return STUDIO.find(p=>p.id===id)||null;
   if(kind==='vehicle'||kind==='car')return vehicle(id);
   if(kind==='dispatch')return dispatch(id);
   if(kind==='weapon'||kind==='gun')return weapon(id);
@@ -230,6 +235,7 @@ const IapCatalog=(()=>{
  }
  function hasPermanent(g,kind,id){
   if(!g)return false;
+  if(kind==='studio')return !!(lookup(kind,id)&&g.iapOwned?.[id]);
   if(kind==='vehicle'||kind==='car'){
    const style=Number(id);
    return !!(g.cityGarage?.[style]||g.iapOwned?.['car_'+style])
@@ -337,7 +343,7 @@ const IapCatalog=(()=>{
    return {ok:false,reason:'persist_failed',msg:'权益写入失败，已保留订单记录，请勿重复支付'}
   }
   if(newlyGranted){
-   if(typeof clearTrial==='function')clearTrial(p.kind,p.id);
+   if(p.kind!=='studio'&&typeof clearTrial==='function')clearTrial(p.kind,p.id);
    if(typeof onStory==='function'){
     if(p.kind==='vehicle')onStory('car');
     else if(p.kind==='weapon')onStory('gun')
@@ -465,7 +471,7 @@ const IapCatalog=(()=>{
  }
  function _resetLocks(){inFlight.clear();coinLocks.clear();pendingOrders.length=0;memOrders.clear()}
  return {
-  SPORT_STYLES,VEHICLES,DISPATCH,WEAPONS,lockedLabel,
+  SPORT_STYLES,VEHICLES,DISPATCH,WEAPONS,STUDIO,lockedLabel,
   allProducts,byProductCode,vehicle,dispatch,weapon,carName,weaponCoinPrice,
   isSportStyle,isRmbSellable,rmbEnabled,diagnose,promptLocked,isPending,orderState,lockCoin,unlockCoin,
   hasPermanent,isOwned,recordVerifiedPurchase,reconcilePending,buyRmb,pendingOrders,loadOrders,_resetLocks

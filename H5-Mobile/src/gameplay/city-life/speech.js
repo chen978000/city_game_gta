@@ -21,6 +21,11 @@ function fresh(k,solo){
 }
 function bestLine(k,solo=false){
  let lines=script[k]||script.street;
+ if(k==='street'&&guard?.jz&&!Online.active){
+  const s=guard.jz;
+  if(s.fame>=70)lines=lines.concat([['京州新报上那位！上回多亏你了。','You made the news! Thanks for helping out.'],['给咱们的守卫让个路！','Make way for our guardian!']]);
+  else if(s.fame<10&&s.rent.arrears)lines=lines.concat([['陈叔在楼下等你，房租的事别忘了。','Your landlord is downstairs. Remember the rent.']])
+ }
  // No hanging questions from the other side of a street as you drive by.
  // Also skip half-dialogues when a pedestrian has no partner to answer.
  if(solo){
